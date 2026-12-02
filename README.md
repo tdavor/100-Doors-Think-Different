@@ -16,13 +16,17 @@ A small offline puzzle game in which 100 doors are planned and the first 20 are 
 - English interface, local-only storage, no network permission. Fallback controls for levels 12 and 13 if an accelerometer is unavailable.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
+## Download
+
+[Android test builds (APK)](https://github.com/tdavor/100-Doors-Think-Different/releases) — choose the newest pre-release and download `ThinkDifferent-debug.apk`. Repository access is required. The unsigned AAB is not an installable APK.
+
 ## Build
 
 Use JDK 17, Android SDK Platform 36 and Gradle 8.11.1. The minimum Android version is 8.0 (API 26). Open the folder in Android Studio and select a compatible local Gradle installation (this source package does not include the Gradle wrapper binary). Or run:
 
     gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
 
-In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](https://github.com/tdavor/100-Doors-Think-Different/actions). Download the debug APK from the completed workflow's artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
+In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](https://github.com/tdavor/100-Doors-Think-Different/actions). Successful builds on main publish the APK and unsigned AAB directly to GitHub Releases instead of Actions artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
 
 ## Verification
 
@@ -31,7 +35,7 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/Puzzle.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-The Android project itself has not yet been compiled in an Android SDK environment. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions has successfully compiled the Android project, run unit tests, and generated the APK and unsigned AAB (run 46950249429). Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 
