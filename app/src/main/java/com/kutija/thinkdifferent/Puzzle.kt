@@ -82,17 +82,38 @@ object Levels {
         Level("Memory flash", "Remember the sequence.", listOf("Watch closely before it disappears.", "Remember the three digits in order.", "Enter 729 after the card disappears."), "Unforgettable!"),
         Level("Count the dots", "Count every dot, including the punctuation.", listOf("A colon contains two dots.", "There are three round dots and a colon.", "Enter 5."), "Spot on!"),
         Level("The reversed key", "Don't touch the obvious key.", listOf("There is another key hiding under the word.", "Tap the word KEY, not the key drawing.", "Tap KEY."), "The key to the key!"),
-        Level("Mind master", "Put the letters in order to open the door.", listOf("The scrambled letters spell a familiar word.", "Select O, P, E, N in that order.", "Tap O, P, E, N."), "Mind master!")
+        Level("Mind master", "Put the letters in order to open the door.", listOf("The scrambled letters spell a familiar word.", "Select O, P, E, N in that order.", "Tap O, P, E, N."), "Mind master!"),
+        Level("The double lock", "Two locks, two rules.", listOf("Look for the pattern first.", "Double the last number, then read the word backwards.", "Enter 24, then OPEN."), "Two locks down!"),
+        Level("Hidden message", "Move what blocks the truth.", listOf("The sign is movable.", "Drag it aside to reveal a three-digit code.", "Move the sign, then enter 431."), "Nothing stays hidden!"),
+        Level("Color sequence", "Colors speak louder than words.", listOf("Read the ink, not the label.", "The first word is green, the next is red.", "Choose GREEN, then RED."), "Color genius!"),
+        Level("Memory vault", "A vault remembers everything.", listOf("Remember the three symbols in order.", "The sequence contains a circle, square and triangle.", "Choose circle, square, triangle after the flash."), "Vault unlocked!"),
+        Level("The balance", "Even the numbers need balance.", listOf("Compare the two sides.", "Six plus four equals ten.", "Enter 4, then tap the equal sign."), "Perfectly balanced!"),
+        Level("Odd order", "The order is everything.", listOf("Sort by numeric value, not appearance.", "The negative number comes first.", "Choose -3, then 0, then 5."), "Order restored!"),
+        Level("A little patience", "Don't rush the lock.", listOf("Hold the seal until it fills.", "Wait for the green light after that.", "Hold for 2 seconds, then tap during the green window."), "Patience rewarded!"),
+        Level("Opposite world", "Everything is backwards.", listOf("Do the opposite of the arrow.", "Then reverse the number.", "Swipe left, then enter 321."), "You turned it around!"),
+        Level("Number detective", "Find the hidden rule.", listOf("Count the enclosed holes in the digits.", "Each 8 has two, 0 and 6 have one each.", "Enter 6, then 12."), "Case closed!"),
+        Level("The false exit", "Don't trust the big sign.", listOf("The obvious exit is a decoy.", "The tiny key is the real answer.", "Tap the small KEY, then OPEN."), "Real exit found!"),
+        Level("Three switches", "Power the door in the right order.", listOf("Read the switch labels.", "Start at the smallest number.", "Choose 1, 2, 3."), "Power restored!"),
+        Level("Erase and decode", "Clean the door before you read.", listOf("Rub away the dust.", "Read the revealed letters backwards.", "Wipe the dust, then type EXIT."), "Crystal clear!"),
+        Level("The missing corner", "The clue hides at the edge.", listOf("Check every corner.", "The bottom right corner hides a number.", "Tap the bottom right corner, then enter 9."), "Corner conquered!"),
+        Level("Precision", "Steady hands, sharp mind.", listOf("Hold the lock still for two seconds.", "Then solve the little sequence.", "Hold, then enter 21."), "Precision unlocked!"),
+        Level("Three clues", "Combine the clues in the order shown.", listOf("The shapes stand for numbers.", "Circle=1, square=4, triangle=3.", "Enter 431, then 134."), "All clues connected!"),
+        Level("Don't blink", "A moving target tests your focus.", listOf("Watch the flashing code.", "Enter it before solving the second lock.", "Remember 583, then tap when green."), "Focus achieved!"),
+        Level("Word machine", "Letters are pieces of a key.", listOf("Unscramble each word.", "The first is a key, the second is a door.", "Enter KEY, then DOOR."), "Word machine unlocked!"),
+        Level("The maze", "Follow a small map, then the code.", listOf("The path begins on the left.", "Drag from the start to the finish.", "Trace the path, then enter 246."), "Maze escaped!"),
+        Level("Almost there", "Remember what you have learned.", listOf("Use the ink color, then the hidden corner.", "The word is printed blue.", "Choose BLUE, tap the marked corner, then enter 99."), "One more door!"),
+        Level("Think Different", "The final door has three secrets.", listOf("Move the sign and remember the code.", "Reverse the digits, then wait for the green light.", "Drag the sign, enter 001, then tap on green."), "100 doors. One brilliant mind!")
     )
     operator fun get(n: Int) = all[n - 1]
 }
 
-enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL, DEVICE, MIND }
+enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL, DEVICE, MIND, MASTER }
 class Puzzle(val level: Int) {
     init { require(level in 1..Levels.all.size) }
     var solved = false; private set
     var revealed = false; private set
     var hasKey = false; private set
+    var masterStage = 0; private set
     fun act(action: Action, value: String = ""): Boolean {
         if (solved) return false
         when (level) {
@@ -140,6 +161,7 @@ class Puzzle(val level: Int) {
             40 -> solved = action == Action.STILL
             in 41..60 -> solved = action == Action.DEVICE
             in 61..80 -> solved = action == Action.MIND && MindRules.accepts(level,value)
+            in 81..100 -> if(action == Action.MASTER && MasterRules.accepts(level,masterStage,value)){masterStage++;solved=masterStage==MasterRules.steps(level).size}
         }
         return solved
     }

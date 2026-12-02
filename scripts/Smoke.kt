@@ -5,5 +5,6 @@ val codes=mapOf(3 to "2580",8 to "4",16 to "16",17 to "0017")
 for(n in 1..60){val p=Puzzle(n);check(Levels[n].hints.size==3);check(!p.act(Action.CODE,"wrong"));if(n in codes){check(p.act(Action.CODE,codes.getValue(n)))}else{val s=steps.getValue(n);s.dropLast(1).forEach{check(!p.act(it))};check(p.act(s.last()))};check(p.solved);check(!p.act(Action.DOOR));println("PASS level $n")}
 for(n in listOf(2,11)){val p=Puzzle(n);p.act(Action.KEY);check(!p.hasKey);check(!p.act(Action.DOOR));p.act(Action.MOVE_SIGN);p.act(Action.KEY);check(p.act(Action.DOOR))}
 for((n,answer) in mapOf(61 to "BLUE",62 to "circle",63 to "32",64 to "12",65 to "OPEN",66 to "right",67 to "-4",68 to "circle",69 to "drag",70 to "6",71 to "K",72 to "SAME",73 to "O",74 to "hidden",75 to "erase",76 to "3+3=9",77 to "729",78 to "5",79 to "word",80 to "OPEN")){val p=Puzzle(n);check(!p.act(Action.MIND,"wrong-answer"));check(p.act(Action.MIND,answer));println("PASS level $n")}
+for(n in 81..100){val p=Puzzle(n);val steps=MasterRules.steps(n);check(!p.act(Action.MASTER,"invalid"));steps.forEachIndexed{i,s->check(p.act(Action.MASTER,s.answer)==(i==steps.lastIndex))};check(p.solved);println("PASS level $n")}
 check(!Puzzle(17).act(Action.CODE,"17"));println("PASS hidden keys and leading zeros")
 }
