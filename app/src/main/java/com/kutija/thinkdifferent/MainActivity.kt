@@ -70,6 +70,7 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
 @Composable private fun Game() {
     val ctx=LocalContext.current
     val save=remember{Save(ctx.applicationContext)}
+    val updater=rememberGameUpdater()
     var page by remember{mutableStateOf(Page.HOME)}
     var level by remember{mutableIntStateOf(save.resume())}
     var attempt by remember{mutableIntStateOf(0)}
@@ -88,10 +89,9 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
                 Page.PLAY -> key(level,attempt){ Play(level,save,{page=Page.LEVELS},{attempt++},{if(level<Levels.all.size)open(level+1)else page=Page.ACHIEVEMENTS},{page=Page.SHOP}) }
                 Page.ACHIEVEMENTS -> { Header("Achievements"){page=Page.HOME};Text("Small victories. Big brain energy.",color=Muted);Spacer(Modifier.height(15.dp));Achievement("First step","Open your first door",save.done.isNotEmpty());Achievement("Halfway there","Open 10 doors",save.done.size>=10);Achievement("Door master","Open all 80 available doors",save.done.size>=80);Achievement("Independent thinker","Solve 5 doors without hints",save.noHints.size>=5);Achievement("Speedster","Solve a door in under 3 seconds",save.bestMs<3000L) }
                 Page.SETTINGS -> { Header("Settings"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                    Text("About",fontSize=24.sp,fontWeight=FontWeight.Black);Text("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);Text("Version 0.4.0 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));Text("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){Text("Contact: t.davor@gmail.com")}
+                    Text("About",fontSize=24.sp,fontWeight=FontWeight.Black);Text("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);Text("Version 0.4.1 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));Text("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){Text("Contact: t.davor@gmail.com")}
                     OutlinedButton(onClick={external(ctx,"https://buymeacoffee.com/wjkrddbhyx")},modifier=Modifier.fillMaxWidth()){Text("☕ Buy me a coffee")}
-                    OutlinedButton(onClick={external(ctx,"https://github.com/tdavor/100-Doors-Think-Different/releases")},modifier=Modifier.fillMaxWidth()){Text("Check for updates on GitHub")}
-                    Text("Sign in to GitHub if required. Download the newest APK and install it. Updates require the same signing key.",color=Muted,fontSize=12.sp)
+                    GameUpdateSettings(updater)
                     Spacer(Modifier.height(12.dp));OutlinedButton(onClick={page=Page.SHOP},modifier=Modifier.fillMaxWidth()){Text("Coin shop • ${save.coins} coins")}
                     if(save.devAvailable){Spacer(Modifier.height(12.dp));Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFE6B1),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(12.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Developer Mode",fontWeight=FontWeight.Bold);Text("Free hints for testing",fontSize=13.sp,color=Muted)};Switch(checked=save.devMode,onCheckedChange={save.setDeveloperMode(it)})};Text("Debug builds only. Free hints are temporary; purchased hints and coin balance are unchanged.",fontSize=12.sp,color=Muted)}
@@ -103,6 +103,7 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
             }
         }
     }
+    GameUpdateDialogs(updater)
 }
 private fun external(ctx:Context,url:String){try{ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}catch(e:Exception){Toast.makeText(ctx,"No app can open this link",Toast.LENGTH_SHORT).show()}}
 @Composable private fun Header(title:String,back:()->Unit){Row(Modifier.fillMaxWidth().padding(bottom=18.dp),verticalAlignment=Alignment.CenterVertically){TextButton(onClick=back){Text("‹  Back")};Text(title,fontSize=21.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f),textAlign=TextAlign.End)}}

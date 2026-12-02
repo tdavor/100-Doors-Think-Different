@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.4.0 — Android MVP prototype**
+**Version 0.4.1 — Android MVP prototype**
 
 The obvious answer is rarely the answer.
 
@@ -19,6 +19,22 @@ A small offline puzzle game in which 100 doors are planned and the first 80 are 
 ## Developer Mode
 
 Settings → Developer Mode is available only in debuggable APKs. It starts disabled, persists on the device, and reveals hints without deducting coins. Free developer hints are temporary for the current attempt; already purchased hints are preserved. Release AABs do not expose this switch.
+
+## In-game test updates
+
+Debug APKs check GitHub Releases automatically at launch. Settings → Check for updates also checks manually. A newer stable-signed build is downloaded into the private app cache, checked against its SHA-256, package, version and signing certificate, then opened in Android's installer. Users must confirm installation. The Play AAB has neither the GitHub installer nor its permissions.
+
+This repository is private. Until a public release feed is chosen, use Settings → Set up private GitHub access with a fine-grained token restricted to this repository (Contents: read-only). The token is stored encrypted by Android Keystore and is never embedded in the APK.
+
+### One-time persistent test signing setup
+
+Generate or reuse a **private** test keystore with alias androiddebugkey. Do not commit the keystore or password. Set GitHub Actions secrets DOORS_DEBUG_KEYSTORE_B64 and DOORS_DEBUG_KEYSTORE_PASSWORD. For example, on a machine with gh and keytool:
+
+    keytool -genkeypair -keystore doors-debug.jks -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000
+    base64 -w0 doors-debug.jks | gh secret set DOORS_DEBUG_KEYSTORE_B64 -R tdavor/100-Doors-Think-Different
+    gh secret set DOORS_DEBUG_KEYSTORE_PASSWORD -R tdavor/100-Doors-Think-Different
+
+Use the same password for key and store. Re-run Android CI after configuration. Keep a safe backup of the key; all future test versions require it. Older ephemeral-signed CI APKs may require a one-time reinstall, which can erase game data. Builds without the secret are labeled bootstrap-only and intentionally excluded from the automatic update feed. Every published build includes update.json metadata.
 
 ## Download
 

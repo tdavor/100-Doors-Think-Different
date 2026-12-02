@@ -10,8 +10,18 @@ android {
         applicationId = "com.kutija.thinkdifferent"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
+    }
+    // The test channel must retain a single signing identity between CI runners.
+    val stableDebugKey = System.getenv("DOORS_DEBUG_KEYSTORE")
+    if (!stableDebugKey.isNullOrBlank()) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(stableDebugKey)
+            storePassword = System.getenv("DOORS_DEBUG_KEYSTORE_PASSWORD") ?: "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = System.getenv("DOORS_DEBUG_KEYSTORE_PASSWORD") ?: "android"
+        }
     }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
