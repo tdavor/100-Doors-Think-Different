@@ -62,12 +62,32 @@ object Levels {
         Level("Screen shape", "What shape is your screen?", listOf("Compare width and height.", "Think about your current display.", "Choose the shape matching the room's screen measurements."), "Screen smart!"),
         Level("Night owl", "Does your phone prefer the dark?", listOf("The game's colors are not the answer.", "Check the system appearance.", "Choose light or dark based on Android's system theme."), "Night vision!"),
         Level("Flight mode", "Ready for takeoff?", listOf("No need to change any settings.", "Check the airplane mode indicator.", "Choose whether airplane mode was on when the room opened."), "Cleared for takeoff!"),
-        Level("Device master", "Two numbers. One final lock.", listOf("Combine the battery and the clock.", "Take the last digit of the battery percentage and the last digit of the minutes.", "Enter those two digits in that order."), "Device master!")
+        Level("Device master", "Two numbers. One final lock.", listOf("Combine the battery and the clock.", "Take the last digit of the battery percentage and the last digit of the minutes.", "Enter those two digits in that order."), "Device master!"),
+        Level("Read the color", "Tap the color of the ink, not the word.", listOf("Ignore the meaning of the word.", "The letters are blue.", "Choose BLUE."), "Color me clever!"),
+        Level("Odd one out", "Which one is different?", listOf("Look at the shapes, not their colors.", "One shape has no corners.", "Tap the circle."), "Round of applause!"),
+        Level("The missing number", "2, 4, 8, 16, ?", listOf("Each number follows a simple rule.", "Double the previous number.", "Enter 32."), "Double trouble!"),
+        Level("All months", "How many months have 28 days?", listOf("February isn't alone.", "Every month reaches day 28.", "Enter 12."), "Calendar genius!"),
+        Level("Mirror message", "The mirror tells the truth.", listOf("Read from right to left.", "The letters are reversed.", "Enter OPEN."), "Reflection perfection!"),
+        Level("Wrong question", "Which answer is right?", listOf("The word right has two meanings.", "Look at the position of the buttons.", "Tap the button on the right, labelled WRONG."), "Wrong is right!"),
+        Level("Smallest number", "Choose the smallest number.", listOf("Ignore how large the numbers look.", "Negative numbers are smaller than zero.", "Choose -4."), "Less is more!"),
+        Level("Missing piece", "Complete the alternating pattern.", listOf("Look at the shapes in order.", "Circle, square, circle, square.", "Choose circle."), "Pattern found!"),
+        Level("Move the word", "Make the impossible possible.", listOf("One part of the word is in the way.", "Move the prefix IM away.", "Drag IM away from POSSIBLE."), "Anything is possible!"),
+        Level("Count the holes", "How many holes do these letters have?", listOf("Count enclosed spaces only.", "B has two, O has one.", "B O O B has six holes. Enter 6."), "Whole lot of holes!"),
+        Level("The silent letter", "Which letter is silent in KNIFE?", listOf("Say the word aloud if you like.", "The first letter isn't pronounced.", "Tap K."), "Sharp thinking!"),
+        Level("Same length", "Which line is longer?", listOf("Don't trust the arrowheads.", "Compare the horizontal lines themselves.", "Choose SAME."), "Seeing is deceiving!"),
+        Level("Not a number", "Which is not a number?", listOf("Look for a letter disguised as a digit.", "One symbol is the capital letter O.", "Tap the letter O."), "Oh, you found it!"),
+        Level("The invisible button", "There is no button here. Or is there?", listOf("The label may be misleading.", "Look for the faint outline.", "Tap the faint rectangle below the door."), "Found the unfound!"),
+        Level("Erase the obstacle", "The door is blocked by a wall of words.", listOf("The words are not permanent.", "Rub over BLOCKED.", "Swipe back and forth across BLOCKED to erase it."), "Clean escape!"),
+        Level("The wrong answer", "2 + 2 = 4. Select the incorrect equation.", listOf("Read the instruction carefully.", "You are looking for a false statement.", "Choose 3 + 3 = 9."), "Correctly incorrect!"),
+        Level("Memory flash", "Remember the sequence.", listOf("Watch closely before it disappears.", "Remember the three digits in order.", "Enter 729 after the card disappears."), "Unforgettable!"),
+        Level("Count the dots", "Count every dot, including the punctuation.", listOf("A colon contains two dots.", "There are three round dots and a colon.", "Enter 5."), "Spot on!"),
+        Level("The reversed key", "Don't touch the obvious key.", listOf("There is another key hiding under the word.", "Tap the word KEY, not the key drawing.", "Tap KEY."), "The key to the key!"),
+        Level("Mind master", "Put the letters in order to open the door.", listOf("The scrambled letters spell a familiar word.", "Select O, P, E, N in that order.", "Tap O, P, E, N."), "Mind master!")
     )
     operator fun get(n: Int) = all[n - 1]
 }
 
-enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL, DEVICE }
+enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL, DEVICE, MIND }
 class Puzzle(val level: Int) {
     init { require(level in 1..Levels.all.size) }
     var solved = false; private set
@@ -119,6 +139,7 @@ class Puzzle(val level: Int) {
             39 -> solved = action == Action.TRIPLE
             40 -> solved = action == Action.STILL
             in 41..60 -> solved = action == Action.DEVICE
+            in 61..80 -> solved = action == Action.MIND && MindRules.accepts(level,value)
         }
         return solved
     }

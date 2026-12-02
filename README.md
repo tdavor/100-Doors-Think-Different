@@ -1,20 +1,24 @@
 # 100 Doors: Think Different
 
-**Version 0.3.0 — Android MVP prototype**
+**Version 0.4.0 — Android MVP prototype**
 
 The obvious answer is rarely the answer.
 
-A small offline puzzle game in which 100 doors are planned and the first 60 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
+A small offline puzzle game in which 100 doors are planned and the first 80 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
 
 ## Included
 
-- 60 distinct puzzles based on the GDD (the remaining 40 doors are locked placeholders).
+- 80 distinct puzzles based on the GDD (the remaining 20 doors are locked placeholders).
 - Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
 - Three increasingly explicit hints for every puzzle (5 coins per newly unlocked hint; start with 10 coins, earn one per first completion; unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
-- Five local achievements: first door, ten doors, all sixty, five distinct doors without hints, and a sub-three-second solve.
+- Five local achievements: first door, ten doors, all eighty, five distinct doors without hints, and a sub-three-second solve.
 - English interface, local-only storage, no network permission. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
+
+## Developer Mode
+
+Settings → Developer Mode is available only in debuggable APKs. It starts disabled, persists on the device, and reveals hints without deducting coins. Free developer hints are temporary for the current attempt; already purchased hints are preserved. Release AABs do not expose this switch.
 
 ## Download
 
@@ -35,13 +39,13 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/Puzzle.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.3.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 
 - Level 7 uses a room-only brightness control; no device settings permission is necessary.
 - Levels 2 and 11 require dragging the covering object, collecting the revealed key, then tapping the door.
-- Levels 61–100 and further mechanics are reserved for later chapters.
+- Levels 81–100 and further mechanics are reserved for later chapters.
 - Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Coin shop previews $1.99/10 and $4.99/40; purchasing is disabled until Google Play Billing is configured. Settings links to GitHub Releases (private repository requires login) and Buy Me a Coffee. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
 - Localize the room text and UI; add sound, door-opening animation, accessibility alternatives, adaptive layout and device QA.
 - Verify title availability and branding before publication. The development package ID is com.kutija.thinkdifferent.

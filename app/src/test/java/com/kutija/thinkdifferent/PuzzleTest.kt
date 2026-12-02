@@ -16,5 +16,7 @@ class PuzzleTest {
         assertFalse(DeviceRules.elapsedWindow(4999));assertTrue(DeviceRules.elapsedWindow(5000));assertTrue(DeviceRules.elapsedWindow(6999));assertFalse(DeviceRules.elapsedWindow(7000));assertTrue(DeviceRules.roundSecond(10));assertFalse(DeviceRules.roundSecond(11));assertTrue(DeviceRules.darkEnough(2f,3f));assertFalse(DeviceRules.darkEnough(Float.NaN,3f));assertTrue(DeviceRules.brightEnough(100f,80f));assertTrue(DeviceRules.quiet(0));assertFalse(DeviceRules.changedVolume(2,2))
         val unknown=s.copy(battery=null,plugged=null,airplane=null,ringer=null);assertTrue(unknown.accepts(41,"Unknown"));assertTrue(unknown.accepts(60,"04"))
     }
+    @Test fun mindTricks(){val solutions=mapOf(61 to "BLUE",62 to "circle",63 to "32",64 to "12",65 to "OPEN",66 to "right",67 to "-4",68 to "circle",69 to "drag",70 to "6",71 to "K",72 to "SAME",73 to "O",74 to "hidden",75 to "erase",76 to "3+3=9",77 to "729",78 to "5",79 to "word",80 to "OPEN");for((n,answer) in solutions){val p=Puzzle(n);assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.MIND,"wrong-answer"));assertTrue(p.act(Action.MIND,answer));assertFalse(p.act(Action.MIND,answer))}}
+    @Test fun developerHints(){assertTrue(CoinRules.canReveal(0,0,1,true));assertEquals(0,CoinRules.price(0,1,true));assertFalse(CoinRules.canReveal(0,0,1,false));assertTrue(CoinRules.canReveal(5,0,1,false));assertFalse(CoinRules.canReveal(0,1,3,true))}
     @Test fun leadingZerosMatter(){val p=Puzzle(17);assertFalse(p.act(Action.CODE,"17"));assertTrue(p.act(Action.CODE,"0017"))}
 }
