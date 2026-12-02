@@ -1,18 +1,18 @@
 # 100 Doors: Think Different
 
-**Version 0.1.0 — Android MVP prototype**
+**Version 0.2.0 — Android MVP prototype**
 
 The obvious answer is rarely the answer.
 
-A small offline puzzle game in which 100 doors are planned and the first 20 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
+A small offline puzzle game in which 100 doors are planned and the first 40 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
 
 ## Included
 
-- 20 distinct puzzles based on the GDD (the remaining 80 doors are locked placeholders).
+- 40 distinct puzzles based on the GDD (the remaining 60 doors are locked placeholders).
 - Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
-- Three increasingly explicit hints for every puzzle (free during testing).
+- Three increasingly explicit hints for every puzzle (5 coins per newly unlocked hint; start with 10 coins, earn one per first completion; unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
-- Five local achievements: first door, ten doors, all twenty, five distinct doors without hints, and a sub-three-second solve.
+- Five local achievements: first door, ten doors, all forty, five distinct doors without hints, and a sub-three-second solve.
 - English interface, local-only storage, no network permission. Fallback controls for levels 12 and 13 if an accelerometer is unavailable.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
@@ -30,7 +30,7 @@ In a GitHub repository, the included .github/workflows/android.yml automatically
 
 ## Verification
 
-The dependency-free puzzle rules were compiled and executed locally using Kotlin. All 20 correct solutions, wrong code rejection, three-hint availability, hidden-key ordering, leading-zero handling and prevention of repeat completion passed. To reproduce:
+The dependency-free puzzle rules were compiled and executed locally using Kotlin. All first 20 correct solutions in v0.1.0, wrong code rejection, three-hint availability, hidden-key ordering, leading-zero handling and prevention of repeat completion passed. To reproduce:
 
     kotlinc app/src/main/java/com/kutija/thinkdifferent/Puzzle.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
@@ -41,7 +41,7 @@ GitHub Actions has successfully compiled the Android project, run unit tests, an
 
 - Level 7 uses a room-only brightness control; no device settings permission is necessary.
 - Levels 2 and 11 require dragging the covering object, collecting the revealed key, then tapping the door.
-- Double tap, long press, general text input, battery/time/audio mechanics and levels 21–100 are reserved for later chapters.
-- Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Keep all hints free until production setup is complete. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
+- General text input, battery/time/audio mechanics and levels 41–100 are reserved for later chapters.
+- Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Coin shop previews $1.99/10 and $4.99/40; purchasing is disabled until Google Play Billing is configured. Settings links to GitHub Releases (private repository requires login) and Buy Me a Coffee. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
 - Localize the room text and UI; add sound, door-opening animation, accessibility alternatives, adaptive layout and device QA.
 - Verify title availability and branding before publication. The development package ID is com.kutija.thinkdifferent.

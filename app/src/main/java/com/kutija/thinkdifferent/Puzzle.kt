@@ -22,12 +22,32 @@ object Levels {
         Level("Hidden code", "Find the four-digit code.", listOf("There is a number outside the room.", "Use the current level with leading zeros.", "Enter 0017."), "Zero problems!"),
         Level("Fast reaction", "Wait for an opening.", listOf("Watch the door.", "It opens briefly every few seconds.", "Tap the door while it is open."), "Quick fingers!"),
         Level("Wrong direction", "This way, please. →", listOf("Don't trust every sign.", "Try the opposite direction.", "Swipe left across the room."), "Wrong is right!"),
-        Level("Troll", "Tap 100 times.", listOf("There must be an easier way.", "Look below the counter.", "Tap the small SKIP text."), "Outsmarted the troll!")
+        Level("Troll", "Tap 100 times.", listOf("There must be an easier way.", "Look below the counter.", "Tap the small SKIP text."), "Outsmarted the troll!"),
+        Level("Double knock", "Knock twice.", listOf("Two knocks, not two separate visits.", "Tap the door twice quickly.", "Double tap the door."), "Knock knock!"),
+        Level("Hold on", "Good things take time.", listOf("Don't release immediately.", "Keep one finger on the door.", "Hold the door for two seconds."), "Worth the wait!"),
+        Level("Lift", "The door has no hinges.", listOf("Think vertically.", "Move it towards the ceiling.", "Swipe up on the door."), "Going up!"),
+        Level("Basement", "The exit is below.", listOf("Up isn't the only way.", "Pull the door towards the floor.", "Swipe down on the door."), "Going down!"),
+        Level("Three friends", "Three is a crowd.", listOf("There are three buttons.", "Use three fingers simultaneously.", "Press all three buttons at once."), "Three cheers!"),
+        Level("Lean left", "The ball wants to roll left.", listOf("Gravity helps.", "Tilt the phone left.", "Hold the phone with its left edge down."), "Nice balance!"),
+        Level("Lean right", "The ball wants to roll right.", listOf("Gravity is your friend.", "Tilt the phone right.", "Hold the phone with its right edge down."), "Right on!"),
+        Level("Rest", "Give the phone a rest.", listOf("Think of a table.", "Lay the phone flat, screen up.", "Place the phone face up for one second."), "Relax!"),
+        Level("Hide the screen", "The door is shy.", listOf("It doesn't like being watched.", "Turn the screen towards the table.", "Place the phone face down for one second."), "No peeking!"),
+        Level("Key delivery", "The key is lazy.", listOf("Don't just tap it.", "Move the key to the lock.", "Drag the key onto the gold door knob."), "Special delivery!"),
+        Level("Order matters", "Small to large.", listOf("Look at the circles.", "Tap them from smallest to largest.", "Tap left, right, then middle."), "Size matters!"),
+        Level("Pinch", "The door is too big.", listOf("Use two fingers.", "Bring your fingers together.", "Pinch inward on the door."), "Small door, big brain!"),
+        Level("Expand", "Make some space.", listOf("Use two fingers.", "Move your fingers apart.", "Spread two fingers on the door."), "Room to grow!"),
+        Level("Shake the key", "Something rattles inside.", listOf("Use the phone itself.", "Gently shake to reveal a key.", "Shake, tap the key, then tap the door."), "A lucky shake!"),
+        Level("Turn the lock", "A change of perspective helps.", listOf("The phone can turn.", "Turn it upside down, then tap.", "Rotate upside down and tap the door."), "Twist of fate!"),
+        Level("Two hands", "Keep the red button down.", listOf("One finger holds, one opens.", "Hold red while tapping the door.", "Keep a finger on red and touch the door with another."), "Teamwork!"),
+        Level("Draw a line", "Connect the two dots.", listOf("Don't lift your finger.", "Start at the blue dot.", "Drag from the left dot to the right dot."), "Connected!"),
+        Level("Wipe", "Dust covers the lock.", listOf("Use your finger like a cloth.", "Wipe across the lock several times.", "Rub left and right across the gold lock until clean."), "Spotless!"),
+        Level("Rhythm", "Three knocks unlock it.", listOf("The door likes a little rhythm.", "Tap the door three times quickly.", "Triple tap the door."), "Music to my ears!"),
+        Level("Final balance", "Keep the phone still.", listOf("Set it on a flat surface.", "Don't move it for three seconds.", "Lay it screen-up and still for three seconds."), "Zen master!")
     )
     operator fun get(n: Int) = all[n - 1]
 }
 
-enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP }
+enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL }
 class Puzzle(val level: Int) {
     init { require(level in 1..Levels.all.size) }
     var solved = false; private set
@@ -58,6 +78,26 @@ class Puzzle(val level: Int) {
             18 -> solved = action == Action.OPEN_DOOR
             19 -> solved = action == Action.LEFT
             20 -> solved = action == Action.SKIP
+            21 -> solved = action == Action.DOUBLE
+            22 -> solved = action == Action.HOLD
+            23 -> solved = action == Action.UP
+            24 -> solved = action == Action.DOWN
+            25 -> solved = action == Action.THREE
+            26 -> solved = action == Action.TILT_LEFT
+            27 -> solved = action == Action.TILT_RIGHT
+            28 -> solved = action == Action.FACE_UP
+            29 -> solved = action == Action.FACE_DOWN
+            30 -> solved = action == Action.KEY_DRAG
+            31 -> solved = action == Action.ORDER
+            32 -> solved = action == Action.PINCH
+            33 -> solved = action == Action.SPREAD
+            34 -> { if(action == Action.SHAKE_KEY) revealed=true; if(action == Action.KEY && revealed) hasKey=true; if(action == Action.DOOR && hasKey) solved=true }
+            35 -> { if(action == Action.ROTATE_DOOR) revealed=true; if(action == Action.DOOR && revealed) solved=true }
+            36 -> solved = action == Action.HOLD_TAP
+            37 -> solved = action == Action.CONNECT
+            38 -> solved = action == Action.WIPE
+            39 -> solved = action == Action.TRIPLE
+            40 -> solved = action == Action.STILL
         }
         return solved
     }
