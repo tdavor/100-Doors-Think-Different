@@ -42,12 +42,32 @@ object Levels {
         Level("Draw a line", "Connect the two dots.", listOf("Don't lift your finger.", "Start at the blue dot.", "Drag from the left dot to the right dot."), "Connected!"),
         Level("Wipe", "Dust covers the lock.", listOf("Use your finger like a cloth.", "Wipe across the lock several times.", "Rub left and right across the gold lock until clean."), "Spotless!"),
         Level("Rhythm", "Three knocks unlock it.", listOf("The door likes a little rhythm.", "Tap the door three times quickly.", "Triple tap the door."), "Music to my ears!"),
-        Level("Final balance", "Keep the phone still.", listOf("Set it on a flat surface.", "Don't move it for three seconds.", "Lay it screen-up and still for three seconds."), "Zen master!")
+        Level("Final balance", "Keep the phone still.", listOf("Set it on a flat surface.", "Don't move it for three seconds.", "Lay it screen-up and still for three seconds."), "Zen master!"),
+        Level("Battery detective", "How much energy is left?", listOf("Your phone has the answer.", "Check the battery percentage.", "Enter the battery percentage captured when this room opened."), "Charged with curiosity!"),
+        Level("Power source", "Is your phone plugged in?", listOf("Think about your charging cable or pad.", "Look at the power status.", "Select plugged in or unplugged based on the room's battery snapshot."), "Powerful thinking!"),
+        Level("The hour", "What hour is it?", listOf("The clock has your answer.", "Use the 24-hour clock.", "Enter the hour shown on the room clock, including a leading zero if needed."), "Right on time!"),
+        Level("Minute hand", "Every minute counts.", listOf("Look at the clock.", "Ignore the hour.", "Enter the two minute digits captured when the room opened."), "Minute made!"),
+        Level("Quiet please", "This door needs silence.", listOf("Think beyond the screen.", "Use the media volume buttons.", "Lower media volume to zero, then tap the door."), "Silent victory!"),
+        Level("Sound check", "Change the tune.", listOf("The physical volume keys can help.", "Change media volume by at least one step.", "Press volume up or down to change the media volume."), "Sound decision!"),
+        Level("Ring or vibrate?", "What mood is your phone in?", listOf("Think about the ringer, not media sound.", "Check the phone's sound mode.", "Choose the current ringer mode shown by your phone."), "Good vibrations!"),
+        Level("Lights out", "The door is afraid of light.", listOf("Your phone can sense light.", "Cover the ambient light sensor near the top edge.", "Make the light reading drop below the target or use the accessible control."), "Into the dark!"),
+        Level("Let there be light", "Find a brighter place.", listOf("The light sensor can help.", "Move toward a lamp or brighter room.", "Increase the light reading above the target or use the accessible control."), "Bright idea!"),
+        Level("Peekaboo", "Now you see me...", listOf("Try the proximity sensor near the top of the phone.", "Cover it, then uncover it.", "Move a hand close to the sensor and then away."), "Peekaboo!"),
+        Level("Digital compass", "Left, then right.", listOf("Use gravity instead of tapping.", "Tilt the phone left, then right.", "Tilt left until the first marker turns green, then tilt right."), "Perfect direction!"),
+        Level("Away for a moment", "Sometimes leaving helps.", listOf("The phone has a Home button or gesture.", "Go to your home screen, then return to the game.", "Send the game into the background and reopen it."), "Welcome back!"),
+        Level("Five seconds", "Timing is everything.", listOf("Watch the stopwatch.", "Wait for five seconds.", "Tap the door between five and seven seconds on the timer."), "Perfect timing!"),
+        Level("Zero second", "Wait for a round number.", listOf("Watch the live seconds.", "Every ten seconds the final digit is zero.", "Tap the door when the seconds end in 0."), "Just in time!"),
+        Level("Date detective", "What day of the month is it?", listOf("Your calendar knows.", "Ignore the month and year.", "Enter the day number from the captured date."), "Save the date!"),
+        Level("Weekday", "Which day of the week is today?", listOf("Think about your calendar.", "There are seven possibilities.", "Select today's weekday from the room date."), "Every day counts!"),
+        Level("Screen shape", "What shape is your screen?", listOf("Compare width and height.", "Think about your current display.", "Choose the shape matching the room's screen measurements."), "Screen smart!"),
+        Level("Night owl", "Does your phone prefer the dark?", listOf("The game's colors are not the answer.", "Check the system appearance.", "Choose light or dark based on Android's system theme."), "Night vision!"),
+        Level("Flight mode", "Ready for takeoff?", listOf("No need to change any settings.", "Check the airplane mode indicator.", "Choose whether airplane mode was on when the room opened."), "Cleared for takeoff!"),
+        Level("Device master", "Two numbers. One final lock.", listOf("Combine the battery and the clock.", "Take the last digit of the battery percentage and the last digit of the minutes.", "Enter those two digits in that order."), "Device master!")
     )
     operator fun get(n: Int) = all[n - 1]
 }
 
-enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL }
+enum class Action { KEY, DOOR, MOVE_SIGN, CODE, PULL, BOTH, RED, BRIGHT, CORNER, WAIT, SHAKE, ROTATE, QUESTION, TINY, OPEN_DOOR, LEFT, SKIP, DOUBLE, HOLD, UP, DOWN, THREE, TILT_LEFT, TILT_RIGHT, FACE_UP, FACE_DOWN, KEY_DRAG, ORDER, PINCH, SPREAD, SHAKE_KEY, ROTATE_DOOR, HOLD_TAP, CONNECT, WIPE, TRIPLE, STILL, DEVICE }
 class Puzzle(val level: Int) {
     init { require(level in 1..Levels.all.size) }
     var solved = false; private set
@@ -98,6 +118,7 @@ class Puzzle(val level: Int) {
             38 -> solved = action == Action.WIPE
             39 -> solved = action == Action.TRIPLE
             40 -> solved = action == Action.STILL
+            in 41..60 -> solved = action == Action.DEVICE
         }
         return solved
     }
