@@ -22,7 +22,7 @@ Use JDK 17, Android SDK Platform 36 and Gradle 8.11.1. The minimum Android versi
 
     gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
 
-In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](../../actions). Download the debug APK from the completed workflow's artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
+In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](https://github.com/tdavor/100-Doors-Think-Different/actions). Download the debug APK from the completed workflow's artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
 
 ## Verification
 
