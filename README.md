@@ -1,11 +1,43 @@
 # 100 Doors: Think Different
 
-Android MVP v0.1.0 by Kutija. A playful offline puzzle game: the obvious answer is rarely the answer.
+**Version 0.1.0 — Android MVP prototype**
 
-20 playable doors; 100 planned. Kotlin + Jetpack Compose, local progress, three hints per level, achievements, touch and sensor puzzles.
+The obvious answer is rarely the answer.
+
+A small offline puzzle game in which 100 doors are planned and the first 20 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
+
+## Included
+
+- 20 distinct puzzles based on the GDD (the remaining 80 doors are locked placeholders).
+- Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
+- Three increasingly explicit hints for every puzzle (free during testing).
+- Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
+- Five local achievements: first door, ten doors, all twenty, five distinct doors without hints, and a sub-three-second solve.
+- English interface, local-only storage, no network permission. Fallback controls for levels 12 and 13 if an accelerometer is unavailable.
+- GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
 ## Build
 
-JDK 17, Android SDK 36, Gradle 8.11.1. Run `gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease`. Debug APK and unsigned release AAB will be available from successful [GitHub Actions runs](../../actions). The release AAB requires signing before publishing.
+Use JDK 17, Android SDK Platform 36 and Gradle 8.11.1. The minimum Android version is 8.0 (API 26). Open the folder in Android Studio and select a compatible local Gradle installation (this source package does not include the Gradle wrapper binary). Or run:
 
-Prototype: ads and premium are not enabled. Android device testing is pending.
+    gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
+
+In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](../../actions). Download the debug APK from the completed workflow's artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
+
+## Verification
+
+The dependency-free puzzle rules were compiled and executed locally using Kotlin. All 20 correct solutions, wrong code rejection, three-hint availability, hidden-key ordering, leading-zero handling and prevention of repeat completion passed. To reproduce:
+
+    kotlinc app/src/main/java/com/kutija/thinkdifferent/Puzzle.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
+    java -jar /tmp/doors-smoke.jar
+
+The Android project itself has not yet been compiled in an Android SDK environment. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+
+## Scope and next steps
+
+- Level 7 uses a room-only brightness control; no device settings permission is necessary.
+- Levels 2 and 11 require dragging the covering object, collecting the revealed key, then tapping the door.
+- Double tap, long press, general text input, battery/time/audio mechanics and levels 21–100 are reserved for later chapters.
+- Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Keep all hints free until production setup is complete. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
+- Localize the room text and UI; add sound, door-opening animation, accessibility alternatives, adaptive layout and device QA.
+- Verify title availability and branding before publication. The development package ID is com.kutija.thinkdifferent.
