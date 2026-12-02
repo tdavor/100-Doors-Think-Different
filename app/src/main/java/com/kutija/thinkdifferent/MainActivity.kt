@@ -54,17 +54,21 @@ private class Save(context:Context) {
     var coins by mutableIntStateOf(pref.getInt("coins",CoinRules.START+done.size)); private set
     var hints by mutableStateOf(pref.getStringSet("purchased_hints",emptySet())!!.mapNotNull{val s=it.split(":"); if(s.size==2){val n=s[0].toIntOrNull();val h=s[1].toIntOrNull();if(n!=null && h!=null && h in 1..3) n to h else null}else null}.toMap());private set
     val devAvailable = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+    var musicEnabled by mutableStateOf(pref.getBoolean("music_enabled",true));private set
+    fun setMusic(enabled:Boolean){musicEnabled=enabled;pref.edit().putBoolean("music_enabled",enabled).apply()}
     var devMode by mutableStateOf(devAvailable && pref.getBoolean("dev_mode",false));private set
     fun setDeveloperMode(enabled:Boolean){devMode=devAvailable&&enabled;pref.edit().putBoolean("dev_mode",devMode).apply()}
     fun buyHint(n:Int):Boolean { val old=hints[n]?:0;if(old>=3)return true;if(coins<CoinRules.HINT)return false;coins-=CoinRules.HINT;hints=hints+(n to old+1);pref.edit().putInt("coins",coins).putStringSet("purchased_hints",hints.map{(k,v)->"$k:$v"}.toSet()).commit();return true }
-    fun select(n:Int){ active=n;pref.edit().putInt("active",n).apply() }
+    fun select(n:Int){ if(!devMode){active=n;pref.edit().putInt("active",n).apply()} }
     fun win(n:Int,hints:Int,ms:Long) {
+        if(devMode)return
         coins=CoinRules.reward(coins,n !in done);done=done+n;if(hints==0) noHints=noHints+n;if(ms<bestMs) bestMs=ms
         pref.edit().putInt("coins",coins).putStringSet("done",done.map{it.toString()}.toSet()).putStringSet("no_hints",noHints.map{it.toString()}.toSet()).putLong("best_ms",bestMs).apply()
     }
-    fun reset(){pref.edit().clear().apply();done=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();devMode=false}
-    fun unlocked(n:Int)=n==1||n in done||(n-1) in done
-    fun resume()=if(unlocked(active)&&active !in done) active else (1..Levels.all.size).firstOrNull{it !in done&&unlocked(it)}?:Levels.all.size
+    fun reset(){pref.edit().clear().putBoolean("music_enabled",musicEnabled).apply();done=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();devMode=false}
+    fun unlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,devMode)
+    private fun normalUnlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,false)
+    fun resume()=if(normalUnlocked(active)&&active !in done) active else (1..Levels.all.size).firstOrNull{it !in done&&normalUnlocked(it)}?:Levels.all.size
 }
 private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
 @Composable private fun Game() {
@@ -75,13 +79,14 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
     var level by remember{mutableIntStateOf(save.resume())}
     var attempt by remember{mutableIntStateOf(0)}
     var reset by remember{mutableStateOf(false)}
+    BackgroundMusic(save.musicEnabled && !(page==Page.PLAY && level in 45..46))
     fun open(n:Int){if(save.unlocked(n)){level=n;save.select(n);attempt++;page=Page.PLAY}}
     BackHandler(page!=Page.HOME){page=if(page==Page.PLAY)Page.LEVELS else Page.HOME}
     Surface(Modifier.fillMaxSize(),color=Cream){
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=18.dp,vertical=10.dp)){
             when(page){
                 Page.HOME -> Home(save.done.size,save.coins,{open(save.resume())},{page=Page.LEVELS},{page=Page.ACHIEVEMENTS},{page=Page.SETTINGS},{page=Page.SHOP})
-                Page.LEVELS -> { Header("Choose a door"){page=Page.HOME};Text("CHAPTERS 01–05  /  THINK DIFFERENT",color=Teal,fontWeight=FontWeight.Bold,fontSize=12.sp);Spacer(Modifier.height(9.dp));Text("${save.done.size} of ${Levels.all.size} doors completed",color=Muted);Spacer(Modifier.height(18.dp));LazyVerticalGrid(columns=GridCells.Fixed(4),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                Page.LEVELS -> { Header("Choose a door"){page=Page.HOME};Text("CHAPTERS 01–05  /  THINK DIFFERENT",color=Teal,fontWeight=FontWeight.Bold,fontSize=12.sp);Spacer(Modifier.height(9.dp));Text("${save.done.size} of ${Levels.all.size} doors completed",color=Muted);if(save.devMode)Text("DEV MODE • All doors available",color=Teal,fontWeight=FontWeight.Bold,fontSize=12.sp);Spacer(Modifier.height(18.dp));LazyVerticalGrid(columns=GridCells.Fixed(4),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
                     items((1..100).toList()){n->val available=n<=Levels.all.size&&save.unlocked(n);val done=n in save.done
                         Surface(shape=RoundedCornerShape(14.dp),color=if(done)Teal else if(available)White else Color(0xFFE9E3D8),modifier=Modifier.aspectRatio(.82f).clickable(enabled=available){open(n)}){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(if(done)"✓" else if(available)"▯" else "·",fontSize=22.sp,color=if(done)Color.White else Muted);Text("%02d".format(n),fontWeight=FontWeight.Bold,color=if(done)Color.White else if(available)Ink else Muted)}}
                     }
@@ -89,12 +94,13 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
                 Page.PLAY -> key(level,attempt){ Play(level,save,{page=Page.LEVELS},{attempt++},{if(level<Levels.all.size)open(level+1)else page=Page.ACHIEVEMENTS},{page=Page.SHOP}) }
                 Page.ACHIEVEMENTS -> { Header("Achievements"){page=Page.HOME};Text("Small victories. Big brain energy.",color=Muted);Spacer(Modifier.height(15.dp));Achievement("First step","Open your first door",save.done.isNotEmpty());Achievement("Halfway there","Open 10 doors",save.done.size>=10);Achievement("Door master","Open all 100 doors",save.done.size>=100);Achievement("Independent thinker","Solve 5 doors without hints",save.noHints.size>=5);Achievement("Speedster","Solve a door in under 3 seconds",save.bestMs<3000L) }
                 Page.SETTINGS -> { Header("Settings"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                    Text("About",fontSize=24.sp,fontWeight=FontWeight.Black);Text("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);Text("Version 0.5.0 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));Text("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){Text("Contact: t.davor@gmail.com")}
+                    Text("About",fontSize=24.sp,fontWeight=FontWeight.Black);Text("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);Text("Version 0.5.1 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));Text("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){Text("Contact: t.davor@gmail.com")}
                     OutlinedButton(onClick={external(ctx,"https://buymeacoffee.com/wjkrddbhyx")},modifier=Modifier.fillMaxWidth()){Text("☕ Buy me a coffee")}
                     GameUpdateSettings(updater)
+                    Spacer(Modifier.height(12.dp));Surface(shape=RoundedCornerShape(14.dp),color=White,modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Background music",fontWeight=FontWeight.Bold);Text("Soft instrumental soundtrack",fontSize=13.sp,color=Muted)};Switch(checked=save.musicEnabled,onCheckedChange={save.setMusic(it)})}}
                     Spacer(Modifier.height(12.dp));OutlinedButton(onClick={page=Page.SHOP},modifier=Modifier.fillMaxWidth()){Text("Coin shop • ${save.coins} coins")}
                     if(save.devAvailable){Spacer(Modifier.height(12.dp));Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFE6B1),modifier=Modifier.fillMaxWidth()){
-                        Column(Modifier.padding(12.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Developer Mode",fontWeight=FontWeight.Bold);Text("Free hints for testing",fontSize=13.sp,color=Muted)};Switch(checked=save.devMode,onCheckedChange={save.setDeveloperMode(it)})};Text("Debug builds only. Free hints are temporary; purchased hints and coin balance are unchanged.",fontSize=12.sp,color=Muted)}
+                        Column(Modifier.padding(12.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Developer Mode",fontWeight=FontWeight.Bold);Text("All doors unlocked • free hints",fontSize=13.sp,color=Muted)};Switch(checked=save.devMode,onCheckedChange={save.setDeveloperMode(it)})};Text("Debug builds only. Play any door in any order. Test attempts do not change normal progress, achievements or coins. Free hints are temporary.",fontSize=12.sp,color=Muted)}
                     }}
                     OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){Text("Reset progress")};Text("Language: English",color=Muted)
                     if(reset)AlertDialog(onDismissRequest={reset=false},title={Text("Reset everything?")},text={Text("Your completed doors, unlocked hints and earned coins will be reset to the initial 10 coins.")},confirmButton={TextButton(onClick={save.reset();reset=false}){Text("Reset")}},dismissButton={TextButton(onClick={reset=false}){Text("Cancel")}}) }}
@@ -137,5 +143,5 @@ private fun external(ctx:Context,url:String){try{ctx.startActivity(Intent(Intent
     }
     if(showHint&&!solved){AlertDialog(onDismissRequest={showHint=false},title={Text("Hint $hintCount / 3")},text={Column{data.hints.take(hintCount).forEachIndexed{i,h->Text("${i+1}. $h",modifier=Modifier.padding(bottom=8.dp))};Text("Balance: ${save.coins} coins",color=Muted)}},confirmButton={TextButton(onClick={if(hintCount<3){if(!revealHint()){showHint=false;showCoins=true}}else showHint=false}){Text(if(hintCount<3)if(save.devMode)"Next hint · FREE" else "Next hint · 5 coins" else "Close")}},dismissButton={TextButton(onClick={showHint=false}){Text("Back to door")}})}
     if(showCoins)AlertDialog(onDismissRequest={showCoins=false},title={Text("Not enough coins")},text={Text("A hint costs 5 coins. Keep solving doors to earn more, or try this puzzle without a hint.")},confirmButton={TextButton(onClick={showCoins=false;shop()}){Text("Coin shop")}},dismissButton={TextButton(onClick={showCoins=false}){Text("Keep trying")}})
-    if(solved){Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false)){Surface(color=White,shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("✦",fontSize=52.sp,color=Teal);Text(if(n==100)"ALL DOORS OPEN!" else "DOOR OPEN!",fontSize=27.sp,fontWeight=FontWeight.Black);Spacer(Modifier.height(8.dp));Text(data.win,textAlign=TextAlign.Center,color=Muted);Text(if(firstSolve)"+1 coin • ${save.coins} total" else "Already completed • no extra coin",color=Teal,fontWeight=FontWeight.Bold);Spacer(Modifier.height(17.dp));Button(onClick=next,modifier=Modifier.fillMaxWidth()){Text(if(n==100)"View all achievements" else "Next door  →")};TextButton(onClick=back){Text("All doors")}}}}}
+    if(solved){Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false)){Surface(color=White,shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("✦",fontSize=52.sp,color=Teal);Text(if(n==100&&!save.devMode&&save.done.size==100)"ALL DOORS OPEN!" else "DOOR OPEN!",fontSize=27.sp,fontWeight=FontWeight.Black);Spacer(Modifier.height(8.dp));Text(data.win,textAlign=TextAlign.Center,color=Muted);Text(if(save.devMode)"DEV TEST • No progress or coins changed" else if(firstSolve)"+1 coin • ${save.coins} total" else "Already completed • no extra coin",color=Teal,fontWeight=FontWeight.Bold);Spacer(Modifier.height(17.dp));Button(onClick=next,modifier=Modifier.fillMaxWidth()){Text(if(n==100)"View all achievements" else "Next door  →")};TextButton(onClick=back){Text("All doors")}}}}}
 }

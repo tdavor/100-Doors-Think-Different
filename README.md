@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.5.0 — All 100 doors implemented**
+**Version 0.5.1 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -16,9 +16,13 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 - English interface, local-only game storage; network permission is limited to the debug updater. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
+## Background music
+
+Original 24-second ambient instrumental loop, synthesized locally once and cached. Enabled by default; Settings → Background music remembers your choice. Music pauses when the app is backgrounded, respects audio focus and is muted in doors 45–46 (media volume challenges).
+
 ## Developer Mode
 
-Settings → Developer Mode is available only in debuggable APKs. It starts disabled, persists on the device, and reveals hints without deducting coins. Free developer hints are temporary for the current attempt; already purchased hints are preserved. Release AABs do not expose this switch.
+Settings → Developer Mode is available only in debuggable APKs. It starts disabled, persists on the device, and unlocks all 100 doors for testing, with free hints. Developer attempts never change normal completion, coin balance or achievements. Free developer hints are temporary for the current attempt; already purchased hints are preserved. Release AABs do not expose this switch.
 
 ## In-game test updates
 
@@ -53,7 +57,7 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/{Puzzle,MindRules,MasterRules}.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.1 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 
