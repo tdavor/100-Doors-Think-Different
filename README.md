@@ -1,19 +1,19 @@
 # 100 Doors: Think Different
 
-**Version 0.4.1 — Android MVP prototype**
+**Version 0.5.0 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
-A small offline puzzle game in which 100 doors are planned and the first 80 are implemented. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
+A small offline puzzle game in which all 100 doors are implemented across five chapters. The game has no lives, energy, account or backend. Original vector/canvas graphics are rendered at runtime.
 
 ## Included
 
-- 80 distinct puzzles based on the GDD (the remaining 20 doors are locked placeholders).
+- 100 distinct puzzles, including 20 multi-stage Master Challenges.
 - Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
 - Three increasingly explicit hints for every puzzle (5 coins per newly unlocked hint; start with 10 coins, earn one per first completion; unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
-- Five local achievements: first door, ten doors, all eighty, five distinct doors without hints, and a sub-three-second solve.
-- English interface, local-only storage, no network permission. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
+- Five local achievements: first door, ten doors, all one hundred, five distinct doors without hints, and a sub-three-second solve.
+- English interface, local-only game storage; network permission is limited to the debug updater. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
 ## Developer Mode
@@ -30,9 +30,7 @@ This repository is private. Until a public release feed is chosen, use Settings 
 
 Generate or reuse a **private** test keystore with alias androiddebugkey. Do not commit the keystore or password. Set GitHub Actions secrets DOORS_DEBUG_KEYSTORE_B64 and DOORS_DEBUG_KEYSTORE_PASSWORD. For example, on a machine with gh and keytool:
 
-    keytool -genkeypair -keystore doors-debug.jks -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000
-    base64 -w0 doors-debug.jks | gh secret set DOORS_DEBUG_KEYSTORE_B64 -R tdavor/100-Doors-Think-Different
-    gh secret set DOORS_DEBUG_KEYSTORE_PASSWORD -R tdavor/100-Doors-Think-Different
+    bash scripts/setup-test-signing.sh
 
 Use the same password for key and store. Re-run Android CI after configuration. Keep a safe backup of the key; all future test versions require it. Older ephemeral-signed CI APKs may require a one-time reinstall, which can erase game data. Builds without the secret are labeled bootstrap-only and intentionally excluded from the automatic update feed. Every published build includes update.json metadata.
 
@@ -46,22 +44,22 @@ Use JDK 17, Android SDK Platform 36 and Gradle 8.11.1. The minimum Android versi
 
     gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
 
-In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](https://github.com/tdavor/100-Doors-Think-Different/actions). Successful builds on main publish the APK and unsigned AAB directly to GitHub Releases instead of Actions artifacts. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
+In a GitHub repository, the included .github/workflows/android.yml automatically runs on push and can also be started in the [Actions tab](https://github.com/tdavor/100-Doors-Think-Different/actions). Successful builds on main publish the APK and unsigned AAB directly to a versioned GitHub pre-release (v0.5.0 etc.) instead of Actions artifacts. A tag is created only after successful tests and compilation. The release AAB is unsigned and must be signed with the project's release/upload key before distribution.
 
 ## Verification
 
 The dependency-free puzzle rules were compiled and executed locally using Kotlin. All first 20 correct solutions in v0.1.0, wrong code rejection, three-hint availability, hidden-key ordering, leading-zero handling and prevention of repeat completion passed. To reproduce:
 
-    kotlinc app/src/main/java/com/kutija/thinkdifferent/Puzzle.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
+    kotlinc app/src/main/java/com/kutija/thinkdifferent/{Puzzle,MindRules,MasterRules}.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 
 - Level 7 uses a room-only brightness control; no device settings permission is necessary.
 - Levels 2 and 11 require dragging the covering object, collecting the revealed key, then tapping the door.
-- Levels 81–100 and further mechanics are reserved for later chapters.
+- Master Challenge levels 81–100 combine two or more sequential locks; the final door includes a drag, reverse-code and timing challenge.
 - Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Coin shop previews $1.99/10 and $4.99/40; purchasing is disabled until Google Play Billing is configured. Settings links to GitHub Releases (private repository requires login) and Buy Me a Coffee. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
 - Localize the room text and UI; add sound, door-opening animation, accessibility alternatives, adaptive layout and device QA.
 - Verify title availability and branding before publication. The development package ID is com.kutija.thinkdifferent.

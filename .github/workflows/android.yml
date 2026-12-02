@@ -55,10 +55,15 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/ThinkDifferent-debug.apk
           cp app/build/outputs/bundle/release/app-release.aab dist/ThinkDifferent-unsigned.aab
-          tag="dev-${GITHUB_SHA:0:12}"
           version_code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)$/\1/p' app/build.gradle.kts)
           version_name=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)"$/\1/p' app/build.gradle.kts)
           test -n "$version_code" && test -n "$version_name"
+          tag="v$version_name"
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
+            target=$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)
+            if [[ -z "$target" ]]; then target=$(git ls-remote origin "refs/tags/$tag" | cut -f1); fi
+            [[ "$target" == "$GITHUB_SHA" ]] || { echo "::error::Version tag already points to a different commit. Increment versionName and versionCode."; exit 1; }
+          fi
           export VERSION_CODE="$version_code" VERSION_NAME="$version_name"
           python3 - <<'PY'
           import hashlib, json, os, pathlib

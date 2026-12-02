@@ -160,7 +160,7 @@ class GameUpdater internal constructor(private val ctx:Context,private val scope
                 if(result!=null){status="Version ${result.name} is available";showOffer=true}
                 else{status="No newer compatible test release found";if(manual)message=status}
             }catch(e:CancellationException){throw e}
-            catch(e:AccessNeeded){status="Private GitHub repository: access required";if(manual)tokenDialog=true}
+            catch(e:AccessNeeded){status="Private GitHub repository: access required";if(manual||!hasToken)tokenDialog=true}
             catch(e:Exception){status="Update check unavailable";if(manual)message="Unable to check for updates. Check your connection and try again."}
             finally{busy=false}
         }
