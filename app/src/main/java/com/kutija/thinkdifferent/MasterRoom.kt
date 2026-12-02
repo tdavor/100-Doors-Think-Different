@@ -1,6 +1,8 @@
 package com.kutija.thinkdifferent
 
 import android.os.SystemClock
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +44,8 @@ import kotlin.math.roundToInt
     var holding by remember(n,index){mutableStateOf(false)}
     var holdProgress by remember(n,index){mutableFloatStateOf(0f)}
     var elapsed by remember(n,index){mutableLongStateOf(0)}
+    var keyX by remember(n,index){mutableFloatStateOf(0f)}
+    var keyY by remember(n,index){mutableFloatStateOf(0f)}
     val finished by rememberUpdatedState(solved)
     val answer by rememberUpdatedState(onAnswer)
     val density=LocalDensity.current.density
@@ -52,12 +56,19 @@ import kotlin.math.roundToInt
     Column(modifier.verticalScroll(rememberScrollState()).padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
         Text("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=13.sp)
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=7.dp))
-        Text(step.prompt,fontWeight=FontWeight.Black,fontSize=20.sp,textAlign=TextAlign.Center)
+        Text(if(step.kind=="key")"One last thing…" else step.prompt,fontWeight=FontWeight.Black,fontSize=19.sp,textAlign=TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Surface(shape=RoundedCornerShape(20.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 Text(if(solved)"✦" else "▯",fontSize=48.sp,color=teal,fontWeight=FontWeight.Black)
                 when(step.kind){
+                    "blow","dark","near","tilt","shake" -> SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
+                    "key" -> BoxWithConstraints(Modifier.fillMaxWidth().height(220.dp)){
+                        val w=with(LocalDensity.current){maxWidth.toPx()};val h=with(LocalDensity.current){maxHeight.toPx()}
+                        val targetX=w/2;val targetY=h*.23f
+                        Box(Modifier.align(Alignment.TopCenter).padding(top=20.dp).size(95.dp,115.dp).background(teal,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text("◉",color=gold,fontSize=31.sp)}
+                        Box(Modifier.align(Alignment.BottomCenter).offset{IntOffset(keyX.roundToInt(),keyY.roundToInt())}.size(65.dp).pointerInput(n,index){detectDragGestures(onDragEnd={val y=h-32.5f*density+keyY;if(hypot(keyX,y-targetY)<65*density)submit("key")else{keyX=0f;keyY=0f}},onDragCancel={keyX=0f;keyY=0f}){change,amount->change.consume();keyX=(keyX+amount.x).coerceIn(-w/2,w/2);keyY=(keyY+amount.y).coerceIn(-h,h/2)}},contentAlignment=Alignment.Center){Canvas(Modifier.size(52.dp)){val cy=size.height*.4f;drawCircle(gold,size.width*.23f,Offset(size.width*.23f,cy));drawCircle(ink,size.width*.10f,Offset(size.width*.23f,cy));drawLine(gold,Offset(size.width*.40f,cy),Offset(size.width*.92f,cy),8.dp.toPx());drawLine(gold,Offset(size.width*.76f,cy),Offset(size.width*.76f,cy+12.dp.toPx()),6.dp.toPx())}}
+                    }
                     "drag","left" -> Box(Modifier.fillMaxWidth().height(100.dp),contentAlignment=Alignment.Center){
                         if(step.kind=="drag")Text("✦",color=teal,fontSize=32.sp)
                         Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(12.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x;if(step.kind=="drag"&&abs(dragging)>75*density||step.kind=="left"&&dragging< -65*density)submit(step.kind)}}.padding(20.dp)){Text(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=22.sp)}
@@ -74,7 +85,7 @@ import kotlin.math.roundToInt
                         Box(Modifier.align(Alignment.CenterEnd).size(48.dp).background(gold,CircleShape),contentAlignment=Alignment.Center){Text("◆",color=ink)}
                         if(distance>0)Box(Modifier.align(Alignment.CenterStart).width((distance/density).coerceIn(1f,maxWidth.value).dp).height(4.dp).background(teal))
                     }
-                    else -> Text(if(step.kind in setOf("memory","memoryText")&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>20)19.sp else 31.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
+                    else -> Text(if(step.kind in setOf("memory","memoryText")&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>60)17.sp else if(step.display.length>20)19.sp else 31.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
                 }
             }
         }
