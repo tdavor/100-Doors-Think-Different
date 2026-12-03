@@ -139,3 +139,5 @@ Settings → Device access → Accessibility alternatives is the sole opt-in swi
 ## 0.9.4 – advanced logic
 
 Every door from 41 onward contains at least one reasoning board. Rooms without an existing reasoning board receive a deterministic deduction lock, Latin number grid or linked-gear mechanism before the key. Code clues are generated to uniquely identify a secret using exact and misplaced digits; number grids have one valid completion. Linked gears now rotate neighbours in the opposite direction, with three or four gears, both directions, a shortest-path-derived move budget, Undo and Reset. Difficulty increases by chapter. Existing sensor and item stages remain intact. Added pure rule tests for unique solutions and minimum gear distance.
+
+Advanced route boards use 5×5 or 6×6 layouts, ordered checkpoints, decoy paths and exact move counts. All generated routes include a validated legal path. Lights use a minimum of five or more moves, with 4×4 boards at 81+. Sliding puzzles use exhaustively selected 14/18/22/24-move states. Early door mechanics remain unchanged except the linked gears.

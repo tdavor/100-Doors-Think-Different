@@ -33,8 +33,12 @@ import kotlin.math.*
 
 @Composable fun LogicBoard(kind:String,n:Int,enabled:Boolean,onSuccess:()->Unit){
     val teal=Color(0xFF247E70);val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C)
-    var mask by remember(n,kind){mutableIntStateOf(EscapeLogic.lampStart(n))}
-    var tiles by remember(n,kind){mutableStateOf(EscapeLogic.slidingStart(n))}
+    val lamp=remember(n,kind){if(n>=41&&kind=="lights")AdvancedLogic.lamps(n) else null}
+    val route=remember(n,kind){if(n>=41&&kind=="route")AdvancedLogic.route(n) else null}
+    val initialMask=lamp?.start?:EscapeLogic.lampStart(n)
+    val initialTiles=remember(n,kind){if(n>=41&&kind=="slide")AdvancedLogic.sliding(n) else EscapeLogic.slidingStart(n)}
+    var mask by remember(n,kind){mutableIntStateOf(initialMask)}
+    var tiles by remember(n,kind){mutableStateOf(initialTiles)}
     var river by remember(n,kind){mutableIntStateOf(0)}
     var jug by remember(n,kind){mutableStateOf(0 to 0)}
     var path by remember(n,kind){mutableStateOf(listOf(0))}
@@ -45,8 +49,9 @@ import kotlin.math.*
         when(kind){
             "lights"->{
                 LText("A tap flips itself and its neighbours.",fontSize=13.sp)
-                repeat(3){r->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){c->val i=r*3+c;val lit=(mask and (1 shl i))!=0
-                    Box(Modifier.padding(vertical=3.dp).size(48.dp).background(if(lit)gold else ink,RoundedCornerShape(9.dp)).clickable(enabled=enabled&&!complete){mask=EscapeLogic.flip(mask,i);if(mask==0)finish()},contentAlignment=Alignment.Center){LText(if(lit)"ON" else "OFF",fontSize=11.sp,color=if(lit)ink else Color.White,fontWeight=FontWeight.Bold)}
+                val size=lamp?.size?:3
+                repeat(size){r->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(size){c->val i=r*size+c;val lit=(mask and (1 shl i))!=0
+                    Box(Modifier.padding(vertical=3.dp).size(if(size==4)39.dp else 48.dp).background(if(lit)gold else ink,RoundedCornerShape(9.dp)).clickable(enabled=enabled&&!complete){mask=AdvancedLogic.flipLamp(mask,i,size);if(mask==0)finish()},contentAlignment=Alignment.Center){LText(if(lit)"ON" else "OFF",fontSize=11.sp,color=if(lit)ink else Color.White,fontWeight=FontWeight.Bold)}
                 }}}
             }
             "slide"->{
@@ -56,15 +61,25 @@ import kotlin.math.*
                 }}}
             }
             "route"->{
-                val allowed=EscapeLogic.route(n).toSet()
-                LText("Connect S to E through adjacent open tiles.",fontSize=13.sp)
-                repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){repeat(4){c->val i=r*4+c
-                    Box(Modifier.padding(vertical=2.dp).size(39.dp).background(if(i in path)teal else if(i in allowed)Color(0xFFD8C6A7) else ink,RoundedCornerShape(5.dp)).clickable(enabled=enabled&&!complete){
+                val size=route?.size?:4
+                val allowed=route?.open?:EscapeLogic.route(n).toSet()
+                val checkpoints=route?.checkpoints.orEmpty()
+                val end=size*size-1
+                LText(if(route==null)"Connect S to E through adjacent open tiles." else "Visit numbered checkpoints in order and use exactly the required number of steps.",fontSize=13.sp)
+                if(route!=null)LText(tr("Steps")+": "+(path.size-1)+" / "+route.steps,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                repeat(size){r->Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){repeat(size){c->val i=r*size+c
+                    val visited=i in path;val checkpoint=i in checkpoints
+                    Box(Modifier.padding(vertical=2.dp).size(if(size>=6)34.dp else 39.dp).background(if(visited)teal else if(checkpoint)gold else if(i in allowed)Color(0xFFD8C6A7) else ink,RoundedCornerShape(5.dp)).clickable(enabled=enabled&&!complete){
+                        warning=""
                         if(i==path.lastOrNull())return@clickable
                         if(path.size>1&&i==path[path.lastIndex-1])path=path.dropLast(1)
-                        else if(i in allowed&&i !in path&&EscapeLogic.adjacent(path.last(),i)){path=path+i;if(i==15)finish()}
-                        else warning="Only adjacent open tiles can be joined."
-                    },contentAlignment=Alignment.Center){LText(when(i){0->"S";15->"E";else->if(i in path)"•" else ""},fontWeight=FontWeight.Bold,color=Color.White)}
+                        else if(i in allowed&&i !in path&&AdvancedLogic.adjacent(path.last(),i,size)){
+                            if(route!=null&&path.size-1>=route.steps)warning="Step limit reached. Backtrack or reset."
+                            else if(checkpoint&&checkpoints.indexOf(i)!=path.count{it in checkpoints})warning="Visit the checkpoints in order."
+                            else if(i==end&&route!=null&&!AdvancedLogic.validRoute(route,path+i))warning="The route is not complete. Check the steps and checkpoints."
+                            else {path=path+i;if(i==end)finish()}
+                        }else warning="Only adjacent open tiles can be joined."
+                    },contentAlignment=Alignment.Center){LText(when(i){0->"S";end->"E";else->if(checkpoint)(checkpoints.indexOf(i)+1).toString() else if(visited)"•" else ""},fontWeight=FontWeight.Bold,color=if(checkpoint&&!visited)ink else if(i==end&&!visited)ink else Color.White)}
                 }}}
             }
             "jug"->{
@@ -92,6 +107,6 @@ import kotlin.math.*
             }
         }
         if(warning.isNotBlank())LText(warning,fontSize=11.sp,color=Color(0xFFB63D45))
-        TextButton(onClick={mask=EscapeLogic.lampStart(n);tiles=EscapeLogic.slidingStart(n);river=0;jug=0 to 0;path=listOf(0);warning=""},enabled=enabled&&!complete){LText("Reset mechanism")}
+        TextButton(onClick={mask=initialMask;tiles=initialTiles;river=0;jug=0 to 0;path=listOf(0);warning=""},enabled=enabled&&!complete){LText("Reset mechanism")}
     }
 }

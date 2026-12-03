@@ -13,6 +13,12 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Visit numbered checkpoints in order and use exactly the required number of steps." to "Besök de numrerade kontrollpunkterna i ordning och använd exakt det antal steg som krävs.",
+    "Steps" to "Steg",
+    "Step limit reached. Backtrack or reset." to "Steggränsen är nådd. Gå tillbaka eller återställ.",
+    "Visit the checkpoints in order." to "Besök kontrollpunkterna i ordning.",
+    "The route is not complete. Check the steps and checkpoints." to "Vägen är inte komplett. Kontrollera stegen och kontrollpunkterna.",
+    "Turn all the lamps off." to "Släck alla lampor.",
     "Align the linked gears with their target marks." to "Rikta in de kopplade kugghjulen mot sina markeringar.",
     "Linked gears turn neighbouring gears in the opposite direction." to "Kopplade kugghjul vrider grannhjulen åt motsatt håll.",
     "Align every pointer with its mark before the move limit." to "Rikta in alla visare mot sina markeringar innan dragen tar slut.",
@@ -611,6 +617,7 @@ fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level{
         "gears"->if(swedish)"Kugghjulen är kopplade: grannhjulen vrids åt motsatt håll. Arbeta från markeringarna bakåt och använd Ångra vid behov." else "Gears are linked: neighbours rotate in the opposite direction. Work backwards from the marks and use Undo if needed."
         "deduce"->if(swedish)"Jämför varje kodrad. Exakt betyder rätt siffra på rätt plats; felplacerad betyder rätt siffra på fel plats." else "Compare every code row. Exact means right digit in the right position; misplaced means right digit in the wrong position."
         "grid"->if(swedish)"Fyll i saknade siffror utan upprepning i någon rad eller kolumn. Börja där flest siffror redan finns." else "Fill missing numbers without repeats in any row or column. Start where the most numbers are already given."
+        "route"->if(n>=41)if(swedish)"Gå via numrerade kontrollpunkter i ordning och räkna exakt rätt antal steg." else "Visit the numbered checkpoints in order, counting the exact required steps." else null
         else->null
     }}.distinct()
     return if(extras.isEmpty())base else base.copy(hints=base.hints.take(2)+listOf(base.hints.last()+" "+extras.joinToString(" ")))

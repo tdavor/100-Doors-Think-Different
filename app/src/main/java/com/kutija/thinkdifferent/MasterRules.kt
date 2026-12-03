@@ -87,8 +87,9 @@ object MasterRules {
     )
     private val advancedKinds=setOf("gears","deduce","grid","lights","slide","route","jug","river")
     fun steps(level:Int):List<MasterStep> {
-        val original=rooms[level].orEmpty()
-        if(level<41||original.isEmpty())return original
+        val raw=rooms[level].orEmpty()
+        if(level<41||raw.isEmpty())return raw
+        val original=raw.map{step->if(step.kind=="lights")step.copy(display="Turn all the lamps off.") else step}
         if(original.any{it.kind in advancedKinds})return original
         val challenge=when(level%3){
             0->MasterStep("The linked mechanism must align.", "", "gears", "gears")

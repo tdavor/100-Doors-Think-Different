@@ -41,8 +41,10 @@ object AdvancedLogic {
     data class CodeClue(val digits:List<Int>,val exact:Int,val misplaced:Int)
     data class CodePuzzle(val digits:Int,val secret:List<Int>,val clues:List<CodeClue>)
     fun score(secret:List<Int>,guess:List<Int>):Pair<Int,Int>{
-        val exact=secret.zip(guess).count{(a,b)->a==b}
-        val common=(0..5).sumOf{d->minOf(secret.count{it==d},guess.count{it==d})}
+        var exact=0
+        var left=0;var right=0
+        for(i in secret.indices){if(secret[i]==guess[i])exact++;left=left or (1 shl secret[i]);right=right or (1 shl guess[i])}
+        val common=Integer.bitCount(left and right)
         return exact to common-exact
     }
     fun codes(length:Int):List<List<Int>>{
@@ -101,4 +103,92 @@ object AdvancedLogic {
         val wanted=(1..p.size).toSet()
         return (0 until p.size).all{r->(0 until p.size).map{board[r*p.size+it]}.toSet()==wanted&&(0 until p.size).map{board[it*p.size+r]}.toSet()==wanted}
     }
+
+    data class LampPuzzle(val size:Int,val start:Int,val minimum:Int)
+    fun flipLamp(mask:Int,i:Int,size:Int):Int{
+        require(size in 3..4&&i in 0 until size*size)
+        var v=mask xor (1 shl i)
+        for(j in 0 until size*size)if(kotlin.math.abs(i/size-j/size)+kotlin.math.abs(i%size-j%size)==1)v=v xor (1 shl j)
+        return v
+    }
+    private fun lampDistances(size:Int):IntArray{
+        val d=IntArray(1 shl (size*size)){-1};val queue=IntArray(d.size);var head=0;var tail=1
+        d[0]=0
+        while(head<tail){
+            val u=queue[head++]
+            for(i in 0 until size*size){val v=flipLamp(u,i,size);if(d[v]<0){d[v]=d[u]+1;queue[tail++]=v}}
+        }
+        return d
+    }
+    fun lamps(level:Int):LampPuzzle{
+        val size=if(level<81)3 else 4
+        val distances=lampDistances(size)
+        val depth=minOf(if(level<61)5 else if(level<81)6 else 7,distances.maxOrNull()!!)
+        val options=distances.indices.filter{distances[it]==depth}
+        return LampPuzzle(size,options[Random(level*9031).nextInt(options.size)],depth)
+    }
+    fun lampDistance(p:LampPuzzle)=lampDistances(p.size)[p.start]
+
+    // Boards selected by exhaustive breadth-first search of the 8-puzzle state space.
+    // The groups have optimal solution lengths 14, 18, 22 and 24, respectively.
+    private val slidingGroups=listOf(
+        listOf(listOf(3,5,2,1,0,6,7,4,8),listOf(2,3,6,1,7,8,0,5,4),listOf(3,1,6,2,7,5,4,8,0),listOf(6,1,3,4,2,8,7,5,0),listOf(2,4,0,5,3,1,7,8,6),listOf(7,1,0,5,6,3,4,2,8)),
+        listOf(listOf(0,6,4,3,2,8,7,1,5),listOf(7,4,2,6,8,5,0,1,3),listOf(1,3,0,7,4,8,5,2,6),listOf(1,2,0,8,3,4,5,7,6),listOf(1,5,3,4,8,7,2,6,0),listOf(7,1,6,5,0,8,2,3,4)),
+        listOf(listOf(3,4,6,2,1,7,8,5,0),listOf(4,8,2,3,5,6,7,1,0),listOf(0,8,5,1,3,2,7,4,6),listOf(3,6,8,2,1,4,0,5,7),listOf(8,5,2,7,3,6,4,1,0),listOf(8,7,5,1,2,6,4,3,0)),
+        listOf(listOf(0,4,7,5,1,6,8,3,2),listOf(0,2,1,4,6,8,5,3,7),listOf(4,2,5,8,1,7,3,6,0),listOf(0,5,7,1,8,4,2,6,3),listOf(5,7,6,2,8,3,1,4,0),listOf(6,8,3,4,7,5,1,2,0))
+    )
+    fun sliding(level:Int):List<Int>{
+        val group=when{level<61->0;level<81->1;level<96->2;else->3}
+        val boards=slidingGroups[group]
+        return boards[Random(level*719).nextInt(boards.size)]
+    }
+    fun slideDistance(board:List<Int>):Int{
+        data class Node(val state:List<Int>,val moves:Int,val cost:Int)
+        fun h(b:List<Int>)=b.indices.sumOf{i->val v=b[i];if(v==0)0 else kotlin.math.abs(i/3-(v-1)/3)+kotlin.math.abs(i%3-(v-1)%3)}
+        val q=java.util.PriorityQueue<Node>(compareBy{it.cost})
+        val seen=mutableMapOf(board to 0);q.add(Node(board,0,h(board)))
+        while(q.isNotEmpty()){
+            val cur=q.remove()
+            if(cur.state==EscapeLogic.solvedTiles)return cur.moves
+            if(cur.moves!=seen[cur.state])continue
+            for(i in 0..8){
+                val next=EscapeLogic.slide(cur.state,i);if(next==cur.state)continue
+                val count=cur.moves+1
+                if(count<(seen[next]?:Int.MAX_VALUE)){seen[next]=count;q.add(Node(next,count,count+h(next)))}
+            }
+        }
+        return -1
+    }
+    data class RoutePuzzle(val size:Int,val open:Set<Int>,val checkpoints:List<Int>,val steps:Int,val solution:List<Int>)
+    fun adjacent(a:Int,b:Int,size:Int)=a in 0 until size*size&&b in 0 until size*size&&kotlin.math.abs(a/size-b/size)+kotlin.math.abs(a%size-b%size)==1
+    fun route(level:Int):RoutePuzzle{
+        val size=if(level<81)5 else 6
+        val steps=when{level<61->12;level<81->16;else->20}
+        val rng=Random(level*6121+42);val end=size*size-1
+        var explored=0
+        fun dfs(path:List<Int>):List<Int>?{
+            if(++explored>35000)return null
+            val last=path.last();val remaining=steps-(path.size-1)
+            val h=2*(size-1)-last/size-last%size
+            if(h>remaining||remaining==0&&last!=end)return null
+            if(last==end)return path.takeIf{remaining==0}
+            if(remaining==0)return null
+            for(next in (0..end).filter{it !in path&&adjacent(last,it,size)}.shuffled(rng)){
+                dfs(path+next)?.let{return it}
+            }
+            return null
+        }
+        val fallback=if(size==5&&steps==12)listOf(0,1,2,3,4,9,8,7,12,17,22,23,24)
+            else (0 until size).toList()+((2*size-1) downTo size).toList()+((2*size) until 3*size).toList()+(3 until size).map{it*size+size-1}
+        val solution=dfs(listOf(0))?:fallback
+        check(solution.size==steps+1&&solution.first()==0&&solution.last()==end)
+        val marks=if(level<81)2 else 3
+        val checkpoints=(1..marks).map{solution[it*steps/(marks+1)]}
+        val decoys=(0..end).filter{it !in solution}.shuffled(rng).take(if(level<61)4 else if(level<81)6 else 8)
+        return RoutePuzzle(size,solution.toSet()+decoys,checkpoints,steps,solution)
+    }
+    fun validRoute(p:RoutePuzzle,path:List<Int>):Boolean=
+        path.size==p.steps+1&&path.firstOrNull()==0&&path.lastOrNull()==p.size*p.size-1&&
+        path.distinct().size==path.size&&path.all{it in p.open}&&path.zipWithNext().all{(a,b)->adjacent(a,b,p.size)}&&
+        path.filter{it in p.checkpoints}==p.checkpoints
 }

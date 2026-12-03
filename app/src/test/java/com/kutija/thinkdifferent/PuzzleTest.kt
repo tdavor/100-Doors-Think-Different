@@ -127,6 +127,23 @@ class PuzzleTest {
             }
         }
     }
+    @Test fun advancedBoardDifficulty(){
+        for(n in listOf(46,70,83,93,96)){
+            val p=AdvancedLogic.lamps(n);assertEquals(p.minimum,AdvancedLogic.lampDistance(p));assertTrue(p.minimum>=5)
+            if(n>=81)assertEquals(4,p.size)
+        }
+        for(n in listOf(57,63,89,99,100)){
+            val expected=when{n<61->14;n<81->18;n<96->22;else->24}
+            assertEquals(expected,AdvancedLogic.slideDistance(AdvancedLogic.sliding(n)))
+        }
+        for(n in 41..100){
+            if(MasterRules.steps(n).any{it.kind=="route"}){
+                val p=AdvancedLogic.route(n);assertTrue(AdvancedLogic.validRoute(p,p.solution))
+                assertFalse(AdvancedLogic.validRoute(p,p.solution.dropLast(1)))
+                assertTrue(p.open.size>p.solution.size)
+            }
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
