@@ -13,6 +13,39 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "A strange lens lies beside the inscription." to "En märklig lins ligger bredvid inskriptionen.",
+    "The fractured mural hides a seal." to "Den spruckna väggmålningen döljer ett sigill.",
+    "Two transparent plates conceal a symbol." to "Två genomskinliga plattor döljer en symbol.",
+    "The rune stones can be transformed." to "Runstenarna kan omvandlas.",
+    "The broken tablets belong to one chain." to "De trasiga brickorna hör till en kedja.",
+    "The output lamps demand a precise signal." to "Utgångslamporna kräver en exakt signal.",
+    "The guardians disagree about their positions." to "Väktarna är oense om sina platser.",
+    "The heavy crates block the ancient seals." to "De tunga lådorna blockerar de gamla sigillen.",
+    "The gemstones obey a different gravity." to "Ädelstenarna följer en annan gravitation.",
+    "Take the hidden key" to "Ta den dolda nyckeln",
+    "Swap two panels to reconnect every broken seam." to "Byt plats på två paneler för att återförena alla brutna fogar.",
+    "Move and rotate the blue stencil. The overlap must match the engraved symbol." to "Flytta och vrid den blå schablonen. Överlappningen måste matcha den ingraverade symbolen.",
+    "Engraving" to "Inskription",
+    "Stencils" to "Schabloner",
+    "Gold + blue = green" to "Guld + blått = grönt",
+    "↻ Rotate stencil" to "↻ Vrid schablon",
+    "Fuse adjacent different runes. The order matters." to "Slå ihop intilliggande olika runor. Ordningen spelar roll.",
+    "Target rune" to "Målrunan",
+    "Fusion table" to "Sammanslagningstabell",
+    "That fusion cannot finish the seal. Undo and try another." to "Den sammanslagningen kan inte slutföra sigillet. Ångra och prova igen.",
+    "Build one continuous rune chain using every tablet." to "Bygg en sammanhängande runkedja med alla brickor.",
+    "Next rune" to "Nästa runa",
+    "Unused tablets" to "Oanvända brickor",
+    "The last rune does not match the seal." to "Den sista runan matchar inte sigillet.",
+    "Power the circuit so every output lamp matches its target." to "Aktivera kretsen så att varje utgångslampa matchar sitt mål.",
+    "AND = both • OR = either • XOR = exactly one" to "AND = båda • OR = minst en • XOR = exakt en",
+    "Arrange the guardians so that every inscription is true." to "Ordna väktarna så att varje inskription stämmer.",
+    "immediately before" to "direkt före",
+    "somewhere before" to "någonstans före",
+    "not next to" to "inte bredvid",
+    "next to" to "bredvid",
+    "Push the crates onto the seals. You cannot pull them." to "Skjut lådorna till sigillen. Du kan inte dra dem.",
+    "Change gravity. Every gem slides until blocked. Match all three sockets." to "Ändra gravitationen. Varje ädelsten glider tills den stoppas. Matcha alla tre uttag.",
     "Game modes" to "Spellägen",
     "Endless mode" to "Oändligt läge",
     "Challenge mode" to "Utmaningsläge",
@@ -689,8 +722,8 @@ private val SwedishLevels=listOf(
     Level("Sista kassaskåpet","Skåpet har tre olika mekanismer.",listOf("Bygg först om skjutpusslet.","Kretsen har en unik kombination.","Lös skjutpusslet, aktivera A, C, E och följ vägen."),"Dörren är din!"),
     Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare, en lagad mosaik och matchande kablar.","Blås försiktigt nära mikrofonen i cirka 1,5 sekunder, mörklägg, aktivera B, D, E, lös mosaiken, anslut matchande kablar och dra nyckeln."),"Dörren är din!")
 )
-private val singleNames=mapOf("sequence" to "Symbol order","collect" to "Picture collection","clock" to "Clock lock","wire" to "Wire lock","blow" to "Hidden movement","tilt" to "Gravity lock","faceup" to "Gravity seal","facedown" to "Hidden seal","choice" to "Logic lock","tool" to "Tool lock","expand" to "Little door","shake" to "Loose mechanism","rotate" to "Compass lock","switch" to "Switchboard","route" to "Path lock","memorySequence" to "Memory lock","gears" to "Linked gears","grid" to "Number grid","deduce" to "Secret code","frost" to "Frozen seals","rings" to "Number rings","combine" to "Workshop","lights" to "Linked lamps","dual" to "Twin seals","dark" to "Shadow lock","near" to "Hidden sensor","balance" to "Balance scale","slide" to "Sliding mosaic","tangram" to "Tangram seal","pipes" to "Water circuit","laser" to "Mirror maze","blocks" to "Blocked exit","jug" to "Water measure")
-private val singleNamesSv=mapOf("sequence" to "Symbolordning","collect" to "Bildsamling","clock" to "Klocklås","wire" to "Kabellås","blow" to "Dold rörelse","tilt" to "Gravitationslås","faceup" to "Gravitationssigill","facedown" to "Dolt sigill","choice" to "Logiklås","tool" to "Verktygslås","expand" to "Liten dörr","shake" to "Lös mekanism","rotate" to "Kompasslås","switch" to "Strömbrytare","route" to "Väglås","memorySequence" to "Minneslås","gears" to "Kopplade kugghjul","grid" to "Sifferrutnät","deduce" to "Hemlig kod","frost" to "Frusna sigill","rings" to "Sifferringar","combine" to "Verkstad","lights" to "Kopplade lampor","dual" to "Dubbla sigill","dark" to "Skugglås","near" to "Dold sensor","balance" to "Balansvåg","slide" to "Skjutmosaik","tangram" to "Tangramsigill","pipes" to "Vattenkrets","laser" to "Spegellabyrint","blocks" to "Blockerad utgång","jug" to "Vattenmått")
+private val singleNames=mapOf("lens" to "Hidden inscription","panels" to "Fractured mural","overlay" to "Optical seal","alchemy" to "Rune alchemy","domino" to "Ancient tablets","logicgate" to "Signal chamber","statues" to "Guardian order","crates" to "Crate chamber","gravity" to "Gravity gems","river" to "River crossing","sequence" to "Symbol order","collect" to "Picture collection","clock" to "Clock lock","wire" to "Wire lock","blow" to "Hidden movement","tilt" to "Gravity lock","faceup" to "Gravity seal","facedown" to "Hidden seal","choice" to "Logic lock","tool" to "Tool lock","expand" to "Little door","shake" to "Loose mechanism","rotate" to "Compass lock","switch" to "Switchboard","route" to "Path lock","memorySequence" to "Memory lock","gears" to "Linked gears","grid" to "Number grid","deduce" to "Secret code","frost" to "Frozen seals","rings" to "Number rings","combine" to "Workshop","lights" to "Linked lamps","dual" to "Twin seals","dark" to "Shadow lock","near" to "Hidden sensor","balance" to "Balance scale","slide" to "Sliding mosaic","tangram" to "Tangram seal","pipes" to "Water circuit","laser" to "Mirror maze","blocks" to "Blocked exit","jug" to "Water measure")
+private val singleNamesSv=mapOf("lens" to "Dold inskription","panels" to "Sprucken väggmålning","overlay" to "Optiskt sigill","alchemy" to "Runalkemi","domino" to "Uråldriga brickor","logicgate" to "Signalkammare","statues" to "Väktarnas ordning","crates" to "Lådkammare","gravity" to "Gravitationsstenar","river" to "Flodövergång","sequence" to "Symbolordning","collect" to "Bildsamling","clock" to "Klocklås","wire" to "Kabellås","blow" to "Dold rörelse","tilt" to "Gravitationslås","faceup" to "Gravitationssigill","facedown" to "Dolt sigill","choice" to "Logiklås","tool" to "Verktygslås","expand" to "Liten dörr","shake" to "Lös mekanism","rotate" to "Kompasslås","switch" to "Strömbrytare","route" to "Väglås","memorySequence" to "Minneslås","gears" to "Kopplade kugghjul","grid" to "Sifferrutnät","deduce" to "Hemlig kod","frost" to "Frusna sigill","rings" to "Sifferringar","combine" to "Verkstad","lights" to "Kopplade lampor","dual" to "Dubbla sigill","dark" to "Skugglås","near" to "Dold sensor","balance" to "Balansvåg","slide" to "Skjutmosaik","tangram" to "Tangramsigill","pipes" to "Vattenkrets","laser" to "Spegellabyrint","blocks" to "Blockerad utgång","jug" to "Vattenmått")
 fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level{
     val base=if(swedish)SwedishLevels[n-1] else Levels[n]
     val step=MasterRules.steps(n).firstOrNull()?:return base

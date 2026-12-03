@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.random.Random
 
 object ModeRules {
-    val kinds=listOf("gears","deduce","grid","pipes","rings","balance","lights")
+    val kinds=listOf("gears","deduce","grid","pipes","rings","lights","panels","overlay","alchemy","domino","logicgate","statues")
     data class Round(val kind:String,val seed:Int)
     fun round(index:Int):Round{
         require(index>=0)
@@ -92,7 +92,8 @@ object ModeRules {
                     when(p.kind){
                         "gears"->MechanicalBoard("gears",p.seed,true,::win)
                         "deduce","grid"->DeductionBoard(p.kind,p.seed,true,::win)
-                        "pipes","rings","balance"->WorkshopBoard(p.kind,p.seed,true,::win)
+                        "panels","overlay","alchemy","domino","logicgate","statues"->CuriosityBoard(p.kind,p.seed,true,::win)
+                        "pipes","rings"->WorkshopBoard(p.kind,p.seed,true,::win)
                         "lights"->LogicBoard("lights",p.seed,true,::win)
                     }
                 }

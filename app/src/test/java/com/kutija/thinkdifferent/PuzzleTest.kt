@@ -195,7 +195,7 @@ class PuzzleTest {
         for(l in ArchitectStory.letters){assertNotEquals(l.title(false),l.title(true));assertNotEquals(l.body(false),l.body(true));assertTrue(l.word(false).isNotBlank()&&l.word(true).isNotBlank())}
     }
     @Test fun singlePuzzleCampaign(){
-        val demanding=setOf("gears","deduce","grid","lights","slide","route","jug","pipes","laser","rings","blocks")
+        val demanding=setOf("gears","deduce","grid","lights","slide","route","jug","pipes","laser","rings","blocks")+CuriosityRules.kinds
         for(n in 1..100){
             assertTrue(MasterRules.steps(n).size<=1)
             assertEquals((n-1)/20+1,MasterRules.difficulty(n))
@@ -210,6 +210,53 @@ class PuzzleTest {
         assertFalse(ModeRules.challengeAvailable(6,setOf(5),false))
         for(cycle in 0..3)assertEquals(ModeRules.kinds.toSet(),(0 until ModeRules.kinds.size).map{ModeRules.round(cycle*ModeRules.kinds.size+it).kind}.toSet())
         for(n in 0..50){assertEquals(ModeRules.round(n),ModeRules.round(n));assertTrue(ModeRules.round(n).seed>=101)}
+    }
+    @Test fun curiosityPuzzlesAndCampaignVariety(){
+        val stages=(1..100).flatMap{MasterRules.steps(it)}
+        assertTrue(stages.none{it.kind in setOf("clock","balance")})
+        assertFalse("balance" in ModeRules.kinds)
+        for(kind in listOf("tangram","grid","rings","route"))assertTrue(stages.count{it.kind==kind}<=2)
+        assertTrue(stages.count{it.kind in CuriosityRules.kinds}>=20)
+        for(n in listOf(53,65,93,123)){
+            val p=CuriosityRules.panels(n)
+            assertFalse(CuriosityRules.panelSolved(p,p.start));assertTrue(CuriosityRules.panelSolved(p,p.tiles.indices.toList()))
+        }
+        for(n in listOf(41,73,90,115)){
+            val p=CuriosityRules.overlay(n)
+            assertNotEquals(p.target,CuriosityRules.overlap(p,CuriosityRules.Transform(0,0,0)))
+            assertEquals(p.target,CuriosityRules.overlap(p,p.answer))
+            assertEquals(1,(0..3).flatMap{r->(-2..2).flatMap{x->(-2..2).map{y->CuriosityRules.Transform(r,x,y)}}}.count{CuriosityRules.overlap(p,it)==p.target})
+        }
+        for(n in listOf(55,68,79,91,117)){
+            val p=CuriosityRules.alchemy(n);var row=p.start
+            assertEquals(1,CuriosityRules.reductions(row,p.target).size)
+            for(i in p.solution)row=CuriosityRules.merge(row,i)!!
+            assertEquals(listOf(p.target),row)
+        }
+        for(n in listOf(51,72,92,118)){
+            val p=CuriosityRules.domino(n);assertTrue(CuriosityRules.dominoSolved(p,p.order,p.flips))
+            assertFalse(CuriosityRules.dominoSolved(p,emptyList(),emptyList()))
+        }
+        for(n in listOf(60,76,96,121)){
+            val p=CuriosityRules.gates(n);assertEquals(listOf(p.secret),(0 until (1 shl p.count)).filter{CuriosityRules.gateSolved(p,it)})
+        }
+        for(n in listOf(54,67,95,122)){
+            val p=CuriosityRules.statues(n);assertFalse(CuriosityRules.statuesSolved(p,p.start))
+            assertEquals(listOf(p.order),CuriosityRules.permutations(p.order.size).filter{CuriosityRules.statuesSolved(p,it)})
+        }
+        for(n in listOf(51,61,94)){
+            val p=CuriosityRules.crates(n);var state=p.start
+            assertFalse(CuriosityRules.cratesSolved(p,state));for(d in p.solution)state=CuriosityRules.push(p,state,d)
+            assertTrue(CuriosityRules.cratesSolved(p,state))
+        }
+        for(n in listOf(70,82)){
+            val p=CuriosityRules.gravity(n);var state=p.start
+            assertNotEquals(p.target,state);for(d in p.solution)state=CuriosityRules.tilt(p,state,d)
+            assertEquals(p.target,state)
+        }
+        for(n in 1..100)if(MasterRules.steps(n).firstOrNull()?.kind in CuriosityRules.kinds){
+            assertEquals(3,StageHints.forStage(n,0,false).size);assertEquals(3,StageHints.forStage(n,0,true).size)
+        }
     }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
