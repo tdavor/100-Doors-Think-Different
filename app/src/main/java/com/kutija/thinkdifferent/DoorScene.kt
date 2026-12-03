@@ -21,7 +21,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /** One vector room: the drawn lock is also the key's actual drop target. */
-@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,onKey:()->Unit={}){
+@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,breathProp:String?=null,breathProgress:Float=0f,airflow:Float=0f,turns:Float=0f,onKey:()->Unit={}){
     val done by rememberUpdatedState(onKey)
     var keyPosition by remember(hasKey){mutableStateOf<Offset?>(null)}
     val density=LocalDensity.current.density
@@ -59,6 +59,7 @@ import kotlin.math.min
             drawRoundRect(ink,Offset(px-16.dp.toPx(),size.height*.32f),Size(32.dp.toPx(),5.dp.toPx()),CornerRadius(2.dp.toPx()))
             drawCircle(gold,8.dp.toPx(),Offset(px,size.height*.25f))
         }
+        if(breathProp!=null&&breathProp!="PAPER"&&!solved){drawBreathProp(breathProp,breathProgress,airflow,turns)}
         if(paperProgress!=null&&!solved){
             // Distinct cream sheets with folded corners, ink lines and shadows.
             val q=paperProgress.coerceIn(0f,1f)

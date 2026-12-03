@@ -46,13 +46,13 @@ import kotlin.math.roundToInt
     val answer by rememberUpdatedState(onAnswer)
     val density=LocalDensity.current.density
     fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){index++;wrong=false}else wrong=true}}
-    val paperStorm=if(n==26)rememberPaperStorm(!solved,step.kind=="blow"){submit("blow")} else null
+    val paperStorm=if(MasterRules.usesMicrophone(n))rememberPaperStorm(!solved,step.kind=="blow"){submit("blow")} else null
     LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
     BoxWithConstraints(modifier){
-        val sceneHeight=if(step.kind=="key"||n==26)(maxHeight*.72f).coerceIn(110.dp,300.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
+        val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else if(step.kind=="blow")(maxHeight*.58f).coerceIn(110.dp,260.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
-        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),paperProgress=if(n==26&&step.kind=="blow")paperStorm?.progress else null){submit("key")}
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
         LText("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
         key(n,index){
@@ -69,7 +69,7 @@ import kotlin.math.roundToInt
                     Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             when(step.kind){
-                                "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> if(paperStorm!=null)PaperStormControls(paperStorm,true){submit("blow")} else SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
+                                "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> if(step.kind=="blow"&&paperStorm!=null)PaperStormControls(paperStorm,true,step.display){submit("blow")} else SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
                                 "drag" -> Box(Modifier.fillMaxWidth().height(74.dp),contentAlignment=Alignment.Center){
                                     LText("✦",color=teal,fontSize=27.sp)
                                     Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(9.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={if(abs(dragging)>75*density)submit("drag");dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x}}.padding(14.dp)){LText(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp)}

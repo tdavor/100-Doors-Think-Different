@@ -13,6 +13,11 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Clear the dust without touching it." to "Ta bort dammet utan att röra det.",
+    "The flame flickers in the breeze." to "Lågan fladdrar i vinden.",
+    "The fan needs a gust of air." to "Fläkten behöver en vindpust.",
+    "Airflow detected" to "Luftflöde upptäckt",
+    "Simulate airflow (alternative)" to "Simulera luftflöde (alternativ)",
     "Microphone active" to "Mikrofon aktiv",
     "Microphone active until the door opens." to "Mikrofonen är aktiv tills dörren öppnas.",
     "Allow microphone access" to "Tillåt mikrofonåtkomst",

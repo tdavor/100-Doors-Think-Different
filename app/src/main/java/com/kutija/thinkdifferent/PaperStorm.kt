@@ -20,9 +20,11 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.*
 import kotlin.math.*
 
-/** Door 26 only. The session belongs to the whole room, not to an individual lock. */
+/** Shared microphone session for all breath challenges. The session belongs to the whole room, not to an individual lock. */
 class PaperStormState {
     var progress by mutableFloatStateOf(0f)
+    var airflow by mutableFloatStateOf(0f)
+    var turns by mutableFloatStateOf(0f)
     var granted by mutableStateOf(false)
     var listening by mutableStateOf(false)
     var alternate by mutableStateOf(false)
@@ -77,7 +79,6 @@ class PaperStormState {
                     withContext(Dispatchers.Main){state.listening=true}
                     val buffer=ShortArray(1600)
                     var baseline=180.0
-                    var streak=0
                     var cleared=false
                     var errors=0
                     while(isActive){
@@ -97,7 +98,9 @@ class PaperStormState {
                         val delta=n.toFloat()/rate
                         withContext(Dispatchers.Main){
                             if(currentClearing&&!cleared){
-                                state.progress=(state.progress+if(blowing)delta*.95f else -delta*.08f).coerceIn(0f,1f)
+                                state.airflow=(state.airflow*.55f+if(blowing).45f else 0f).coerceIn(0f,1f)
+                                state.turns+=delta*(.2f+state.airflow*4f)
+                                state.progress=(state.progress+if(blowing)delta*.82f else -delta*.025f).coerceIn(0f,1f)
                                 if(state.progress>=1f){cleared=true;currentClear()}
                             }
                         }
@@ -108,16 +111,17 @@ class PaperStormState {
             }
         }catch(e:CancellationException){throw e}
         catch(e:Exception){state.failed=true}
-        finally{state.listening=false}
+        finally{state.listening=false;state.airflow=0f}
     }
     return state
 }
-@Composable fun PaperStormControls(state:PaperStormState,clearing:Boolean,onClear:()->Unit){
+@Composable fun PaperStormControls(state:PaperStormState,clearing:Boolean,prop:String="PAPER",onClear:()->Unit){
     Column(Modifier.fillMaxWidth(),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally){
         if(clearing){
-            LText("Move the papers without touching them.",fontSize=14.sp)
+            LText(when(prop){"DUST"->"Clear the dust without touching it.";"CANDLE"->"The flame flickers in the breeze.";"FAN"->"The fan needs a gust of air.";else->"Move the papers without touching them."},fontSize=14.sp)
             if(!state.alternate)LinearProgressIndicator(progress={state.progress},modifier=Modifier.fillMaxWidth().padding(vertical=6.dp))
         }
+        if(state.listening&&clearing&&state.airflow>.15f)LText("Airflow detected",fontSize=12.sp,color=androidx.compose.ui.graphics.Color(0xFF247E70))
         if(state.listening)LText(if(clearing)"Microphone active" else "Microphone active until the door opens.",fontSize=12.sp,color=androidx.compose.ui.graphics.Color(0xFF247E70))
         if(clearing&&!state.listening&&!state.alternate){
             if(state.failed)LText("Microphone unavailable. Try again or use the alternative.",fontSize=12.sp)
@@ -126,8 +130,8 @@ class PaperStormState {
         if(clearing){
             if(!state.alternate)TextButton(onClick={state.alternate=true}){LText("Accessibility alternative")}
             else {
-                LText("Move papers (alternative)",fontSize=13.sp)
-                Slider(value=state.progress,onValueChange={state.progress=it})
+                LText("Simulate airflow (alternative)",fontSize=13.sp)
+                Slider(value=state.progress,onValueChange={state.progress=it;state.airflow=it;state.turns=it*5f})
                 Button(onClick={state.progress=1f;onClear()},enabled=state.progress>=.95f){LText("Apply")}
             }
         }

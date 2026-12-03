@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.7.3 — All 100 doors implemented**
+**Version 0.7.4 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -31,6 +31,10 @@ Open a stuck door for 15 coins, minus the current prices of hints already unlock
 ## Door 9 and Paper Storm (26)
 
 Door 9 now has no handle. Door 26 draws six individual folded paper sheets in the room, which move away progressively with detected breath. The microphone session automatically starts when previously authorized, otherwise offers explicit permission. It has no timeout and stays active until the door opens, except when the app is backgrounded or the player chooses the accessibility alternative. PCM samples are processed locally and discarded; no recordings or network transmission.
+
+## Animated microphone rooms
+
+All eight breath levels (26, 38, 60, 75, 83, 92, 98, 100) use a shared foreground microphone session and breath-reactive room graphics: flying sheets, dust clouds uncovering a plaque, a flickering shrinking candle flame and spinning fans. Microphone permission and accessibility fallback are preserved. No timeout or saved audio.
 
 ## Background music
 
