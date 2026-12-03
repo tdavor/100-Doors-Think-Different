@@ -75,7 +75,7 @@ internal class MicrophoneSetupState(context:Context){
     AlertDialog(
         onDismissRequest={state.acknowledge()},
         title={LText("Optional device access")},
-        text={LText("Some puzzles use device features, including the microphone. Audio is processed only on your phone during those puzzles; nothing is saved or sent. You can play every door without granting access by using alternative controls. You can change this later in Settings.")},
+        text={LText("Some puzzles use device features, including the microphone. Audio is processed only on your phone during those puzzles; nothing is saved or sent. If you prefer not to grant access, enable Accessibility alternatives in Settings to use touch controls.")},
         confirmButton={TextButton(onClick=state.request){LText("Allow access")}},
         dismissButton={TextButton(onClick={state.acknowledge()}){LText("Not now")}}
     )
@@ -89,8 +89,8 @@ internal class MicrophoneSetupState(context:Context){
     LText("Audio is processed locally for selected puzzles. No audio is saved or sent.",fontSize=12.sp)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
         Column(Modifier.weight(1f)){
-            LText("Use touch alternatives")
-            LText("Use touch controls for microphone-based puzzles instead.",fontSize=12.sp)
+            LText("Accessibility alternatives")
+            LText("Show touch alternatives instead of physical device actions in sensor puzzles. Off by default.",fontSize=12.sp)
         }
         Switch(checked=state.useTouch,onCheckedChange={state.setTouchMode(ctx,it)})
     }

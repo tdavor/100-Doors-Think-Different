@@ -77,7 +77,7 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
     var sample by remember(n){mutableFloatStateOf(Float.NaN)}
     var baseline by remember(n){mutableFloatStateOf(Float.NaN)}
     var phase by remember(n){mutableIntStateOf(0)}
-    var simulated by remember(n){mutableStateOf(sensorType!=null&&sensor==null||n in 45..46&&fixed)}
+    val simulated=remember(n,ctx){MicrophonePreferences.useTouch(ctx)&&(sensorType!=null||n in 45..46)}
     var virtual by remember(n){mutableFloatStateOf(50f)}
     var away by remember(n){mutableStateOf(false)}
     var returned by remember(n){mutableStateOf(false)}
@@ -206,8 +206,8 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
             54->Button(onClick={if(DeviceRules.roundSecond(LocalDateTime.now().second))win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Tap door")}
         }
         if(n in 45..46||sensorType!=null){
-            if(!simulated&&!solved)TextButton(onClick={simulated=true;phase=0;virtual=50f;wrong=false}){LText("Accessibility alternative")}
             if(simulated)LText("Alternative controls active",fontSize=11.sp,color=muted)
+            else if(!solved&&(sensorType!=null&&sensor==null||n in 45..46&&fixed))LText("A device feature is unavailable. Check Settings.",fontSize=12.sp,color=muted)
         }
         if(wrong&&!solved)LText("Not quite. Try again!",color=Color(0xFFB63D45),fontSize=13.sp)
     }

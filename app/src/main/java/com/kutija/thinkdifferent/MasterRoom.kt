@@ -69,6 +69,7 @@ import kotlin.math.roundToInt
                 }else{
                     LText(step.prompt,fontWeight=FontWeight.Bold,fontSize=16.sp,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
+                    if(step.kind=="blow"&&paperStorm?.deviceUnavailable==true)LText("A device feature is unavailable. Check Settings.",fontSize=12.sp)
                     if(step.kind!="blow"||paperStorm?.needsAlternative==true)Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             when(step.kind){

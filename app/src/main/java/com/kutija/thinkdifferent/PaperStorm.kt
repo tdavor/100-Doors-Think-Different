@@ -34,7 +34,7 @@ class PaperStormState {
     val context=LocalContext.current
     val state=remember{PaperStormState().apply{
         granted=MicrophonePreferences.granted(context)
-        alternate=MicrophonePreferences.useTouch(context)||!MicrophonePreferences.hasMicrophone(context)
+        alternate=MicrophonePreferences.useTouch(context)
     }}
     val currentClearing by rememberUpdatedState(clearing)
     val currentClear by rememberUpdatedState(onClear)
@@ -106,7 +106,8 @@ class PaperStormState {
 }
 /** Fallback is deliberately neutral. No solution text, microphone status or permission
  * request is displayed inside a puzzle. The main clue and animated props are the guide. */
-val PaperStormState.needsAlternative:Boolean get()=alternate||!granted||failed
+val PaperStormState.needsAlternative:Boolean get()=alternate
+val PaperStormState.deviceUnavailable:Boolean get()=!alternate&&(!granted||failed)
 
 @Composable fun PaperStormControls(state:PaperStormState,onClear:()->Unit){
     if(!state.needsAlternative)return

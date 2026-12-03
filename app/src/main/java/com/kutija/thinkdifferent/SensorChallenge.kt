@@ -33,7 +33,7 @@ import kotlin.math.*
     val sensor=remember(kind){type?.let{manager.getDefaultSensor(it)}}
     var foreground by remember{mutableStateOf(false)}
     var running by remember{mutableStateOf(false)}
-    var alternate by remember(kind){mutableStateOf(type!=null&&sensor==null)}
+    val alternate=remember(kind,ctx){MicrophonePreferences.useTouch(ctx)}
     var progress by remember(kind){mutableFloatStateOf(0f)}
     var phase by remember(kind){mutableIntStateOf(0)}
     var error by remember(kind){mutableStateOf("")}
@@ -80,13 +80,13 @@ import kotlin.math.*
             }
         }
         LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))
-        if(!alternate&&!fired)TextButton(onClick={running=false;alternate=true;phase=0;progress=0f}){LText("Accessibility alternative")}
         if(alternate&&!fired){
             when(kind){
                 "near","tilt"->Row{OutlinedButton(onClick={phase=1;progress=.5f}){LText(if(kind=="near")"Near" else "Left")};OutlinedButton(onClick={if(phase==1)finish()}){LText(if(kind=="near")"Far" else "Right")}}
                 else->{Slider(value=progress,onValueChange={progress=it});Button(onClick={if(progress>=.95f)finish()},enabled=progress>=.95f){LText("Apply")}}
             }
         }
+        if(!alternate&&sensor==null&&!fired)LText("A device feature is unavailable. Check Settings.",fontSize=12.sp)
         if(error.isNotBlank())LText(error,fontSize=12.sp)
     }
 }

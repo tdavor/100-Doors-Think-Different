@@ -11,6 +11,7 @@ import kotlin.math.*
 class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolved:()->Unit):View(context),SensorEventListener {
     private val n=puzzle.level
     private val sm=context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val alternativeControls=MicrophonePreferences.useTouch(context)
     private val accel=sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     private val sensorLevels=setOf(26,27,28,29,34,35,40)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
@@ -23,7 +24,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     private var prevX=0f;private var prevY=0f;private var prevZ=0f;private var gotSample=false
     init {isClickable=true;contentDescription=tr("Physical puzzle room")}
     private fun act(a:Action){if(puzzle.act(a)){performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);onSolved()};invalidate()}
-    private fun register(){if(n in sensorLevels&&accel!=null&&!puzzle.solved){sm.unregisterListener(this);sm.registerListener(this,accel,SensorManager.SENSOR_DELAY_GAME)}}
+    private fun register(){if(n in sensorLevels&&!alternativeControls&&accel!=null&&!puzzle.solved){sm.unregisterListener(this);sm.registerListener(this,accel,SensorManager.SENSOR_DELAY_GAME)}}
     override fun onAttachedToWindow(){super.onAttachedToWindow();register()}
     override fun onDetachedFromWindow(){sm.unregisterListener(this);super.onDetachedFromWindow()}
     override fun onWindowFocusChanged(focus:Boolean){super.onWindowFocusChanged(focus);if(focus)register()else{sm.unregisterListener(this);since=0;gotSample=false;hold=false}}
@@ -67,7 +68,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
             37->{dot(c,65f,370f,23f,teal);dot(c,295f,370f,23f,gold);if(hold)line(c,65f,370f,xNow,yNow,teal)}
             38->{paint.color=Color.argb((220*(1-wipe/360f).coerceIn(0f,1f)).toInt(),120,102,75);c.drawCircle(232f,181f,25f,paint);label(c,"DUSTY LOCK",180f,375f)}
         }
-        if(n in sensorLevels&&accel==null){rect(c,40f,397f,320f,437f,ink);label(c,"Sensor unavailable • simulate",180f,422f,14f,Color.WHITE)}
+        if(n in sensorLevels&&alternativeControls){rect(c,40f,397f,320f,437f,ink);label(c,"Sensor unavailable • simulate",180f,422f,14f,Color.WHITE)}
         c.restore()
         if(n==22&&hold&&!puzzle.solved&&SystemClock.uptimeMillis()-down>=2000L)post{if(hold&&hasWindowFocus())act(Action.HOLD)}else if(n==22&&hold&&!puzzle.solved)postInvalidateDelayed(60)
     }
@@ -103,7 +104,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
                 35->if(tap&&inside(x,y)&&puzzle.revealed)act(Action.DOOR)
                 37->if(hold&&hypot(x-295,y-370)<35)act(Action.CONNECT)
             }
-            if(tap&&accel==null&&n in sensorLevels&&y in 397f..437f&&x in 40f..320f)act(when(n){26->Action.TILT_LEFT;27->Action.TILT_RIGHT;28->Action.FACE_UP;29->Action.FACE_DOWN;34->Action.SHAKE_KEY;35->Action.ROTATE_DOOR;else->Action.STILL})
+            if(tap&&alternativeControls&&n in sensorLevels&&y in 397f..437f&&x in 40f..320f)act(when(n){26->Action.TILT_LEFT;27->Action.TILT_RIGHT;28->Action.FACE_UP;29->Action.FACE_DOWN;34->Action.SHAKE_KEY;35->Action.ROTATE_DOOR;else->Action.STILL})
             hold=false;invalidate();return true
         }
         if(e.actionMasked==MotionEvent.ACTION_CANCEL){hold=false;invalidate()}

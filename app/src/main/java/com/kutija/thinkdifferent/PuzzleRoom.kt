@@ -15,6 +15,7 @@ import kotlin.math.*
 class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSolved: () -> Unit) : View(context), SensorEventListener {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val alternativeControls=MicrophonePreferences.useTouch(context)
     private val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     private val level get() = puzzle.level
     private var start = SystemClock.uptimeMillis()
@@ -47,7 +48,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
         if (hasWindowFocus) { start = SystemClock.uptimeMillis(); lastTouch = start; register(); invalidate() }
         else { sensorManager.unregisterListener(this); upsideSince = 0L; shakeHits = 0; touching = false;draggingKey=false;invalidate() }
     }
-    private fun register() { if (level in 12..13 && accelerometer != null) { sensorManager.unregisterListener(this); sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME) } }
+    private fun register() { if (level in 12..13 && !alternativeControls && accelerometer != null) { sensorManager.unregisterListener(this); sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME) } }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     override fun onSensorChanged(e: SensorEvent) {
         if (puzzle.solved || (level==13&&puzzle.revealed) || !hasWindowFocus()) return
@@ -103,8 +104,8 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
             5 -> {button(canvas,"●",42f,342f,155f,399f,if(redDown) ink else red);button(canvas,"●",205f,342f,318f,399f,if(greenDown) ink else teal)}
             6 -> button(canvas,"DON'T PRESS",55f,340f,305f,401f,red)
             7 -> {box(canvas,0f,0f,360f,440f,Color.argb(((1-brightness)*240).toInt(),10,20,30),20f);box(canvas,39f,367f,321f,420f,ink,17f);text(canvas,"☀",63f,400f,20f,gold);line(canvas,92f,393f,294f,393f,white,5f);circle(canvas,92f+202f*brightness,393f,12f,gold)}
-            12 -> { text(canvas,"STUCK!",180f,357f,22f,red); if(accelerometer==null) button(canvas,"GENTLE SHAKE",50f,375f,310f,423f,teal) }
-            13 -> if(!puzzle.revealed){canvas.save();canvas.rotate(180f,180f,352f);key(canvas,180f,352f);canvas.restore();if(accelerometer==null) button(canvas,"TURN OVER",65f,378f,295f,425f,teal)}
+            12 -> { text(canvas,"STUCK!",180f,357f,22f,red); if(alternativeControls) button(canvas,"GENTLE SHAKE",50f,375f,310f,423f,teal) else if(accelerometer==null)text(canvas,"Check Settings",180f,405f,15f,ink) }
+            13 -> if(!puzzle.revealed){canvas.save();canvas.rotate(180f,180f,352f);key(canvas,180f,352f);canvas.restore();if(alternativeControls) button(canvas,"TURN OVER",65f,378f,295f,425f,teal) else if(accelerometer==null)text(canvas,"Check Settings",180f,405f,15f,ink)}
             14 -> {text(canvas,"2 + 2 =",148f,365f,30f);text(canvas,"?",239f,365f,30f,red)}
             15 -> if(!draggingKey&&!puzzle.solved)text(canvas,"KEY",273f,322f,8f,ink)
             17 -> text(canvas,"_  _  _  _",180f,365f,22f)
@@ -158,8 +159,8 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
                 else if(!moved) {performClick(); when(level) {
                     6 -> if(hit(x,y,55f,340f,305f,406f)) finish(Action.RED)
                     9 -> if(hit(x,y,0f,385f,58f,440f)) finish(Action.CORNER)
-                    12 -> if(accelerometer==null&&hit(x,y,50f,375f,310f,425f)) finish(Action.SHAKE)
-                    13 -> if(accelerometer==null&&hit(x,y,65f,378f,295f,425f)) finish(Action.ROTATE)
+                    12 -> if(alternativeControls&&hit(x,y,50f,375f,310f,425f)) finish(Action.SHAKE)
+                    13 -> if(alternativeControls&&hit(x,y,65f,378f,295f,425f)) finish(Action.ROTATE)
                     14 -> if(hit(x,y,217f,333f,262f,380f)) finish(Action.QUESTION)
                     18 -> if((SystemClock.uptimeMillis()-start).mod(4000L) in 2600L..3550L && hit(x,y,92f,50f,268f,312f)) finish(Action.OPEN_DOOR)
                     20 -> if(hit(x,y,145f,400f,215f,440f)) finish(Action.SKIP) else if(hit(x,y,57f,335f,303f,395f)) buttonCount=(buttonCount+1).coerceAtMost(100)

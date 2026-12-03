@@ -13,6 +13,11 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Some puzzles use device features, including the microphone. Audio is processed only on your phone during those puzzles; nothing is saved or sent. If you prefer not to grant access, enable Accessibility alternatives in Settings to use touch controls." to "Vissa gåtor använder enhetens funktioner, bland annat mikrofonen. Ljudet bearbetas bara på din telefon under dessa gåtor. Inget sparas eller skickas. Om du inte vill ge åtkomst kan du aktivera Tillgänglighetsalternativ i Inställningar för att använda pekkontroller.",
+    "Accessibility alternatives" to "Tillgänglighetsalternativ",
+    "Show touch alternatives instead of physical device actions in sensor puzzles. Off by default." to "Visa alternativa pekkontroller i stället för fysiska enhetsrörelser i sensorgåtor. Av som standard.",
+    "A device feature is unavailable. Check Settings." to "En enhetsfunktion är inte tillgänglig. Kontrollera Inställningar.",
+    "Check Settings" to "Kontrollera Inställningar",
     "Optional device access" to "Valfri enhetsåtkomst",
     "Some puzzles use device features, including the microphone. Audio is processed only on your phone during those puzzles; nothing is saved or sent. You can play every door without granting access by using alternative controls. You can change this later in Settings." to "Vissa gåtor använder enhetens funktioner, bland annat mikrofonen. Ljudet bearbetas bara på din telefon under dessa gåtor. Inget sparas eller skickas. Du kan spela alla dörrar utan att ge åtkomst genom att använda alternativa kontroller. Du kan ändra detta senare i Inställningar.",
     "Allow access" to "Tillåt åtkomst",
