@@ -42,7 +42,7 @@ object BreathRules {
     val ctx=LocalContext.current
     val view=LocalView.current
     val manager=remember{ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager}
-    val type=when(kind){"dark"->Sensor.TYPE_LIGHT;"near"->Sensor.TYPE_PROXIMITY;"tilt","shake"->Sensor.TYPE_ACCELEROMETER;else->null}
+    val type=when(kind){"dark"->Sensor.TYPE_LIGHT;"near"->Sensor.TYPE_PROXIMITY;"tilt","shake","faceup","facedown","rotate"->Sensor.TYPE_ACCELEROMETER;else->null}
     val sensor=remember(kind){type?.let{manager.getDefaultSensor(it)}}
     var foreground by remember{mutableStateOf(false)}
     var running by remember{mutableStateOf(false)}
@@ -63,7 +63,7 @@ object BreathRules {
     }
     DisposableEffect(kind,sensor,alternate,enabled,foreground){
         var baseline=Float.NaN
-        var hits=0;var lastHit=0L
+        var hits=0;var lastHit=0L;var since=0L
         val listener=object:SensorEventListener{
             override fun onAccuracyChanged(s:Sensor?,a:Int){}
             override fun onSensorChanged(e:SensorEvent){
@@ -73,6 +73,7 @@ object BreathRules {
                     "dark"->{if(!baseline.isFinite())baseline=x;val goal=(baseline*.30f).coerceAtLeast(3f);if(x<=goal){hits++;progress=(hits/4f).coerceAtMost(1f);if(hits>=4)finish()}else{hits=0;progress=0f}}
                     "near"->{if(x<(sensor?.maximumRange?:5f)){phase=1;progress=.5f}else if(phase==1)finish()}
                     "tilt"->{if(x>6.5f){phase=1;progress=.5f}else if(x< -6.5f&&phase==1)finish()}
+                    "faceup","facedown","rotate"->{val (a,b,c)=e.values;val ok=when(kind){"faceup"->c>8.5f&&abs(a)<3&&abs(b)<3;"facedown"->c< -8.5f&&abs(a)<3&&abs(b)<3;else->b< -7f&&abs(a)<5f};val now=android.os.SystemClock.elapsedRealtime();if(ok){if(since==0L)since=now;progress=((now-since)/750f).coerceIn(0f,1f);if(now-since>=750)finish()}else{since=0;progress=0f}}
                     "shake"->{val (a,b,c)=e.values;val now=android.os.SystemClock.elapsedRealtime();if(sqrt(a*a+b*b+c*c)>16.5f&&now-lastHit>150){hits=if(now-lastHit<1300)hits+1 else 1;lastHit=now;progress=(hits/3f).coerceAtMost(1f);if(hits>=3)finish()}}
                 }
             }
@@ -117,7 +118,7 @@ object BreathRules {
     }
     val teal=Color(0xFF247E70);val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C)
     Column(horizontalAlignment=Alignment.CenterHorizontally){
-        Canvas(Modifier.size(126.dp)){
+        Canvas(Modifier.size(86.dp)){
             val c=Offset(size.width/2,size.height/2);val rad=size.width*.39f
             when(illustration){
                 "FAN"->{drawCircle(ink,rad,c);for(i in 0..3){val a=i*PI/2+progress*PI;val end=Offset(c.x+cos(a).toFloat()*rad*.68f,c.y+sin(a).toFloat()*rad*.68f);drawLine(gold,c,end,15.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round)};drawCircle(teal,10.dp.toPx(),c)}

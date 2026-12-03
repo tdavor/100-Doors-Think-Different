@@ -60,7 +60,7 @@ private fun snapshot(ctx:Context):DeviceSnapshot {
 }
 
 @Composable
-fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,onSolve:()->Unit){
+fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onSolve:()->Unit){
     val ctx=LocalContext.current
     val view=LocalView.current
     val snap=remember(n){snapshot(ctx)}
@@ -138,10 +138,13 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,onSolve:()->Unit){
     }
     val darkTarget=if(baseline.isFinite())(baseline*.35f).coerceAtLeast(3f) else 3f
     val brightTarget=if(baseline.isFinite())(baseline+maxOf(15f,baseline*.3f)).coerceAtMost(sensor?.maximumRange?:Float.MAX_VALUE) else 100f
-    val numeric=n in setOf(41,43,44,55,60)&&snap.answer(n)!="Unknown"
-    fun choose(value:String){if(snap.accepts(n,value))win()else wrong=true}
+    val numeric=false
+    fun choose(value:String){if(snap.challengeAnswer(n)?.equals(value,ignoreCase=true)==true)win()else wrong=true}
     val options=when(n){
-        41->listOf("Unknown","0","100")
+        41->listOf("0–24%","25–49%","50–74%","75–100%","Unknown")
+        43->listOf("00–05","06–11","12–17","18–23")
+        44->listOf("00–14","15–29","30–44","45–59")
+        55->listOf("1–10","11–20","21–30","31")
         42->listOf("Plugged in","Unplugged","Unknown")
         47->listOf("Ring","Vibrate","Silent","Unknown")
         56->listOf("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday")
@@ -151,14 +154,15 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,onSolve:()->Unit){
         else->emptyList()
     }
     val teal=Color(0xFF247E70);val muted=Color(0xFF637180)
-    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
+    Column((if(embedded)modifier else modifier.verticalScroll(rememberScrollState())).padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
         Surface(shape=RoundedCornerShape(20.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                Text(if(solved)"✦" else "▯",fontSize=54.sp,color=teal,fontWeight=FontWeight.Black)
+                if(!embedded) DoorScene(solved=solved,hasKey=false,modifier=Modifier.fillMaxWidth().height(150.dp))
                 Text(when(n){
-                    41->"BATTERY  •  %"
+                    41->"BATTERY  •  Select its charge band"
                     42->"POWER SOURCE"
-                    43,44->"CLOCK   ${DeviceSnapshot.two(snap.hour)}:${DeviceSnapshot.two(snap.minute)}"
+                    43->"CLOCK  •  Which six-hour shift?"
+                    44->"CLOCK  •  Which quarter of the hour?"
                     45,46->if(simulated)"ACCESSIBLE VOLUME" else "MEDIA VOLUME  •  $volume"
                     47->"RINGER MODE"
                     48,49->if(simulated)"ACCESSIBLE LIGHT SENSOR" else if(sensorLive)"${sample.toInt()} lx  /  target ${(if(n==48)darkTarget else brightTarget).toInt()} lx" else "Waiting for light sensor…"
@@ -167,7 +171,8 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,onSolve:()->Unit){
                     52->if(returned)"WELCOME BACK" else "LEAVE AND RETURN"
                     53->"${elapsed/1000}.${(elapsed%1000)/100} s"
                     54->"SECONDS  •  ${DeviceSnapshot.two(second)}"
-                    55,56->"CALENDAR"
+                    55->"CALENDAR  •  Which ten-day drawer?"
+                    56->"CALENDAR"
                     57->"DISPLAY"
                     58->"SYSTEM THEME"
                     59->"AIRPLANE MODE"
@@ -183,7 +188,7 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,onSolve:()->Unit){
             Text("The answer is fixed when you enter the room. Reset to refresh.",fontSize=11.sp,color=muted)
         }else if(options.isNotEmpty()){
             options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){row.forEach{o->OutlinedButton(onClick={choose(o)},enabled=!solved,modifier=Modifier.weight(1f)){Text(o)}}}}
-            if(n==42||n==47||n==58||n==59)Text("Use your phone's status or settings, then return. The answer is captured when the room opens.",fontSize=11.sp,color=muted)
+            if(n in setOf(41,42,43,44,47,55,56,57,58,59))Text("Use your phone's status or settings, then return. The answer is captured when the room opens.",fontSize=11.sp,color=muted)
         }else when(n){
             45,46->{
                 if(simulated){

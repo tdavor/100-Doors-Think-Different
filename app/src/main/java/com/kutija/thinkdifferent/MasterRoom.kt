@@ -1,8 +1,6 @@
 package com.kutija.thinkdifferent
 
 import android.os.SystemClock
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,79 +25,88 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 @Composable fun MasterRoom(n:Int,modifier:Modifier,solved:Boolean,onAnswer:(String)->Boolean){
     val steps=remember(n){MasterRules.steps(n)}
     var index by remember(n){mutableIntStateOf(0)}
+    val currentStage=index
     val step=steps.getOrNull(index) ?: steps.last()
-    val ink=Color(0xFF233449);val teal=Color(0xFF247E70);val gold=Color(0xFFFFC45C);val red=Color(0xFFD04D54)
-    var input by remember(n,index){mutableStateOf("")}
+    val ink=Color(0xFF233449);val teal=Color(0xFF247E70);val red=Color(0xFFD04D54)
     var wrong by remember(n,index){mutableStateOf(false)}
     var memory by remember(n,index){mutableStateOf(true)}
     var repeatMemory by remember(n,index){mutableIntStateOf(0)}
     var dragging by remember(n,index){mutableFloatStateOf(0f)}
-    var wipe by remember(n,index){mutableFloatStateOf(0f)}
     var holding by remember(n,index){mutableStateOf(false)}
     var holdProgress by remember(n,index){mutableFloatStateOf(0f)}
-    var elapsed by remember(n,index){mutableLongStateOf(0)}
-    var keyX by remember(n,index){mutableFloatStateOf(0f)}
-    var keyY by remember(n,index){mutableFloatStateOf(0f)}
+    var selected by remember(n,index){mutableStateOf(emptyList<String>())}
+    var hour by remember(n,index){mutableIntStateOf(12)}
+    var minute by remember(n,index){mutableIntStateOf(12)}
     val finished by rememberUpdatedState(solved)
     val answer by rememberUpdatedState(onAnswer)
     val density=LocalDensity.current.density
-    fun submit(value:String){if(!finished&&index<steps.size){if(answer(value)){index++;wrong=false}else wrong=true}}
-    LaunchedEffect(n,index,repeatMemory){if(step.kind in setOf("memory","memoryText")){memory=true;delay(2800);memory=false}}
-    LaunchedEffect(n,index){if(step.kind=="timing"){val start=SystemClock.elapsedRealtime();while(index<steps.size){elapsed=SystemClock.elapsedRealtime()-start;delay(40)}}}
+    fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){index++;wrong=false}else wrong=true}}
+    LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
-    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
-        Text("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=13.sp)
-        LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=7.dp))
-        Text(if(step.kind=="key")"One last thing…" else step.prompt,fontWeight=FontWeight.Black,fontSize=19.sp,textAlign=TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Surface(shape=RoundedCornerShape(20.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                Text(if(solved)"✦" else "▯",fontSize=48.sp,color=teal,fontWeight=FontWeight.Black)
-                when(step.kind){
-                    "blow","dark","near","tilt","shake" -> SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
-                    "key" -> BoxWithConstraints(Modifier.fillMaxWidth().height(220.dp)){
-                        val w=with(LocalDensity.current){maxWidth.toPx()};val h=with(LocalDensity.current){maxHeight.toPx()}
-                        val targetX=w/2;val targetY=h*.23f
-                        Box(Modifier.align(Alignment.TopCenter).padding(top=20.dp).size(95.dp,115.dp).background(teal,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text("◉",color=gold,fontSize=31.sp)}
-                        Box(Modifier.align(Alignment.BottomCenter).offset{IntOffset(keyX.roundToInt(),keyY.roundToInt())}.size(65.dp).pointerInput(n,index){detectDragGestures(onDragEnd={val y=h-32.5f*density+keyY;if(hypot(keyX,y-targetY)<65*density)submit("key")else{keyX=0f;keyY=0f}},onDragCancel={keyX=0f;keyY=0f}){change,amount->change.consume();keyX=(keyX+amount.x).coerceIn(-w/2,w/2);keyY=(keyY+amount.y).coerceIn(-h,h/2)}},contentAlignment=Alignment.Center){Canvas(Modifier.size(52.dp)){val cy=size.height*.4f;drawCircle(gold,size.width*.23f,Offset(size.width*.23f,cy));drawCircle(ink,size.width*.10f,Offset(size.width*.23f,cy));drawLine(gold,Offset(size.width*.40f,cy),Offset(size.width*.92f,cy),8.dp.toPx());drawLine(gold,Offset(size.width*.76f,cy),Offset(size.width*.76f,cy+12.dp.toPx()),6.dp.toPx())}}
+    Column(modifier,horizontalAlignment=Alignment.CenterHorizontally){
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(if(step.kind=="key")260.dp else 150.dp)){submit("key")}
+        Text("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+        LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
+        key(n,index){
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                if(step.kind=="key"){
+                    Text("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)
+                    Text("Drag it from the tray to the door lock.",fontSize=13.sp,textAlign=TextAlign.Center)
+                }else if(step.kind=="device"){
+                    DeviceRoom(n,Modifier.fillMaxWidth(),solved,embedded=true){submit("device")}
+                }else{
+                    Text(step.prompt,fontWeight=FontWeight.Bold,fontSize=16.sp,textAlign=TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
+                    Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
+                        Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                            when(step.kind){
+                                "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
+                                "drag" -> Box(Modifier.fillMaxWidth().height(74.dp),contentAlignment=Alignment.Center){
+                                    Text("✦",color=teal,fontSize=27.sp)
+                                    Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(9.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={if(abs(dragging)>75*density)submit("drag");dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x}}.padding(14.dp)){Text(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp)}
+                                }
+                                "hidden","corner" -> Box(Modifier.fillMaxWidth().height(96.dp)){
+                                    Text(step.display,fontSize=20.sp,color=if(step.kind=="hidden")red else ink,modifier=Modifier.align(Alignment.Center).clickable{wrong=true})
+                                    Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){Text(if(step.kind=="hidden")"KEY" else "·",fontSize=12.sp,color=ink)}
+                                }
+                                "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){Text(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
+                                "route","lights","slide","river" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}
+                                "clock" -> {if(step.display.isNotBlank())Text(step.display,textAlign=TextAlign.Center,fontSize=15.sp);ClockBoard(hour,minute,{hour=it},{minute=it});Button(onClick={submit("$hour|$minute")}){Text("Set clock")}}
+                                "tool" -> {Text(step.display,fontSize=16.sp,textAlign=TextAlign.Center);Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth().height(56.dp).background(if(selected.isEmpty())Color(0xFFD8C6A7) else teal,RoundedCornerShape(10.dp)).clickable(enabled=selected.isNotEmpty()&&!solved){submit(selected.first())},contentAlignment=Alignment.Center){Text(if(selected.isEmpty())"OBJECT" else "Use ${selected.first()} on object",color=if(selected.isEmpty())ink else Color.White,fontWeight=FontWeight.Bold)}}
+                                else -> Text(if(step.kind=="memorySequence"&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>45)16.sp else 23.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
+                            }
+                        }
                     }
-                    "drag","left" -> Box(Modifier.fillMaxWidth().height(100.dp),contentAlignment=Alignment.Center){
-                        if(step.kind=="drag")Text("✦",color=teal,fontSize=32.sp)
-                        Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(12.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x;if(step.kind=="drag"&&abs(dragging)>75*density||step.kind=="left"&&dragging< -65*density)submit(step.kind)}}.padding(20.dp)){Text(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=22.sp)}
+                    if(step.kind in setOf("sequence","memorySequence","switch","collect","tool")){
+                        val active=!solved&&(step.kind!="memorySequence"||!memory)
+                        val needed=step.answer.split("|").size
+                        if(step.kind in setOf("sequence","memorySequence"))Text(selected.joinToString("  ").ifBlank{"•  ".repeat(needed)},fontWeight=FontWeight.Bold,modifier=Modifier.padding(4.dp))
+                        step.options.chunked(3).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{o->
+                            val chosen=o in selected
+                            FilledTonalButton(onClick={
+                                wrong=false
+                                when(step.kind){
+                                    "switch","collect"->{selected=if(chosen)selected-o else selected+o;if(step.kind=="collect"&&selected.size==step.options.size)submit("collect")}
+                                    "tool"->selected=listOf(o)
+                                    else->{selected=selected+o;if(selected.size==needed){submit(selected.joinToString("|"));if(wrong)selected=emptyList()}}
+                                }
+                            },enabled=active,modifier=Modifier.weight(1f).heightIn(min=44.dp),colors=ButtonDefaults.filledTonalButtonColors(containerColor=if(chosen&&step.kind in setOf("switch","collect","tool"))teal else Color(0xFFE6DED0),contentColor=if(chosen&&step.kind in setOf("switch","collect","tool"))Color.White else ink),contentPadding=PaddingValues(3.dp)){Text(o,fontSize=16.sp,textAlign=TextAlign.Center)}
+                        }}}
+                        if(step.kind=="switch")Button(onClick={submit(selected.sorted().joinToString("|"))},enabled=active&&selected.isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text("Test circuit")}
+                        if(step.kind in setOf("sequence","memorySequence","switch"))TextButton(onClick={selected=emptyList();wrong=false}){Text("Clear")}
+                        if(step.kind=="memorySequence")TextButton(onClick={repeatMemory++;selected=emptyList();wrong=false}){Text("Show again")}
+                        if(step.kind=="tool")Text("INVENTORY  •  Choose a tool, then touch the object.",fontSize=11.sp,color=teal)
+                    }else if(step.options.isNotEmpty()){
+                        step.options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){row.forEach{o->OutlinedButton(onClick={submit(o)},enabled=!solved,modifier=Modifier.weight(1f),contentPadding=PaddingValues(4.dp)){Text(o,textAlign=TextAlign.Center)}}}}
                     }
-                    "wipe" -> Box(Modifier.fillMaxWidth().height(90.dp).background(Color(0xFFE0CCAA),RoundedCornerShape(12.dp)).pointerInput(n,index){detectDragGestures{change,amount->change.consume();wipe+=abs(amount.x)+abs(amount.y);if(wipe>250*density)submit("wipe")}},contentAlignment=Alignment.Center){Text(step.display,fontSize=32.sp,fontWeight=FontWeight.Black,color=ink.copy(alpha=(1f-wipe/(250*density)).coerceIn(0f,1f)))}
-                    "hidden" -> Box(Modifier.fillMaxWidth().height(125.dp)){Text(step.display,fontSize=35.sp,color=red,fontWeight=FontWeight.Black,modifier=Modifier.align(Alignment.Center).clickable{wrong=true});Text("KEY",fontSize=12.sp,color=ink,modifier=Modifier.align(Alignment.BottomStart).clickable{submit("hidden")}.padding(12.dp))}
-                    "corner" -> Box(Modifier.fillMaxWidth().height(130.dp)){Text(step.display,fontSize=18.sp,modifier=Modifier.align(Alignment.Center),color=ink);Box(Modifier.align(Alignment.BottomEnd).size(48.dp).clickable{submit("corner")},contentAlignment=Alignment.BottomEnd){Text("·",fontSize=18.sp,color=ink,modifier=Modifier.padding(6.dp))}}
-                    "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(100.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){Text(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=8.dp))}
-                    "timing" -> Box(Modifier.fillMaxWidth().height(90.dp).background(if(MasterRules.green(elapsed))teal else red,RoundedCornerShape(12.dp)).clickable(enabled=!solved){if(MasterRules.green(elapsed))submit("timing")else wrong=true},contentAlignment=Alignment.Center){Text(if(MasterRules.green(elapsed))"NOW!" else "WAIT",fontWeight=FontWeight.Black,color=Color.White,fontSize=26.sp)}
-                    "connect" -> BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp)){
-                        val width=with(LocalDensity.current){maxWidth.toPx()}
-                        var distance by remember(n,index){mutableFloatStateOf(0f)}
-                        Box(Modifier.align(Alignment.CenterStart).size(48.dp).background(teal,CircleShape).pointerInput(n,index){detectDragGestures(onDragEnd={distance=0f},onDragCancel={distance=0f}){change,amount->change.consume();distance+=amount.x;if(distance>width-62*density)submit("connect")}},contentAlignment=Alignment.Center){Text("●",color=Color.White)}
-                        Box(Modifier.align(Alignment.CenterEnd).size(48.dp).background(gold,CircleShape),contentAlignment=Alignment.Center){Text("◆",color=ink)}
-                        if(distance>0)Box(Modifier.align(Alignment.CenterStart).width((distance/density).coerceIn(1f,maxWidth.value).dp).height(4.dp).background(teal))
-                    }
-                    else -> Text(if(step.kind in setOf("memory","memoryText")&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>60)17.sp else if(step.display.length>20)19.sp else 31.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
+                    if(wrong&&!solved)Text("Not quite. Inspect the clues again.",color=red,fontSize=12.sp)
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
-        if(step.kind=="text"||step.kind=="memoryText"){
-            val enabled=!solved&&(step.kind!="memoryText"||!memory)
-            OutlinedTextField(value=input,onValueChange={input=it.take(16);wrong=false},enabled=enabled,label={Text("Enter answer")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            Button(onClick={submit(input)},enabled=enabled&&input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Unlock")}
-        }
-        if(step.options.isNotEmpty()){
-            val enabled=!solved&&(step.kind!="memory"||!memory)
-            step.options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){row.forEach{o->OutlinedButton(onClick={submit(o)},enabled=enabled,modifier=Modifier.weight(1f)){Text(o,fontSize=18.sp)}}}}
-        }
-        if(step.kind in setOf("memory","memoryText"))TextButton(onClick={repeatMemory++;input="";wrong=false},enabled=!solved){Text("Show again")}
-        if(wrong&&!solved)Text("Not quite. Try this lock again.",color=red,fontSize=13.sp)
     }
 }

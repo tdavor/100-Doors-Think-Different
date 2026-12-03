@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.6.0 — All 100 doors implemented**
+**Version 0.7.0 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -8,7 +8,7 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 
 ## Included
 
-- 100 puzzles, including 31 redesigned escape-room challenges from door 26 onward. Every redesigned room requires a sequence of actions ending with a physical key-to-lock drag.
+- 100 doors: 79 interactive multi-stage rooms and 21 retained introductory/gesture rooms. Every redesigned room requires a sequence of actions ending with a physical key-to-lock drag.
 - Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
 - Three increasingly explicit hints for every puzzle (2 coins for the first hint, 3 for the second and 5 for the full solution; all three cost 10 coins. Start with 10 coins, earn one per first completion; existing balances and unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
@@ -18,7 +18,7 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 
 ## Escape-room redesign
 
-31 rooms now combine clue boards, logic, hidden objects, local physical sensors and a final key delivery. Microphone challenges use short local PCM amplitude/noise detection only after explicit user activation and Android permission. No recordings are saved, uploaded or transcribed. Alternatives are available for missing sensors or permission refusal. Music is paused for microphone rooms. The microphone detector needs calibration on real devices.
+79 rooms now use a common drawn door and interactive mechanics: symbol sequences, switch circuits, memory, sliding tiles, route boards, actual ferry crossings, clock hands, tool selection and key delivery. The remaining 21 introductory doors retain their full canvas room. No active level uses keyboard code entry. Microphone challenges use short local PCM amplitude/noise detection only after explicit user activation and Android permission. No recordings are saved, uploaded or transcribed. Alternatives are available for missing sensors or permission refusal. Music is paused for microphone rooms. The microphone detector needs calibration on real devices.
 
 ## Background music
 
@@ -61,7 +61,7 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/{Puzzle,MindRules,MasterRules}.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 passed CI (run 46972723699). v0.7.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 

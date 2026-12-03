@@ -21,6 +21,13 @@ data class DeviceSnapshot(
         60 -> "${(battery ?: 0)%10}${minute%10}"
         else -> null
     }
+    fun challengeAnswer(level:Int):String? = when(level){
+        41 -> battery?.let{when(it){in 0..24->"0–24%";in 25..49->"25–49%";in 50..74->"50–74%";else->"75–100%"}} ?: "Unknown"
+        43 -> when(hour){in 0..5->"00–05";in 6..11->"06–11";in 12..17->"12–17";else->"18–23"}
+        44 -> when(minute){in 0..14->"00–14";in 15..29->"15–29";in 30..44->"30–44";else->"45–59"}
+        55 -> when(day){in 1..10->"1–10";in 11..20->"11–20";in 21..30->"21–30";else->"31"}
+        else -> answer(level)
+    }
     fun accepts(level:Int,input:String):Boolean {
         val expected=answer(level)?:return false
         return if(level in setOf(41,55)&&expected!="Unknown") input.toIntOrNull()==expected.toInt() else input.trim().equals(expected,ignoreCase=true)

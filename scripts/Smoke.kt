@@ -6,5 +6,5 @@ for(n in 1..60){if(MasterRules.steps(n).isNotEmpty())continue;val p=Puzzle(n);ch
 for(n in listOf(2,11)){val p=Puzzle(n);p.act(Action.KEY);check(!p.hasKey);check(!p.act(Action.DOOR));p.act(Action.MOVE_SIGN);p.act(Action.KEY);check(p.act(Action.DOOR))}
 for((n,answer) in mapOf(61 to "BLUE",62 to "circle",63 to "32",64 to "12",65 to "OPEN",66 to "right",67 to "-4",68 to "circle",69 to "drag",70 to "6",71 to "K",72 to "SAME",73 to "O",74 to "hidden",75 to "erase",76 to "3+3=9",77 to "729",78 to "5",79 to "word",80 to "OPEN")){if(MasterRules.steps(n).isNotEmpty())continue;val p=Puzzle(n);check(!p.act(Action.MIND,"wrong-answer"));check(p.act(Action.MIND,answer));println("PASS level $n")}
 for(n in (1..100).filter{MasterRules.steps(it).isNotEmpty()}){val p=Puzzle(n);val steps=MasterRules.steps(n);check(!p.act(Action.MASTER,"invalid"));steps.forEachIndexed{i,s->check(p.act(Action.MASTER,s.answer)==(i==steps.lastIndex))};check(p.solved);println("PASS level $n")}
-check(!Puzzle(17).act(Action.CODE,"17"));println("PASS hidden keys and leading zeros")
+check(MasterRules.steps(17).isNotEmpty());println("PASS hidden keys and redesigned symbol lock")
 }
