@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.7.1 — All 100 doors implemented**
+**Version 0.7.2 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -23,6 +23,10 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 ## Language and door grid
 
 Settings → Language: English or Svenska. The choice is saved, defaulting to Swedish for Swedish system locales. All 100 level clues and all 300 hints have Swedish versions. The door grid uses drawn door icons instead of font glyphs, with open, available and locked states. English wordplay retains its English answer identifiers.
+
+## Solve
+
+Open a stuck door for 15 coins, minus the current prices of hints already unlocked for that door (15/13/10/5). Confirmation is required. Solve unlocks progression but grants no coin, hint-free achievement or speed record. Developer mode and already completed doors are free; genuine replays can still earn normal hint-free/speed recognition but no extra coin. The home awards button is labeled Awards / Medaljer.
 
 ## Background music
 
@@ -65,7 +69,7 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/{Puzzle,MindRules,MasterRules}.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 passed CI (run 46972723699). v0.7.0 passed CI (run 47036610098). v0.7.1 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 passed CI (run 46972723699). v0.7.0 passed CI (run 47036610098). v0.7.1 failed CI due to a JVM setter naming clash; v0.7.2 fixes it and adds Solve. CI verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 

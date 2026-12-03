@@ -114,6 +114,7 @@ class Puzzle(val level: Int) {
     var revealed = false; private set
     var hasKey = false; private set
     var masterStage = 0; private set
+    fun skip(){solved=true}
     fun act(action: Action, value: String = ""): Boolean {
         if (solved) return false
         if (MasterRules.steps(level).isNotEmpty()) {

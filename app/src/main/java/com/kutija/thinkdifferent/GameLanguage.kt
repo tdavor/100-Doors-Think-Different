@@ -13,6 +13,20 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Awards" to "Medaljer",
+    "View awards" to "Visa medaljer",
+    "Solve · FREE" to "Lös · GRATIS",
+    "Solve this door?" to "Lös den här dörren?",
+    "Open this door for free." to "Öppna dörren gratis.",
+    "Hints already purchased are deducted from the Solve price." to "Redan köpta ledtrådar dras av från priset.",
+    "The next door unlocks, but no coin reward, hint-free award or speed record is earned." to "Nästa dörr låses upp, men du får inga mynt, ingen medalj för lösning utan ledtrådar och inget snabbhetsrekord.",
+    "Could not open door" to "Dörren kunde inte öppnas",
+    "Your progress could not be saved. Try again." to "Dina framsteg kunde inte sparas. Försök igen.",
+    "Opened with Solve." to "Öppnad med Lös.",
+    "Opened • no reward" to "Öppnad • ingen belöning",
+    "Solve costs 15 coins minus hints already purchased for that door." to "Lös kostar 15 mynt minus redan köpta ledtrådar för dörren.",
+    "Contact: t.davor@gmail.com" to "Kontakt: t.davor@gmail.com",
+    "Language" to "Språk",
     "Choose a door" to "Välj en dörr",
     "CHAPTERS 01–05  /  THINK DIFFERENT" to "KAPITEL 01–05  /  TÄNK ANNORLUNDA",
     "DEV MODE • All doors available" to "UTVECKLARLÄGE • Alla dörrar tillgängliga",
@@ -471,6 +485,9 @@ fun tr(s:String):String {
         return s.replace("Exactly","Exakt").replace("three","tre").replace("two","två").replace("Three","Tre").replace("Two","Två").replace(" are "," är ").replace(" is "," är ").replace(" and "," och ").replace("differs from","skiljer sig från").replace("differ","skiljer sig").replace("matches","matchar").replace("match.","matchar.").replace("opposite","motsatsen till").replace("ON","PÅ").replace("OFF","AV")
     }
     return when{
+        s.startsWith("Solve · ") -> s.replaceFirst("Solve · ","Lös · ")
+        s.startsWith("Open this door for ") -> s.replace("Open this door for ","Öppna dörren för ").replace(" coins."," mynt.")
+        s.endsWith("coins • no reward") -> s.replace("coins • no reward","mynt • ingen belöning")
         s.startsWith("DOOR ") -> s.replaceFirst("DOOR ","DÖRR ")
         s.startsWith("CHAPTER ") -> s.replaceFirst("CHAPTER ","KAPITEL ")
         s.startsWith("LOCK ") -> s.replaceFirst("LOCK ","LÅS ")
@@ -498,6 +515,6 @@ fun tr(s:String):String {
         else -> s
     }
 }
-@Composable fun LText(text:String,modifier:Modifier=Modifier,color:Color=Color.Unspecified,fontSize:TextUnit=TextUnit.Unspecified,fontWeight:FontWeight?=null,letterSpacing:TextUnit=TextUnit.Unspecified,textAlign:TextAlign?=null,lineHeight:TextUnit=TextUnit.Unspecified){
-    Text(tr(text),modifier=modifier,color=color,fontSize=fontSize,fontWeight=fontWeight,letterSpacing=letterSpacing,textAlign=textAlign,lineHeight=lineHeight)
+@Composable fun LText(text:String,modifier:Modifier=Modifier,color:Color=Color.Unspecified,fontSize:TextUnit=TextUnit.Unspecified,fontWeight:FontWeight?=null,letterSpacing:TextUnit=TextUnit.Unspecified,textAlign:TextAlign?=null,lineHeight:TextUnit=TextUnit.Unspecified,maxLines:Int=Int.MAX_VALUE){
+    Text(tr(text),modifier=modifier,color=color,fontSize=fontSize,fontWeight=fontWeight,letterSpacing=letterSpacing,textAlign=textAlign,lineHeight=lineHeight,maxLines=maxLines)
 }

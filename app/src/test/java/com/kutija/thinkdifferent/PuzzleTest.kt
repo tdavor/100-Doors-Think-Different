@@ -26,6 +26,14 @@ class PuzzleTest {
         for(n in 1..100){assertEquals(3,Levels[n].hints.size);for(s in MasterRules.steps(n)){assertFalse(s.kind in setOf("text","memoryText"));if(s.kind in setOf("sequence","memorySequence","switch"))assertTrue(s.answer.split("|").all{it in s.options});if(s.kind=="switch")assertEquals(s.answer.split("|").sorted(),s.answer.split("|"))}}
         val snap=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate");assertEquals("50–74%",snap.challengeAnswer(41));assertEquals("06–11",snap.challengeAnswer(43));assertEquals("00–14",snap.challengeAnswer(44));assertEquals("1–10",snap.challengeAnswer(55))
     }
+    @Test fun solvePricing(){
+        assertEquals(listOf(15,13,10,5),(0..3).map{CoinRules.solveCost(it)})
+        assertFalse(CoinRules.canSolve(14,0));assertTrue(CoinRules.canSolve(15,0))
+        assertFalse(CoinRules.canSolve(4,3));assertTrue(CoinRules.canSolve(5,3))
+        assertEquals(0,CoinRules.solveCost(0,true));assertEquals(0,CoinRules.solveCost(0,false,true))
+        assertTrue(CoinRules.canSolve(0,0,true));assertTrue(CoinRules.canSolve(0,0,false,true))
+        val p=Puzzle(81);p.skip();assertTrue(p.solved);assertFalse(p.act(Action.MASTER,"B|C|D"))
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
