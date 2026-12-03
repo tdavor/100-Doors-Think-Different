@@ -1,6 +1,13 @@
 package com.kutija.thinkdifferent
 
-import com.kutija.thinkdifferent.ArchiveRules.*
+import com.kutija.thinkdifferent.ArchiveRules.Spec
+import com.kutija.thinkdifferent.ArchiveRules.bi
+import com.kutija.thinkdifferent.ArchiveRules.list
+import com.kutija.thinkdifferent.ArchiveRules.set
+import com.kutija.thinkdifferent.ArchiveRules.swap
+import com.kutija.thinkdifferent.ArchiveRules.dirs
+import com.kutija.thinkdifferent.ArchiveRules.adj
+import com.kutija.thinkdifferent.ArchiveRules.choice
 import kotlin.math.abs
 
 internal object ArchiveLater {
@@ -35,7 +42,7 @@ internal object ArchiveLater {
                 }
                 return out
             }
-            Spec(bi("The merging crystals","De sammansmältande kristallerna"),bi("Slide the whole tray. Equal crystals merge once per slide. Create a crystal of value 16; no new crystals appear.","Skjut hela brickan. Lika kristaller smälter samman en gång per drag. Skapa en kristall med värde 16; inga nya uppstår."),bi("Concentrate large crystals along one edge.","Samla stora kristaller längs en kant."),bi("A crystal can only merge with an equal value.","En kristall kan bara smälta samman med samma värde."),bi("From Reset: ← ↑ ← ↑.","Från Återställ: ← ↑ ← ↑."),start,4,list(3,0,3,0),
+            Spec(bi("The merging crystals","De sammansmältande kristallerna"),bi("Slide the whole tray. Equal crystals merge once per slide. Create a crystal of value 16; no new crystals appear.","Skjut hela brickan. Lika kristaller smälter samman en gång per drag. Skapa en kristall med värde 16; inga nya uppstår."),bi("Concentrate large crystals along one edge.","Samla stora kristaller längs en kant."),bi("A crystal can only merge with an equal value.","En kristall kan bara smälta samman med samma värde."),bi("From Reset: ↑ → ↑.","Från Återställ: ↑ → ↑."),start,4,list(0,1,0),
                 {(0..3).map(::dirs)},{s,_->s.chunked(3).joinToString("\n"){row->row.joinToString("    "){if(it==0)"·"else it.toString()}}},::slide,{it.any{v->v>=16}})
         }
         62->{
@@ -50,11 +57,16 @@ internal object ArchiveLater {
                 {listOf("M → E","M → S","S → E")},{s,sv->(if(sv)"Huvud"else "Main")+" M: "+train.drop(s[0]).joinToString(" ")+"\n"+(if(sv)"Sido"else "Siding")+" S: "+s.drop(2).joinToString(" ")+"\n"+(if(sv)"Ut"else "Exit")+" E: "+(1..s[1]).joinToString(" ")},::move,{it[1]==5})
         }
         63->{
-            val enemies=list(1,13)
-            fun attacks(from:Int,to:Int)=setOf(abs(from/5-to/5),abs(from%5-to%5))==setOf(1,2)
-            val correct=(0..24).filter{a->a !in enemies&&enemies.all{attacks(a,it)}}
-            Spec(bi("The knight's fork","Springarens gaffel"),bi("Place the knight on a square from which it attacks both marked guardians at once. A knight moves two squares in one direction and one across.","Placera springaren på en ruta där den angriper båda markerade väktarna samtidigt. En springare går två rutor åt ett håll och en åt sidan."),bi("Draw the L-shaped moves backwards from both guardians.","Rita de L-formade dragen bakåt från båda väktarna."),bi("Their attack squares must overlap.","Deras angreppsrutor måste överlappa."),bi("Use row ${correct.first()/5+1}, column ${correct.first()%5+1}.","Använd rad ${correct.first()/5+1}, kolumn ${correct.first()%5+1}."),list(-1),5,list(correct.first()),
-                {s->(0..24).map{when(it){in enemies->"♜";s[0]->"♞";else->"·"}}},{_,_->"♞ → ♜ + ♜"},{s,a->if(a in enemies)s else list(a)},{it[0] in correct})
+            val initial=list(1,2,3,6,5,4)
+            val target=list(1,5,4,6,2,3)
+            fun roll(s:List<Int>,d:Int)=when(d){
+                0->list(s[4],s[0],s[2],s[1],s[3],s[5])
+                1->list(s[5],s[1],s[0],s[2],s[4],s[3])
+                2->list(s[1],s[3],s[2],s[4],s[0],s[5])
+                else->list(s[2],s[1],s[3],s[5],s[4],s[0])
+            }
+            Spec(bi("The rolling die","Den rullande tärningen"),bi("Roll the die until the three visible faces match the seal: top 1, north 5, east 4. Every roll changes four faces.","Rulla tärningen tills de tre synliga sidorna matchar sigillet: ovansida 1, norr 5, öst 4. Varje rullning ändrar fyra sidor."),bi("Opposite faces always add to seven.","Motstående sidor har alltid summan sju."),bi("A sequence of rolls can rotate the die without changing its top face in the end.","En följd av rullningar kan vrida tärningen utan att ovansidan ändras i slutet."),bi("From Reset: ↑ → → ↓.","Från Återställ: ↑ → → ↓."),initial,4,list(0,1,1,2),
+                {(0..3).map(::dirs)},{s,_->"    [${s[1]}]\n[${s[5]}] [${s[0]}] [${s[2]}]\n    [${s[4]}]\n    [${s[3]}]\n◎ 1 / 5 / 4"},::roll,{it==target})
         }
         64->{
             val nums=list(2,3,4,5)
@@ -221,7 +233,7 @@ internal object ArchiveLater {
                 if(top!=null&&top<disk)return set(s,4,-1)
                 return set(set(s,disk,a),4,-1)
             }
-            fun hanoi(k:Int,a:Int,b:Int,c:Int):List<Int>=if(k==0)emptyList()else hanoi(k-1,a,c,b)+list(a,b)+hanoi(k-1,c,b,a)
+            fun hanoi(k:Int,a:Int,b:Int,c:Int):List<Int> = if(k==0)emptyList()else hanoi(k-1,a,c,b)+list(a,b)+hanoi(k-1,c,b,a)
             val sol=hanoi(4,0,2,1)
             Spec(bi("The four-disc tower","Tornet med fyra skivor"),bi("Move the four discs from A to C. Select a source tower and a destination. A larger disc may never rest on a smaller one.","Flytta fyra skivor från A till C. Välj ett källtorn och ett mål. En större skiva får aldrig ligga på en mindre."),bi("Move the smallest disc frequently.","Flytta den minsta skivan ofta."),bi("Move the top three discs to B before moving the largest to C.","Flytta de översta tre skivorna till B innan den största flyttas till C."),bi("From Reset: ","Från Återställ: ").let{bi(it.en+sol.chunked(2).joinToString(" "){(a,b)->"${'A'+a}→${'A'+b}"},it.sv+sol.chunked(2).joinToString(" "){(a,b)->"${'A'+a}→${'A'+b}"})},initial,3,sol,
                 {s->(0..2).map{i->(if(s[4]==i)"★ "else "")+('A'+i)+"\n"+(0..3).filter{s[it]==i}.joinToString("\n"){"━".repeat(it+1)}.ifEmpty{"│"}}},{_,_->"A → C"},::move,{it.take(4).all{v->v==2}})

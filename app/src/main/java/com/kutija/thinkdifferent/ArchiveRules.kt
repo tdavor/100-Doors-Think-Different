@@ -23,20 +23,17 @@ object ArchiveRules {
         {labels},{s,_->if(s[0]<0)"" else "✦"}, {_,a->list(a)}, {it[0]==correct})
     fun spec(n:Int):Spec=when(n){
         11->choice(bi("The torn portrait","Det trasiga porträttet"),bi("A fragment belongs in the empty corner. Look at the direction of the frame.","En bit hör hemma i det tomma hörnet. Se ramens riktning."),bi("Compare the corners.","Jämför hörnen."),bi("The open corner needs a frame on its top and left.","Det tomma hörnet behöver en ram upptill och till vänster."),bi("Choose ┌.","Välj ┌."),listOf("┘","┐","┌","└"),2)
-        17->choice(bi("The odd footprint","Det udda fotavtrycket"),bi("Five prints belong to the same traveller. One is reflected, not rotated.","Fem avtryck hör till samma resenär. Ett är spegelvänt, inte vridet."),bi("Look at the order of the three arms.","Titta på de tre armarnas ordning."),bi("Rotate the L shapes in your mind; one has the dot on the opposite side.","Vrid L-formerna i tanken; en har punkten på motsatt sida."),bi("Choose the third print.","Välj det tredje avtrycket."),listOf("┌ •","• ┐","• ┌","└ •","• ┘"),2)
+        17->choice(bi("The odd footprint","Det udda fotavtrycket"),bi("Five prints show the same three marks. One is reflected, not rotated.","Fem avtryck visar samma tre märken. Ett är spegelvänt, inte vridet."),bi("Look at the order of the three arms.","Titta på de tre armarnas ordning."),bi("Rotate the four-cell prints in your mind; one reverses the order of the marks.","Vrid avtrycken med fyra rutor i tanken; ett vänder märkenas ordning."),bi("Choose the third print.","Välj det tredje avtrycket."),listOf("● ◆\n▲ ·","▲ ●\n· ◆","◆ ●\n· ▲","· ▲\n◆ ●","◆ ·\n● ▲"),2)
         29->choice(bi("The paper shadow","Pappersskuggan"),bi("A lamp casts the outline ■ ▲ ●. Which object would cast the same outline?","En lampa kastar konturen ■ ▲ ●. Vilket föremål skulle ge samma kontur?"),bi("Ignore colours and decoration.","Bortse från färg och dekoration."),bi("The order is square, triangle, circle.","Ordningen är kvadrat, triangel, cirkel."),bi("Choose ▣ △ ◉.","Välj ▣ △ ◉."),listOf("△ ◉ ▣","◉ △ ▣","▣ △ ◉","▣ ◉ △"),2)
         31->choice(bi("The missing reflection","Den saknade spegelbilden"),bi("The silver strip is mirrored around the line. Complete the missing half: ◀ ◆ ● │ ● ◆ ?","Silverremsan speglas runt linjen. Fyll i den saknade halvan: ◀ ◆ ● │ ● ◆ ?"),bi("The mirror reverses direction.","Spegeln vänder riktningen."),bi("The arrow must point away from the centre.","Pilen måste peka bort från mitten."),bi("Choose ▶.","Välj ▶."),listOf("◀","▲","▶","▼"),2,4)
         34->{
-            val layers=listOf(2,0,3,1)
-            Spec(bi("The stacked seals","De staplade sigillen"),bi("Remove the seals from top to bottom. A covered seal cannot be moved.","Ta bort sigillen uppifrån och ned. Ett täckt sigill kan inte flyttas."),bi("Notice which line crosses above the other.","Se vilken linje som ligger över den andra."),bi("The visible order is C over A, A over D, D over B.","C ligger över A, A över D, D över B."),bi("Lift C, A, D, B.","Lyft C, A, D, B."),emptyList(),2,layers,
-                {s->(0..3).map{if(it in s)"✓ ${'A'+it}"else "${'A'+it}  "+listOf("══","╱╱","▰","││")[it]}},{s,_->"C > A > D > B   •   ${s.size}/4"},
-                {s,a->if(a==layers.getOrNull(s.size))s+a else s},{it.size==4})
+            Spec(bi("The soot-covered tablet","Den sotiga tavlan"),bi("The engraving is covered by soot. Clean the entire tablet.","Inskriptionen är täckt av sot. Rengör hela tavlan."),bi("A dirty surface can hide something useful.","En smutsig yta kan dölja något användbart."),bi("Touch or rub the dark patches to uncover the seal.","Tryck eller gnugga de mörka fläckarna för att avslöja sigillet."),bi("Clear every dark patch.","Rengör varje mörk fläck."),List(9){0},3,(0..8).toList(),
+                {s->s.mapIndexed{i,v->if(v==0)"░"else listOf("☀","╲","☾","╱","✦","╲","☾","╱","☀")[i]}},{s,_->"${s.sum()} / 9"},{s,k->set(s,k,1)},{it.all{v->v==1}})
         }
         35->{
-            val target=list(3,1,2)
-            Spec(bi("The mirrored numerals","De spegelvända siffrorna"),bi("Read the reflection from right to left: 3 │ 2 │ 4. Enter the reflected order.","Läs spegelbilden från höger till vänster: 3 │ 2 │ 4. Ange den speglade ordningen."),bi("The mirror changes the reading direction.","Spegeln ändrar läsriktningen."),bi("Start with the rightmost numeral.","Börja med siffran längst till höger."),bi("Enter 4, 2, 3.","Ange 4, 2, 3."),emptyList(),4,target,
-                {(1..4).map{it.toString()}},{s,_->s.joinToString(" "){(it+1).toString()}},
-                {s,a->if(s.size==3)list(a)else s+a},{it==target})
+            Spec(bi("The architect's first letters","Arkitektens första bokstäver"),bi("The architect left four lines. Something about their beginnings seems deliberate.","Arkitekten lämnade fem rader. Något med deras början verkar avsiktligt."),bi("Read down, not across.","Läs nedåt, inte åt sidan."),bi("Take the first letter of each line.","Ta den första bokstaven i varje rad."),bi("The word is OPEN. Choose the open door.","Ordet är ÖPPNA. Välj den öppna dörren."),list(-1),2,list(2),
+                {listOf("🔒","◉","🚪","☾")},{_,sv->if(sv)"Över bergen\nPå andra sidan\nPorten väntar\nNyckeln finns\nAlltid nära"else "Over the mountains\nPast the river\nEvery traveller\nNeeds a key"},
+                {_,k->list(k)},{it[0]==2})
         }
         37->{
             val edges=setOf(setOf(0,1),setOf(1,2),setOf(0,2),setOf(0,3),setOf(2,3))
@@ -45,11 +42,9 @@ object ArchiveRules {
                 {s,a->val e=setOf(s.last(),a);if(e in edges&&e !in s.zipWithNext().map{(x,y)->setOf(x,y)})s+a else s},{it.size==6})
         }
         38->{
-            val init=list(0,0,0,0,0,0)
-            val correct=list(1,0,1,0,0,1)
-            Spec(bi("The carved window","Det snidade fönstret"),bi("Open only the shutters that complete the diagonal ray of light. The engraving reads ↗.","Öppna bara luckorna som fullbordar den diagonala ljusstrålen. Inskriptionen visar ↗."),bi("Imagine a beam travelling from bottom left to top right.","Föreställ dig en stråle från nedre vänster till övre höger."),bi("There are three openings: one on each column.","Det finns tre öppningar: en i varje kolumn."),bi("Open top right, bottom left and middle-left opening as marked by the engraved ray.","Öppna uppe till höger, nere till vänster och den mittre öppningen enligt den ingraverade strålen."),init,3,list(0,2,5),
-                {s->s.mapIndexed{i,v->if(v==1)"☀"else listOf("╱","╳","╱","╳","╳","╱")[i]}},{_,_->"↘   ╱   ↗"},
-                {s,a->set(s,a,1-s[a])},{it==correct})
+            val target=setOf(2,4,6)
+            Spec(bi("The carved window","Det snidade fönstret"),bi("Open only the shutters that complete the diagonal ray of light. The engraving reads ↗.","Öppna bara luckorna som fullbordar den diagonala ljusstrålen. Inskriptionen visar ↗."),bi("Imagine a beam travelling from bottom left to top right.","Föreställ dig en stråle från nedre vänster till övre höger."),bi("A straight beam passes through the middle.","En rak stråle passerar genom mitten."),bi("Open top-right, centre, bottom-left.","Öppna övre höger, mitten och nedre vänster."),List(9){0},3,target.sorted(),
+                {s->s.map{if(it==1)"☀"else "▰"}},{_,_->"↗"},{s,k->set(s,k,1-s[k])},{s->s.indices.filter{s[it]==1}.toSet()==target})
         }
         40->{
             val target=list(2,0,3,1)
@@ -119,7 +114,7 @@ object ArchiveRules {
         }
         53->{
             val target=list(1,2,3,0)
-            Spec(bi("The stone skyline","Stensilhuetten"),bi("Reconstruct four towers using the silhouettes and top view. Each number is the tower height. Front maxima: 3, 2. Left maxima: 2, 3. Top view: only bottom-right is empty.","Bygg fyra torn efter silhuetterna och vyn uppifrån. Varje tal är höjden. Framifrån max: 3, 2. Från vänster max: 2, 3. Uppifrån: bara nedre höger är tom."),bi("The bottom-right square has no tower.","Nedre högra rutan har inget torn."),bi("The front-left tower must reach 3; the rear-right must reach 2. The remaining tower has height 1 according to its shadow.","Främre vänstra måste nå 3; bakre högra når 2. Det återstående tornet är 1 enligt sin skugga."),bi("Set top row 1,2 and bottom row 3,0.","Ställ övre raden 1,2 och nedre raden 3,0."),List(4){0},2,list(0,1,1,2,2,2),
+            Spec(bi("The stone skyline","Stensilhuetten"),bi("Reconstruct four towers using the silhouettes and top view. Each number is the tower height. Front maxima: 3, 2. Left maxima: 2, 3. Top view: only bottom-right is empty; the top-left shadow is one unit long.","Bygg fyra torn efter silhuetterna och vyn uppifrån. Varje tal är höjden. Framifrån max: 3, 2. Från vänster max: 2, 3. Uppifrån: bara nedre höger är tom; övre vänstra skuggan är en enhet lång."),bi("The bottom-right square has no tower.","Nedre högra rutan har inget torn."),bi("The front-left tower must reach 3; the rear-right must reach 2. The remaining tower has height 1 according to its shadow.","Främre vänstra måste nå 3; bakre högra når 2. Det återstående tornet är 1 enligt sin skugga."),bi("Set top row 1,2 and bottom row 3,0.","Ställ övre raden 1,2 och nedre raden 3,0."),List(4){0},2,list(0,1,1,2,2,2),
                 {s->s.map{if(it==0)"·"else "▰".repeat(it)}},{_,_->"↑ 1  2\n← 2  3   |   ↓ 3  2"},
                 {s,a->set(s,a,(s[a]+1)%4)},{s->s==target})
         }

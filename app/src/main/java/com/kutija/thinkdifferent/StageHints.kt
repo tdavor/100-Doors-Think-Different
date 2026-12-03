@@ -2,6 +2,7 @@ package com.kutija.thinkdifferent
 
 object StageHints {
     fun forStage(n:Int,index:Int,swedish:Boolean):List<String>{
+        if(n in ArchiveRules.levels)return ArchiveRules.spec(n).hints(swedish)
         val base=localizedLevel(n,swedish).hints
         val step=MasterRules.steps(n).getOrNull(index)?:return base
         fun bi(en:String,sv:String)=if(swedish)sv else en

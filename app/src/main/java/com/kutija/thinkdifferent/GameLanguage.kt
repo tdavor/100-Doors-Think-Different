@@ -13,6 +13,53 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "The torn portrait" to "Det trasiga porträttet",
+    "The odd footprint" to "Det udda fotavtrycket",
+    "The paper shadow" to "Pappersskuggan",
+    "The missing reflection" to "Den saknade spegelbilden",
+    "The soot-covered tablet" to "Den sotiga tavlan",
+    "The architect's first letters" to "Arkitektens första bokstäver",
+    "The five bridges" to "De fem broarna",
+    "The carved window" to "Det snidade fönstret",
+    "The key cutter" to "Nyckelfräsen",
+    "The folded parchment" to "Det vikta pergamentet",
+    "The forest camp" to "Skogslägret",
+    "The stained-glass filter" to "Det färgade glasfiltret",
+    "The spreading ink" to "Det spridande bläcket",
+    "The broken photograph" to "Det trasiga fotografiet",
+    "The unmarked vessels" to "De omärkta kärlen",
+    "The interlocked bolts" to "De spärrade bultarna",
+    "The stone skyline" to "Stensilhuetten",
+    "The vanished artifact" to "Den försvunna artefakten",
+    "The tangled cords" to "De trassliga snörena",
+    "The impossible fork" to "Den omöjliga gaffeln",
+    "The mirror twins" to "Spegeltvillingarna",
+    "The museum crates" to "Museilådorna",
+    "The clockwork messenger" to "Den mekaniska budbäraren",
+    "The merging crystals" to "De sammansmältande kristallerna",
+    "The shunting yard" to "Växlingsbangården",
+    "The rolling die" to "Den rullande tärningen",
+    "The expression forge" to "Uttryckssmedjan",
+    "The crossing timetable" to "Korsningens tidtabell",
+    "The hidden pixel picture" to "Den dolda pixelbilden",
+    "The raised inscription" to "Den upphöjda inskriptionen",
+    "The guardian's wager" to "Väktarens vadslagning",
+    "The kingdom's borders" to "Rikets gränser",
+    "The sunken fleet" to "Den sjunkna flottan",
+    "The frogs' exchange" to "Grodornas platsbyte",
+    "One matchstick" to "En tändstickas skillnad",
+    "The knight's pilgrimage" to "Springarens pilgrimsfärd",
+    "The buried traps" to "De begravda fällorna",
+    "The resonance chamber" to "Resonanskammaren",
+    "Rewrite the rule" to "Skriv om regeln",
+    "The state machine" to "Tillståndsmaskinen",
+    "The reversing stones" to "De vändbara stenarna",
+    "The four-disc tower" to "Tornet med fyra skivor",
+    "The island bridges" to "Öarnas broar",
+    "The exact-cover seal" to "Det exakta täckningssigillet",
+    "The last crystal" to "Den sista kristallen",
+    "That move is not available." to "Det draget är inte möjligt.",
+    "Not quite. Try another." to "Inte riktigt. Försök igen.",
     "Select any tablet, then rotate or add it." to "Välj valfri bricka, vänd eller lägg till den.",
     "Rotate tablet" to "Vänd bricka",
     "Add tablet" to "Lägg till bricka",
@@ -730,6 +777,7 @@ private val singleNames=mapOf("lens" to "Hidden inscription","panels" to "Fractu
 private val singleNamesSv=mapOf("lens" to "Dold inskription","panels" to "Sprucken väggmålning","overlay" to "Optiskt sigill","alchemy" to "Runalkemi","domino" to "Uråldriga brickor","logicgate" to "Signalkammare","statues" to "Väktarnas ordning","crates" to "Lådkammare","gravity" to "Gravitationsstenar","river" to "Flodövergång","sequence" to "Symbolordning","collect" to "Bildsamling","clock" to "Klocklås","wire" to "Kabellås","blow" to "Dold rörelse","tilt" to "Gravitationslås","faceup" to "Gravitationssigill","facedown" to "Dolt sigill","choice" to "Logiklås","tool" to "Verktygslås","expand" to "Liten dörr","shake" to "Lös mekanism","rotate" to "Kompasslås","switch" to "Strömbrytare","route" to "Väglås","memorySequence" to "Minneslås","gears" to "Kopplade kugghjul","grid" to "Sifferrutnät","deduce" to "Hemlig kod","frost" to "Frusna sigill","rings" to "Sifferringar","combine" to "Verkstad","lights" to "Kopplade lampor","dual" to "Dubbla sigill","dark" to "Skugglås","near" to "Dold sensor","balance" to "Balansvåg","slide" to "Skjutmosaik","tangram" to "Tangramsigill","pipes" to "Vattenkrets","laser" to "Spegellabyrint","blocks" to "Blockerad utgång","jug" to "Vattenmått")
 fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level{
     val base=if(swedish)SwedishLevels[n-1] else Levels[n]
+    if(n in ArchiveRules.levels){val p=ArchiveRules.spec(n);return base.copy(name=p.title.get(swedish),clue=p.title.get(swedish),hints=p.hints(swedish))}
     val step=MasterRules.steps(n).firstOrNull()?:return base
     return base.copy(name=(if(swedish)singleNamesSv else singleNames)[step.kind]?:base.name,clue=translate(step.prompt,swedish))
 }

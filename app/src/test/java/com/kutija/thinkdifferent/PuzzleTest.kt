@@ -8,7 +8,7 @@ class PuzzleTest {
         for(n in 1..60){if(MasterRules.steps(n).isNotEmpty())continue;val p=Puzzle(n);assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.CODE,"wrong"));if(n in codes){assertTrue(p.act(Action.CODE,codes.getValue(n)))}else{val steps=solutions.getValue(n);steps.dropLast(1).forEach{assertFalse(p.act(it))};assertTrue(p.act(steps.last()))};assertTrue(p.solved);assertFalse(p.act(Action.DOOR))}
     }
     @Test fun hiddenKeyRequiresReveal(){
-        for(n in listOf(2,11,13)){
+        for(n in listOf(2,13)){
             val p=Puzzle(n);assertFalse(p.keyAvailable);assertFalse(p.act(Action.KEY_DRAG));assertFalse(p.act(Action.KEY));assertFalse(p.act(Action.DOOR))
             assertFalse(p.act(if(n==13)Action.ROTATE else Action.MOVE_SIGN))
             assertTrue(p.keyAvailable);assertFalse(p.act(Action.KEY));assertFalse(p.act(Action.DOOR));assertTrue(p.act(Action.KEY_DRAG))
@@ -22,7 +22,7 @@ class PuzzleTest {
         assertFalse(KeyDragRules.drop(180f,356f,230f,320f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(180f,356f,231f,187f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(273f,330f,231f,187f,231f,187f,39f,20f))
-        assertEquals(80,(1..100).count{MasterRules.steps(it).size==1})
+        assertEquals(81,(1..100).count{MasterRules.steps(it).size==1})
     }
     @Test fun coins(){assertEquals(11,CoinRules.reward(10,true));assertEquals(10,CoinRules.reward(10,false));assertEquals(2,CoinRules.price(0,1));assertEquals(3,CoinRules.price(1,2));assertEquals(5,CoinRules.price(2,3));assertEquals(10,(1..3).sumOf{CoinRules.hintCost(it)});assertEquals(0,CoinRules.price(1,1));assertEquals(0,CoinRules.price(0,3))}
     @Test fun deviceSnapshotAndTiming(){
@@ -38,7 +38,7 @@ class PuzzleTest {
     @Test fun developerDoorAccess(){val done=setOf(1,2);assertTrue(DoorAccess.allowed(3,100,done,false));assertFalse(DoorAccess.allowed(100,100,done,false));assertTrue(DoorAccess.allowed(100,100,done,true));assertTrue(DoorAccess.allowed(81,100,emptySet(),true));assertFalse(DoorAccess.allowed(101,100,done,true));assertFalse(DoorAccess.allowed(0,100,done,true));assertFalse(DoorAccess.allowed(81,100,emptySet(),false))}
     @Test fun progressiveHintEconomy(){var balance=CoinRules.START;for(tier in 1..3){assertTrue(CoinRules.canReveal(balance,tier-1,tier,false));balance-=CoinRules.price(tier-1,tier)};assertEquals(0,balance);assertFalse(CoinRules.canReveal(2,1,2,false));assertFalse(CoinRules.canReveal(4,2,3,false));assertTrue(CoinRules.canReveal(3,1,2,false));assertTrue(CoinRules.canReveal(5,2,3,false));for(tier in 1..3){assertTrue(CoinRules.canReveal(0,tier-1,tier,true));assertEquals(0,CoinRules.price(tier-1,tier,true))};assertFalse(CoinRules.canReveal(100,3,4,false));assertFalse(CoinRules.canReveal(100,0,2,false))}
     @Test fun redesignedCoverage(){
-        assertEquals(100,Levels.all.size);assertEquals(80,(1..100).count{MasterRules.steps(it).isNotEmpty()})
+        assertEquals(100,Levels.all.size);assertEquals(81,(1..100).count{MasterRules.steps(it).isNotEmpty()})
         for(n in 1..100){assertEquals(3,Levels[n].hints.size);for(s in MasterRules.steps(n)){assertFalse(s.kind in setOf("text","memoryText"));if(s.kind in setOf("sequence","memorySequence","switch"))assertTrue(s.answer.split("|").all{it in s.options});if(s.kind=="switch")assertEquals(s.answer.split("|").sorted(),s.answer.split("|"))}}
         val snap=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate");assertEquals("50–74%",snap.challengeAnswer(41));assertEquals("06–11",snap.challengeAnswer(43));assertEquals("00–14",snap.challengeAnswer(44));assertEquals("1–10",snap.challengeAnswer(55))
     }
@@ -199,7 +199,7 @@ class PuzzleTest {
         for(n in 1..100){
             assertTrue(MasterRules.steps(n).size<=1)
             assertEquals((n-1)/20+1,MasterRules.difficulty(n))
-            if(n>=81)assertTrue("Final chapter door $n",MasterRules.steps(n).single().kind in demanding)
+            if(n>=81)assertTrue("Final chapter door $n",n in ArchiveRules.levels||MasterRules.steps(n).single().kind in demanding)
         }
     }
     @Test fun gameModes(){
@@ -216,7 +216,7 @@ class PuzzleTest {
         assertTrue(stages.none{it.kind in setOf("clock","balance")})
         assertFalse("balance" in ModeRules.kinds)
         for(kind in listOf("tangram","grid","rings","route"))assertTrue(stages.count{it.kind==kind}<=2)
-        assertTrue(stages.count{it.kind in CuriosityRules.kinds}>=20)
+        assertTrue(stages.count{it.kind in CuriosityRules.kinds}>=9)
         for(n in listOf(53,65,93,123)){
             val p=CuriosityRules.panels(n)
             assertFalse(CuriosityRules.panelSolved(p,p.start));assertTrue(CuriosityRules.panelSolved(p,p.tiles.indices.toList()))
@@ -269,6 +269,23 @@ class PuzzleTest {
             assertEquals(start,CuriosityRules.flipTablet(flipped,i))
         }
         assertTrue(CuriosityRules.dominoSolved(p,p.order,p.flips))
+    }
+    @Test fun authoredCampaignSolutionsAndNoRepeatedMasterMechanics(){
+        assertEquals(45,ArchiveRules.levels.size)
+        val kinds=(1..100).mapNotNull{MasterRules.steps(it).singleOrNull()?.kind}
+        assertEquals("Every master mechanism appears once",kinds.size,kinds.toSet().size)
+        for(n in ArchiveRules.levels.sorted()){
+            val p=ArchiveRules.spec(n)
+            assertFalse("Door $n begins solved",p.won(p.initial))
+            assertEquals(3,p.hints(false).size);assertEquals(3,p.hints(true).size)
+            assertNotEquals(p.title.en,p.title.sv)
+            var state=p.initial
+            for(a in p.solution){
+                assertTrue("Door $n action $a is visible",a in p.tiles(state).indices)
+                state=p.move(state,a)
+            }
+            assertTrue("Door $n authored solution: $state",p.won(state))
+        }
     }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
