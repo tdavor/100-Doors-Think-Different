@@ -107,6 +107,26 @@ class PuzzleTest {
         assertTrue(AdventureRules.wheel(d) in 1..5);assertFalse(AdventureRules.secretUnlocked(1,emptySet()))
         for(n in AdventureRules.bosses)assertTrue(MasterRules.steps(n).any{it.kind in setOf("wire","gears")})
     }
+    @Test fun advancedPuzzlesAreSolvableAndProgressive(){
+        for(n in listOf(20,40,41,60,61,80,81,100)){
+            val g=AdvancedLogic.gears(n)
+            assertEquals(g.shortest,AdvancedLogic.gearDistance(g.start,g.target))
+            assertTrue(g.shortest>=4)
+            assertNotEquals(g.start,g.target)
+            for(i in g.start.indices)assertEquals(g.start,AdvancedLogic.rotate(AdvancedLogic.rotate(g.start,i,1),i,-1))
+        }
+        assertTrue(AdvancedLogic.gears(100).shortest>AdvancedLogic.gears(40).shortest)
+        for(n in 41..100){
+            val steps=MasterRules.steps(n)
+            assertTrue("Door $n needs a reasoning board",steps.any{it.kind in setOf("gears","deduce","grid","lights","slide","route","jug","river")})
+            if(steps.any{it.kind=="deduce"}){
+                val p=AdvancedLogic.code(n);assertEquals(listOf(p.secret),AdvancedLogic.codeSolutions(p));assertTrue(p.clues.none{it.digits==p.secret})
+            }
+            if(steps.any{it.kind=="grid"}){
+                val p=AdvancedLogic.grid(n);assertEquals(listOf(p.solution),AdvancedLogic.gridSolutions(p));assertTrue(AdvancedLogic.validGrid(p,p.solution));assertFalse(AdvancedLogic.validGrid(p,p.given))
+            }
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

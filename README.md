@@ -135,3 +135,7 @@ The eight microphone puzzles (26, 38, 60, 75, 83, 92, 98, 100) no longer display
 ## 0.9.3 – opt-in accessibility alternatives
 
 Settings → Device access → Accessibility alternatives is the sole opt-in switch for touch alternatives in microphone, accelerometer, light, proximity and physical-volume challenges. Defaults to off and preserves any previous explicit touch-alternative preference. No per-level activation button or automatic substitute controls when permission or hardware is missing; a neutral Settings notice is shown when a device feature is unavailable. Enabling the setting uses the alternative rather than listening to the corresponding sensor. Permission denial does not automatically enable alternatives. The settings switch is separate from game progress.
+
+## 0.9.4 – advanced logic
+
+Every door from 41 onward contains at least one reasoning board. Rooms without an existing reasoning board receive a deterministic deduction lock, Latin number grid or linked-gear mechanism before the key. Code clues are generated to uniquely identify a secret using exact and misplaced digits; number grids have one valid completion. Linked gears now rotate neighbours in the opposite direction, with three or four gears, both directions, a shortest-path-derived move budget, Undo and Reset. Difficulty increases by chapter. Existing sensor and item stages remain intact. Added pure rule tests for unique solutions and minimum gear distance.

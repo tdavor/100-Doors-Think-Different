@@ -13,6 +13,25 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Align the linked gears with their target marks." to "Rikta in de kopplade kugghjulen mot sina markeringar.",
+    "Linked gears turn neighbouring gears in the opposite direction." to "Kopplade kugghjul vrider grannhjulen åt motsatt håll.",
+    "Align every pointer with its mark before the move limit." to "Rikta in alla visare mot sina markeringar innan dragen tar slut.",
+    "Moves" to "Drag",
+    "Move limit reached. Undo or reset." to "Inga drag kvar. Ångra eller återställ.",
+    "Undo" to "Ångra",
+    "The linked mechanism must align." to "Den kopplade mekanismen måste riktas in.",
+    "The lock accepts only one code." to "Låset accepterar bara en kod.",
+    "The number grid has one solution." to "Sifferrutnätet har en lösning.",
+    "All digits are different. Each clue gives exact and misplaced digits." to "Alla siffror är olika. Varje ledtråd anger exakta och felplacerade siffror.",
+    "Code" to "Kod",
+    "Exact" to "Exakt",
+    "Misplaced" to "Felplacerad",
+    "Exact = correct digit and position. Misplaced = correct digit, wrong position." to "Exakt = rätt siffra på rätt plats. Felplacerad = rätt siffra på fel plats.",
+    "Test code" to "Testa kod",
+    "Each row and column must contain every number exactly once." to "Varje rad och kolumn måste innehålla varje siffra exakt en gång.",
+    "Select an empty cell, then a number." to "Välj en tom ruta och sedan en siffra.",
+    "Test grid" to "Testa rutnät",
+    "The clues do not agree. Try again." to "Ledtrådarna stämmer inte. Försök igen.",
     "Some puzzles use device features, including the microphone. Audio is processed only on your phone during those puzzles; nothing is saved or sent. If you prefer not to grant access, enable Accessibility alternatives in Settings to use touch controls." to "Vissa gåtor använder enhetens funktioner, bland annat mikrofonen. Ljudet bearbetas bara på din telefon under dessa gåtor. Inget sparas eller skickas. Om du inte vill ge åtkomst kan du aktivera Tillgänglighetsalternativ i Inställningar för att använda pekkontroller.",
     "Accessibility alternatives" to "Tillgänglighetsalternativ",
     "Show touch alternatives instead of physical device actions in sensor puzzles. Off by default." to "Visa alternativa pekkontroller i stället för fysiska enhetsrörelser i sensorgåtor. Av som standard.",
@@ -585,7 +604,17 @@ private val SwedishLevels=listOf(
     Level("Sista kassaskåpet","Skåpet har tre olika mekanismer.",listOf("Bygg först om skjutpusslet.","Kretsen har en unik kombination.","Lös skjutpusslet, aktivera A, C, E och följ vägen."),"Dörren är din!"),
     Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare, en lagad mosaik och matchande kablar.","Blås försiktigt nära mikrofonen i cirka 1,5 sekunder, mörklägg, aktivera B, D, E, lös mosaiken, anslut matchande kablar och dra nyckeln."),"Dörren är din!")
 )
-fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level=if(swedish)SwedishLevels[n-1] else Levels[n]
+fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level{
+    val base=if(swedish)SwedishLevels[n-1] else Levels[n]
+    val steps=MasterRules.steps(n)
+    val extras=steps.mapNotNull{step->when(step.kind){
+        "gears"->if(swedish)"Kugghjulen är kopplade: grannhjulen vrids åt motsatt håll. Arbeta från markeringarna bakåt och använd Ångra vid behov." else "Gears are linked: neighbours rotate in the opposite direction. Work backwards from the marks and use Undo if needed."
+        "deduce"->if(swedish)"Jämför varje kodrad. Exakt betyder rätt siffra på rätt plats; felplacerad betyder rätt siffra på fel plats." else "Compare every code row. Exact means right digit in the right position; misplaced means right digit in the wrong position."
+        "grid"->if(swedish)"Fyll i saknade siffror utan upprepning i någon rad eller kolumn. Börja där flest siffror redan finns." else "Fill missing numbers without repeats in any row or column. Start where the most numbers are already given."
+        else->null
+    }}.distinct()
+    return if(extras.isEmpty())base else base.copy(hints=base.hints.take(2)+listOf(base.hints.last()+" "+extras.joinToString(" ")))
+}
 fun tr(s:String):String = translate(s,GameLanguage.swedish)
 fun translate(s:String,swedish:Boolean):String {
     if(!swedish)return s

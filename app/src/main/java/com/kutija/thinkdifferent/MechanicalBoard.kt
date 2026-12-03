@@ -36,21 +36,58 @@ import kotlin.math.*
             for(i in 0..3){drawCircle(colors[i],13.dp.toPx(),left(i));drawCircle(colors[order[i]],13.dp.toPx(),right(i))}
         }
     }else{
-        val targets=remember(n){List(3){(n/20+it*3)%8}}
-        var angles by remember(n){mutableStateOf(List(3){0})}
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-            for(i in 0..2)Column(Modifier.weight(1f),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally){
-                Canvas(Modifier.fillMaxWidth().height(85.dp)){
-                    val c=Offset(size.width/2,size.height/2);val r=min(size.width,size.height)*.36f
-                    drawCircle(Color(0xFF99652F),r,c)
-                    for(t in 0..7){val a=t*PI/4;val p=Offset(c.x+cos(a).toFloat()*r,c.y+sin(a).toFloat()*r);drawCircle(Color(0xFFB58248),r*.23f,p)}
-                    drawCircle(Color(0xFFEACB8B),r*.66f,c)
-                    val a=angles[i]*PI/4;val b=targets[i]*PI/4
-                    drawLine(Color(0xFF713A20),c,Offset(c.x+cos(a).toFloat()*r*.8f,c.y+sin(a).toFloat()*r*.8f),5.dp.toPx())
-                    drawCircle(Color(0xFF168568),r*.13f,Offset(c.x+cos(b).toFloat()*r*1.22f,c.y+sin(b).toFloat()*r*1.22f))
-                }
-                FilledTonalButton(onClick={angles=angles.mapIndexed{j,v->if(j==i)(v+1)%8 else v};if(angles==targets)complete()},enabled=enabled,contentPadding=PaddingValues(3.dp)){LText("↻",fontSize=22.sp)}
+        val puzzle=remember(n){AdvancedLogic.gears(n)}
+        var angles by remember(n){mutableStateOf(puzzle.start)}
+        var history by remember(n){mutableStateOf(emptyList<List<Int>>())}
+        var done by remember(n){mutableStateOf(false)}
+        val active=enabled&&!done&&history.size<puzzle.budget
+        fun turn(i:Int,direction:Int){
+            if(!active)return
+            history=history+listOf(angles)
+            angles=AdvancedLogic.rotate(angles,i,direction)
+            if(angles==puzzle.target){done=true;complete()}
+        }
+        LText("Linked gears turn neighbouring gears in the opposite direction.",fontSize=13.sp)
+        LText("Align every pointer with its mark before the move limit.",fontSize=12.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+            LText(tr("Moves")+": "+history.size+" / "+puzzle.budget,fontSize=14.sp)
+            LText("${angles.indices.count{angles[it]==puzzle.target[it]}} / ${angles.size}",fontSize=14.sp)
+        }
+        Canvas(Modifier.fillMaxWidth().height(116.dp)){
+            val cell=size.width/angles.size
+            val radius=min(cell*.37f,size.height*.32f)
+            val cy=size.height*.51f
+            for(i in 0 until angles.lastIndex){
+                val x=(i+.5f)*cell
+                drawLine(Color(0xFF805329),Offset(x+radius,cy),Offset(x+cell-radius,cy),5.dp.toPx(),StrokeCap.Round)
             }
+            for(i in angles.indices){
+                val c=Offset((i+.5f)*cell,cy);val r=radius
+                val matched=angles[i]==puzzle.target[i]
+                val rotation=angles[i]*PI/4
+                drawCircle(if(matched)Color(0xFF39835D) else Color(0xFF99652F),r,c)
+                for(t in 0..7){
+                    val a=t*PI/4+rotation;val point=Offset(c.x+cos(a).toFloat()*r,c.y+sin(a).toFloat()*r)
+                    drawCircle(Color(0xFFB58248),r*.22f,point)
+                }
+                drawCircle(Color(0xFFEACB8B),r*.64f,c)
+                val a=rotation-PI/2;val b=puzzle.target[i]*PI/4-PI/2
+                drawLine(Color(0xFF713A20),c,Offset(c.x+cos(a).toFloat()*r*.81f,c.y+sin(a).toFloat()*r*.81f),4.dp.toPx(),StrokeCap.Round)
+                drawCircle(Color(0xFF168568),r*.13f,Offset(c.x+cos(b).toFloat()*r*1.35f,c.y+sin(b).toFloat()*r*1.35f))
+                if(matched)drawCircle(Color(0xFF168568),r*.15f,c)
+            }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
+            for(i in angles.indices)Column(Modifier.weight(1f),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally){
+                LText(('A'+i).toString(),fontSize=12.sp)
+                FilledTonalButton(onClick={turn(i,1)},enabled=active,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(2.dp)){LText("↻",fontSize=23.sp)}
+                OutlinedButton(onClick={turn(i,-1)},enabled=active,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(2.dp)){LText("↺",fontSize=23.sp)}
+            }
+        }
+        if(!done&&history.size>=puzzle.budget)LText("Move limit reached. Undo or reset.",fontSize=12.sp,color=Color(0xFFB63D45))
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            TextButton(onClick={angles=history.last();history=history.dropLast(1)},enabled=enabled&&!done&&history.isNotEmpty()){LText("Undo")}
+            TextButton(onClick={angles=puzzle.start;history=emptyList()},enabled=enabled&&!done){LText("Reset mechanism")}
         }
     }
 }
