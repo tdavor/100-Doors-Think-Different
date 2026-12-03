@@ -31,7 +31,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private val paper = Color.rgb(255, 247, 226); private val gold = Color.rgb(249, 193, 91)
     private val red = Color.rgb(225, 85, 91); private val white = Color.WHITE
     private var opened = false
-    init { isClickable = true; contentDescription = "Interactive puzzle room. Use hints for instructions." }
+    init { isClickable = true; contentDescription = tr("Interactive puzzle room. Use hints for instructions.") }
     private fun finish(action: Action) {
         if (puzzle.act(action)) { performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onSolved() }
         invalidate()

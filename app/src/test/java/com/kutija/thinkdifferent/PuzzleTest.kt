@@ -57,6 +57,30 @@ class PuzzleTest {
         assertTrue(features.low>.66);assertTrue(features.periodicity<.48)
         assertFalse(CloseBreathRules.qualifies(CloseBreathRules.measure(ShortArray(1600)),100.0,45.0))
     }
+    @Test fun localizationCoverage(){
+        for(n in 1..100){
+            val en=localizedLevel(n,false);val sv=localizedLevel(n,true)
+            assertEquals(3,sv.hints.size);assertFalse(sv.clue.isBlank())
+            assertEquals(3,en.hints.size);assertNotEquals("Door $n: untranslated clue",en.clue,sv.clue)
+            for(step in MasterRules.steps(n)){
+                for(value in listOf(step.prompt,step.display)+step.options){
+                    assertEquals(value,translate(value,false))
+                    for(line in value.split('\n')){
+                        val invariant=!line.contains(Regex("[A-Za-z]{2}"))||
+                            line in setOf("KNIFE","DBU → CAT","EPPS → ?","Atlas","Magnet")||
+                            line.matches(Regex("[0-9]+ min"))
+                        if(!invariant)assertNotEquals("Door $n: $line",line,translate(line,true))
+                    }
+                }
+            }
+        }
+        assertEquals("A och C har samma läge.\nB är av.\nExakt två är på.",translate("A and C match.\nB is OFF.\nExactly two ON.",true))
+        assertEquals("Ansluten",translate("Plugged in",true))
+        assertEquals("Frånkopplad",translate("Unplugged",true))
+        assertEquals("150 lx / mål 200 lx",translate("150 lx  /  target 200 lx",true))
+        val s=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate")
+        assertEquals("Plugged in",s.challengeAnswer(42))
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

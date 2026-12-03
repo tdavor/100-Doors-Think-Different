@@ -89,7 +89,7 @@ import kotlin.math.roundToInt
                     if(step.kind in setOf("sequence","memorySequence","switch","collect","tool")){
                         val active=!solved&&(step.kind!="memorySequence"||!memory)
                         val needed=step.answer.split("|").size
-                        if(step.kind in setOf("sequence","memorySequence"))LText(selected.joinToString("  ").ifBlank{"•  ".repeat(needed)},fontWeight=FontWeight.Bold,modifier=Modifier.padding(4.dp))
+                        if(step.kind in setOf("sequence","memorySequence"))LText(selected.joinToString("  "){tr(it)}.ifBlank{"•  ".repeat(needed)},fontWeight=FontWeight.Bold,modifier=Modifier.padding(4.dp))
                         step.options.chunked(3).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{o->
                             val chosen=o in selected
                             FilledTonalButton(onClick={

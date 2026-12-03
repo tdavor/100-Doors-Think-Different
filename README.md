@@ -91,3 +91,7 @@ GitHub Actions successfully compiled v0.2.0 and published the test release (run 
 ## Close-range breath detection (0.7.5)
 
 All eight microphone rooms use 100 ms PCM windows, an 800 ms ambient calibration, low-frequency energy, autocorrelation, crest factor and continuity checks, and 15 consecutive matching frames (1.5 s). Rejected frames reset the gesture. Unprocessed audio is requested on supporting devices. This is a conservative signal heuristic, not a physical distance sensor; real-device testing is required.
+
+## Language audit (0.7.6)
+
+All 100 level clues and 300 hints plus interactive prompts, device labels, options, logic-circuit lines and updater messages were audited. Explicit Swedish translations replace partial circuit phrase substitutions. Canonical answer IDs remain in English; intentionally English word/cipher puzzles retain their necessary tokens, with Swedish explanations. A JVM test checks every active MasterStep text and the level-42 circuit.

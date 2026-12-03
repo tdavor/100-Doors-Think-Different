@@ -20,7 +20,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     private var lastTap=0L;private var taps=0;private var order=0;private var span=0f;private var multi=false
     private var since=0L;private var lastShake=0L;private var shakes=0;private var roll=0f;private var hold=false;private var wipe=0f;private var lastX=0f
     private var prevX=0f;private var prevY=0f;private var prevZ=0f;private var gotSample=false
-    init {isClickable=true;contentDescription="Physical puzzle room"}
+    init {isClickable=true;contentDescription=tr("Physical puzzle room")}
     private fun act(a:Action){if(puzzle.act(a)){performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);onSolved()};invalidate()}
     private fun register(){if(n in sensorLevels&&accel!=null&&!puzzle.solved){sm.unregisterListener(this);sm.registerListener(this,accel,SensorManager.SENSOR_DELAY_GAME)}}
     override fun onAttachedToWindow(){super.onAttachedToWindow();register()}

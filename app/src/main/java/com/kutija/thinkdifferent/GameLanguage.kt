@@ -13,6 +13,63 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Signing key differs. Android cannot install this update over the current version." to "APK-filens signeringsnyckel matchar inte den installerade appen. Uppdateringen stoppades.",
+    "APK integrity check failed" to "APK-filens integritetskontroll misslyckades.",
+    "A is ON." to "A är på.",
+    "B and C differ." to "B och C har olika lägen.",
+    "C is OFF." to "C är av.",
+    "B is OFF." to "B är av.",
+    "C matches A." to "C har samma läge som A.",
+    "A and C match." to "A och C har samma läge.",
+    "Exactly two ON." to "Exakt två är på.",
+    "A is OFF." to "A är av.",
+    "B and D are ON." to "B och D är på.",
+    "C is opposite D." to "C har motsatt läge mot D.",
+    "A and D match." to "A och D har samma läge.",
+    "B and C are OFF." to "B och C är av.",
+    "Two ON." to "Två är på.",
+    "A = C = OFF." to "A och C är av.",
+    "B matches D." to "B har samma läge som D.",
+    "Exactly three ON." to "Exakt tre är på.",
+    "B matches C." to "B har samma läge som C.",
+    "A differs from C." to "A och C har olika lägen.",
+    "D is ON." to "D är på.",
+    "A matches E." to "A har samma läge som E.",
+    "B and D are OFF." to "B och D är av.",
+    "C is ON." to "C är på.",
+    "Three ON." to "Tre är på.",
+    "A OFF." to "A är av.",
+    "B differs from C." to "B och C har olika lägen.",
+    "D matches C." to "D har samma läge som C.",
+    "E matches B." to "E har samma läge som B.",
+    "B ON." to "B är på.",
+    "B matches A." to "B har samma läge som A.",
+    "A matches C." to "A har samma läge som C.",
+    "D differs from E." to "D och E har olika lägen.",
+    "E ON." to "E är på.",
+    "A differs from B." to "A och B har olika lägen.",
+    "A: The key is in B." to "A: Nyckeln finns i B.",
+    "B: The key is not in A." to "B: Nyckeln finns inte i A.",
+    "C: The key is not in B." to "C: Nyckeln finns inte i B.",
+    "A: The key is in A." to "A: Nyckeln finns i A.",
+    "B: The key is not in C." to "B: Nyckeln finns inte i C.",
+    "C: The key is not in A." to "C: Nyckeln finns inte i A.",
+    "Interactive puzzle room. Use hints for instructions." to "Interaktivt pusselrum. Använd ledtrådar för instruktioner.",
+    "Physical puzzle room" to "Fysiskt pusselrum",
+    "TURN OVER" to "VÄND PÅ TELEFONEN",
+    "KNOCK × 3" to "KNACK × 3",
+    "RATTLE!" to "SKRAMLA!",
+    "NOW TAP THE DOOR" to "TRYCK NU PÅ DÖRREN",
+    "HOLD RED" to "HÅLL RÖD",
+    "DUSTY LOCK" to "DAMMIGT LÅS",
+    "Microphone read failed" to "Mikrofonen kunde inte läsas av",
+    "Could not securely save the GitHub credential." to "GitHub-uppgiften kunde inte sparas säkert.",
+    "Unable to check for updates. Check your connection and try again." to "Det gick inte att söka efter uppdateringar. Kontrollera anslutningen och försök igen.",
+    "Download or verification failed. Please try again." to "Hämtning eller verifiering misslyckades. Försök igen.",
+    "Download expired. Please check again." to "Hämtningen har upphört att gälla. Sök igen.",
+    "Allow installation from this app in Android settings, then return and tap Install update again." to "Tillåt installation från den här appen i Androids inställningar. Gå tillbaka och tryck på Installera uppdatering igen.",
+    "Android could not open the package installer." to "Android kunde inte öppna paketinstallationen.",
+    "OK" to "OK",
     "Calibrating background noise…" to "Kalibrerar bakgrundsljud…",
     "Blow gently close to the microphone for 1.5 seconds." to "Blås försiktigt nära mikrofonen i 1,5 sekunder.",
     "Clear the dust without touching it." to "Ta bort dammet utan att röra det.",
@@ -331,7 +388,7 @@ private val translations=mapOf(
     "FEB / ALL / LEAP ONLY" to "FEB / ALLA / BARA SKOTTÅR",
     "A calendar covers a latch." to "En kalender täcker spärren.",
     "Read the reflection." to "Läs spegelbilden.",
-    "Which answer is right?" to "Vilket svar är rätt? (Engelska: right)",
+    "Which answer is right?" to "Vilket svar är rätt?",
     "Position matters." to "Placeringen spelar roll.",
     "Arrange lightest to heaviest." to "Ordna lättast till tyngst.",
     "Loose dust blocks the catch." to "Löst damm blockerar spärren.",
@@ -454,7 +511,7 @@ private val SwedishLevels=listOf(
     Level("Kakelväggen","Bilden har delats i rutor.",listOf("Bara en ruta bredvid den tomma platsen kan flyttas.","Flytta rutorna till rätt ordning.","Lös skjutpusslet och använd nyckeln."),"Dörren är din!"),
     Level("Alla månader","Kalendern försöker lura dig.",listOf("Februari är inte ensam.","Alla månader har en 28:e dag.","Välj alla månader och flytta kalendern."),"Dörren är din!"),
     Level("Spegelmeddelande","Spegeln ändrar riktning.",listOf("Läs symbolerna baklänges.","Börja längst till höger.","Tryck romb, kvadrat, triangel, cirkel och följ vägen."),"Dörren är din!"),
-    Level("Fel fråga","Vilket svar är rätt?",listOf("Höger betyder också en riktning.","Välj knappen till höger, inte dess text.","Välj FEL till höger och aktivera B och C."),"Dörren är din!"),
+    Level("Fel fråga","Vilket svar är rätt?",listOf("På engelska betyder ”right” både rätt och höger.","Välj knappen till höger, inte dess text.","Välj FEL till höger och aktivera B och C."),"Dörren är din!"),
     Level("Minsta vikten","Skenet bedrar.",listOf("Ett minustecken spelar roll.","Ordna vikterna efter värde.","Tryck −4, 0, 3, 8 och rensa spärren."),"Dörren är din!"),
     Level("Saknade bitar","Mönstret behöver flera rutor.",listOf("Tre symboler upprepas.","Efter cirkel och kvadrat kommer romb.","Tryck romb, cirkel, kvadrat, romb."),"Dörren är din!"),
     Level("Hemligt bibliotek","En bok ligger fel.",listOf("Flytta boken för att se etiketterna.","Böckerna ska stå i alfabetisk ordning.","Flytta boken och välj Atlas, Chiffer, Måne, Vind."),"Dörren är din!"),
@@ -483,23 +540,19 @@ private val SwedishLevels=listOf(
     Level("Vindtunneln","En dammig inskription styr kretsen.",listOf("Luft tar bort dammet.","Bara brytare med sanna ekvationer ska vara på.","Blås och aktivera A, C och E."),"Dörren är din!"),
     Level("Kopplingspanelen","Fem brytare följer dolda samband.",listOf("A är av, B är motsatsen till C.","D är som C, E som B och exakt två är på.","Slå på B och E och lös lamporna."),"Dörren är din!"),
     Level("Tyngdkraftsvalvet","En metallkula sitter fast i mekanismen.",listOf("Flytta telefonen åt båda håll.","Det frigjorda rutnätet måste byggas om.","Luta vänster och höger, lös skjutpusslet och vägen."),"Dörren är din!"),
-    Level("Chiffret","Bokstäverna har flyttats ett steg.",listOf("Flytta varje kodad bokstav ett steg bakåt.","EPPS blir DOOR.","Tryck D, O, O, R och klipp tråden med saxen."),"Dörren är din!"),
+    Level("Chiffret","Bokstäverna har flyttats ett steg.",listOf("Flytta varje kodad bokstav ett steg bakåt.","EPPS blir det engelska ordet DOOR.","Tryck på D, O, O, R och klipp tråden med saxen."),"Dörren är din!"),
     Level("Minnesmaskinen","Maskinen blinkar ett hemligt mönster.",listOf("Minns alla sex symboler.","Upprepade symboler har också en plats.","Upprepa triangel, cirkel, kvadrat, romb, cirkel, triangel och lös lamporna."),"Dörren är din!"),
     Level("Flodövergången","Tre föremål får inte lämnas tillsammans.",listOf("Geten får inte lämnas med kålen eller vargen.","Ta geten först och återvänd ensam.","Get, ensam, varg, get tillbaka, kål, ensam, get. Följ sedan vägen."),"Dörren är din!"),
     Level("Dold luftsluss","Luftslussen har två mekaniska skydd.",listOf("Ett reagerar på luft, det andra på mörker.","Bara två brytare ska vara på när skydden öppnats.","Blås, mörklägg, aktivera C och D och använd nyckeln."),"Dörren är din!"),
     Level("Sista kassaskåpet","Skåpet har tre olika mekanismer.",listOf("Bygg först om skjutpusslet.","Kretsen har en unik kombination.","Lös skjutpusslet, aktivera A, C, E och följ vägen."),"Dörren är din!"),
     Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare och en lagad mosaik.","Blås, mörklägg, aktivera B, D, E, lös mosaiken och dra nyckeln."),"Dörren är din!")
 )
-fun localizedLevel(n:Int):Level=if(GameLanguage.swedish)SwedishLevels[n-1] else Levels[n]
-fun tr(s:String):String {
-    if(!GameLanguage.swedish)return s
+fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level=if(swedish)SwedishLevels[n-1] else Levels[n]
+fun tr(s:String):String = translate(s,GameLanguage.swedish)
+fun translate(s:String,swedish:Boolean):String {
+    if(!swedish)return s
     translations[s]?.let{return it}
-    if(s.contains('\n'))return s.split('\n').joinToString("\n"){tr(it)}
-    if(s.startsWith("A: The key")||s.startsWith("B: The key")||s.startsWith("C: The key"))return s.take(3)+tr(s.drop(3))
-    // Circuit clues preserve A–E and operators.
-    if(s.matches(Regex("^[A-E].*(ON|OFF|matches|differ|opposite).*"))||s.startsWith("Exactly ")||s.startsWith("Two ON")||s.startsWith("Three ON")){
-        return s.replace("Exactly","Exakt").replace("three","tre").replace("two","två").replace("Three","Tre").replace("Two","Två").replace(" are "," är ").replace(" is "," är ").replace(" and "," och ").replace("differs from","skiljer sig från").replace("differ","skiljer sig").replace("matches","matchar").replace("match.","matchar.").replace("opposite","motsatsen till").replace("ON","PÅ").replace("OFF","AV")
-    }
+    if(s.contains('\n'))return s.split('\n').joinToString("\n"){translate(it,swedish)}
     return when{
         s.startsWith("Solve · ") -> s.replaceFirst("Solve · ","Lös · ")
         s.startsWith("Open this door for ") -> s.replace("Open this door for ","Öppna dörren för ").replace(" coins."," mynt.")
@@ -510,7 +563,7 @@ fun tr(s:String):String {
         s.startsWith("Hour ") -> s.replaceFirst("Hour ","Timme ")
         s.startsWith("Minute ") -> s.replaceFirst("Minute ","Minut ")
         s.endsWith(" L jug") -> s.replace(" L jug"," L kärl")
-        s.startsWith("Use ")&&s.endsWith(" on object") -> "Använd "+tr(s.removePrefix("Use ").removeSuffix(" on object"))+" på föremålet"
+        s.startsWith("Use ")&&s.endsWith(" on object") -> "Använd "+translate(s.removePrefix("Use ").removeSuffix(" on object"),swedish)+" på föremålet"
         s.startsWith("TAP  ") -> s.replaceFirst("TAP  ","TRYCK  ")
         s.startsWith("✦ Hint") -> s.replace("Hints","Ledtrådar").replace("Hint","Ledtråd")
         s.startsWith("Next hint") -> s.replace("Next hint","Nästa ledtråd").replace("coins","mynt")
@@ -521,6 +574,9 @@ fun tr(s:String):String {
         s.startsWith("The next hint costs ") -> s.replace("The next hint costs ","Nästa ledtråd kostar ").replace(" coins. You have "," mynt. Du har ").replace("Try this puzzle without a hint or revisit the coin shop.","Försök utan ledtråd eller besök myntbutiken.")
         s.startsWith("+1 coin") -> s.replace("+1 coin","+1 mynt").replace("total","totalt")
         s.endsWith("doors completed") -> s.replace("doors completed","dörrar lösta").replace(" of "," av ")
+        s.contains(" lx  /  target ") -> s.replace(" lx  /  target "," lx / mål ")
+        s.startsWith("BATTERY ") -> s.replaceFirst("BATTERY ","BATTERI ").replace("(unavailable)","(inte tillgängligt)")
+        s.startsWith("Version ")&&s.endsWith(" • Kutija") -> s
         s.startsWith("MEDIA VOLUME") -> s.replace("MEDIA VOLUME","MEDIEVOLYM")
         s.startsWith("SECONDS") -> s.replace("SECONDS","SEKUNDER")
         s.startsWith("Version ")&&s.endsWith(" is available") -> s.replace(" is available"," är tillgänglig")
