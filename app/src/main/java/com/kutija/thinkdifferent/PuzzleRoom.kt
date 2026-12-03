@@ -84,7 +84,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
         opened = level==18 && (now-start).mod(4000L) in 2600L..3550L
         when(level) {
             8 -> { door(canvas,42f,44f,105f,146f); door(canvas,212f,44f,105f,146f);door(canvas,75f,222f,83f,117f);door(canvas,216f,245f,63f,90f) }
-            9 -> { circle(canvas,14f,422f,3f,Color.rgb(211,190,152)) }
+            9 -> { door(canvas,open=puzzle.solved); circle(canvas,14f,422f,3f,Color.rgb(211,190,152)) }
             else -> door(canvas, x=100f+doorX, open=puzzle.solved || opened, knob=level!=4)
         }
         when(level) {
