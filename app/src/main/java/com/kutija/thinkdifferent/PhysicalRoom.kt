@@ -46,10 +46,10 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     private fun key(c:Canvas,x:Float,y:Float){dot(c,x-20,y,15f,gold);dot(c,x-20,y,6f,ink);line(c,x-5,y,x+27,y,gold);line(c,x+18,y,x+18,y+12,gold)}
     override fun onDraw(c:Canvas){
         super.onDraw(c);scale=min(width/360f,height/440f).coerceAtLeast(.01f);ox=(width-360*scale)/2;oy=(height-440*scale)/2;c.save();c.translate(ox,oy);c.scale(scale,scale)
-        FantasyArt.room(c,360f,440f,315f/440f)
+        FantasyArt.room(c,360f,440f,315f/440f,AdventureRules.world(n))
         if(puzzle.solved&&openedAt==0L)openedAt=SystemClock.uptimeMillis()
         val q=if(puzzle.solved)((SystemClock.uptimeMillis()-openedAt)/380f).coerceIn(0f,1f) else 0f
-        FantasyArt.door(c,100f,60f,160f,244f,q)
+        FantasyArt.door(c,100f,60f,160f,244f,q,world=AdventureRules.world(n))
         if(puzzle.solved&&q<1f)postInvalidateOnAnimation()
         when(n){
             21,39->label(c,if(n==21)"KNOCK KNOCK" else "KNOCK × 3",180f,370f)

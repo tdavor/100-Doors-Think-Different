@@ -39,8 +39,11 @@ object FantasyArt {
         cubicTo(x+w*.78f,y,x+w,y+a*.43f,x+w,y+a)
         lineTo(x+w,y+h);close()
     }
-    fun door(c:ACanvas,x:Float,y:Float,w:Float,h:Float,opening:Float=0f,knob:Boolean=true,locked:Boolean=false){
+    fun door(c:ACanvas,x:Float,y:Float,w:Float,h:Float,opening:Float=0f,knob:Boolean=true,locked:Boolean=false,world:Int=0){
         val q=opening.coerceIn(0f,1f)
+        val stone=listOf(rgb(220,190,151),rgb(222,185,112),rgb(129,158,174),rgb(174,151,204),rgb(89,133,165))[world.coerceIn(0,4)]
+        val shade=listOf(rgb(198,163,125),rgb(171,126,69),rgb(77,106,126),rgb(112,91,157),rgb(47,76,120))[world.coerceIn(0,4)]
+        val panelColor=listOf(rgb(186,112,59),rgb(193,145,67),rgb(101,154,176),rgb(133,83,166),rgb(57,163,189))[world.coerceIn(0,4)]
         val b=w*.105f
         c.save()
         val outer=arch(x-b,y-b,w+2*b,h+b)
@@ -49,7 +52,7 @@ object FantasyArt {
         val a=w*.5f
         val archRect=RectF(x-b*.5f,y-b*.5f,x+w+b*.5f,y+a*2+b*.5f)
         for(i in 0..6){
-            fill(if(i%2==0)rgb(220,190,151) else rgb(198,163,125))
+            fill(if(i%2==0)stone else shade)
             paint.style=Paint.Style.STROKE;paint.strokeWidth=b;paint.strokeCap=Paint.Cap.BUTT
             c.drawArc(archRect,180f+i*(180f/7f)+1.4f,180f/7f-2.8f,false,paint)
         }
@@ -57,7 +60,7 @@ object FantasyArt {
         for(side in 0..1)for(i in 0..4){
             val xx=if(side==0)x-b else x+w
             val top=y+a+(h-a)*i/5f
-            rect(c,xx,top+b*.07f,xx+b,top+(h-a)/5f-b*.07f,if((side+i)%2==0)rgb(218,185,146) else rgb(191,157,122),b*.14f)
+            rect(c,xx,top+b*.07f,xx+b,top+(h-a)/5f-b*.07f,if((side+i)%2==0)stone else shade,b*.14f)
         }
         val shape=arch(x,y,w,h)
         c.save();c.clipPath(shape)
@@ -78,10 +81,21 @@ object FantasyArt {
         for(i in 0..5){
             val xx=x+w*i/6f;val ww=w/6f
             fill(if(locked)rgb(136,114,92) else rgb(162+i%2*13,91+i%2*9,45+i%2*7))
-            paint.shader=LinearGradient(xx,0f,xx+ww,0f,intArrayOf(rgb(104,54,30),if(locked)rgb(170,148,121) else rgb(186,112,59),rgb(121,64,33)),null,Shader.TileMode.CLAMP)
+            paint.shader=LinearGradient(xx,0f,xx+ww,0f,intArrayOf(rgb(104,54,30),if(locked)rgb(170,148,121) else panelColor,shade),null,Shader.TileMode.CLAMP)
             c.drawRect(xx,y,xx+ww-1f,h+y,paint);paint.shader=null
             line(c,xx+ww*.25f,y+w*.32f,xx+ww*.25f,y+h*.91f,w*.009f,rgb(202,131,75))
             line(c,xx+ww*.69f,y+w*.55f,xx+ww*.65f,y+h*.82f,w*.006f,rgb(116,64,34))
+        }
+        if(world>0){
+            for(i in 0..3){
+                val yy=y+h*(.25f+i*.17f)
+                when(world){
+                    1->{line(c,x+w*.24f,yy,x+w*.76f,yy,w*.018f,gold);circle(c,x+w*.5f,yy,w*.042f,gold)}
+                    2->{rect(c,x+w*.18f,yy-w*.035f,x+w*.82f,yy+w*.035f,shade,w*.016f);for(j in 0..2)circle(c,x+w*(.25f+j*.25f),yy,w*.021f,pale)}
+                    3->{val rune=Path().apply{moveTo(x+w*.5f,yy-w*.075f);lineTo(x+w*.62f,yy);lineTo(x+w*.5f,yy+w*.075f);lineTo(x+w*.38f,yy);close()};fill(pale);paint.style=Paint.Style.STROKE;paint.strokeWidth=w*.018f;c.drawPath(rune,paint);paint.style=Paint.Style.FILL}
+                    4->{line(c,x+w*.2f,yy,x+w*.8f,yy,w*.023f,rgb(120,241,255));circle(c,x+w*.5f,yy,w*.027f,pale)}
+                }
+            }
         }
         fill(bronze);paint.style=Paint.Style.STROKE;paint.strokeWidth=w*.038f;c.drawPath(panel,paint);paint.style=Paint.Style.FILL
         rect(c,x+w*.04f,y+h*.88f,x+w*.96f,y+h*.975f,rgb(123,66,34),w*.02f)
@@ -99,16 +113,17 @@ object FantasyArt {
         }
         c.restore();c.restore();c.restore();c.restore()
     }
-    fun room(c:ACanvas,width:Float,height:Float,floor:Float=.77f){
-        fill(pale);paint.shader=LinearGradient(0f,0f,0f,height,intArrayOf(rgb(255,237,196),rgb(248,215,166),rgb(221,174,128)),null,Shader.TileMode.CLAMP)
+    fun room(c:ACanvas,width:Float,height:Float,floor:Float=.77f,world:Int=0){
+        fill(pale);paint.shader=LinearGradient(0f,0f,0f,height,when(world){1->intArrayOf(rgb(255,230,161),rgb(228,186,115),rgb(176,126,65));2->intArrayOf(rgb(225,243,246),rgb(173,209,221),rgb(106,149,169));3->intArrayOf(rgb(239,221,255),rgb(190,163,224),rgb(124,92,168));4->intArrayOf(rgb(203,233,251),rgb(117,165,204),rgb(53,78,129));else->intArrayOf(rgb(255,237,196),rgb(248,215,166),rgb(221,174,128))},null,Shader.TileMode.CLAMP)
         c.drawRect(0f,0f,width,height,paint);paint.shader=null
         val fy=height*floor
-        rect(c,0f,fy,width,height,rgb(206,168,132))
+        rect(c,0f,fy,width,height,when(world){1->rgb(190,145,90);2->rgb(130,159,176);3->rgb(137,113,168);4->rgb(75,107,153);else->rgb(206,168,132)})
         for(i in 0..6)line(c,width*i/6f,height,width*(.5f+(i-3)*.10f),fy,width*.004f,rgb(174,132,105))
         for(i in 0..3){val yy=fy+(height-fy)*(i/3f).pow(1.6f);line(c,0f,yy,width,yy,width*.003f,rgb(180,141,108))}
         // Side greenery stays out of interactive hit zones.
         for(side in 0..1){
             val sx=if(side==0)width*.045f else width*.955f
+            if(world!=0){for(i in 0..5){val yy=height*(.13f+i*.095f);when(world){1->rect(c,sx-width*.035f,yy,sx+width*.035f,yy+height*.065f,rgb(162,116,66),width*.01f);2-> {line(c,sx,yy,sx,yy+height*.08f,width*.012f,rgb(50,101,122));circle(c,sx,yy,width*.018f,rgb(112,244,218))};3->sparkle(c,sx,yy,width*.027f);4-> {circle(c,sx,yy,width*.012f,rgb(180,245,255));line(c,sx,yy,sx+width*.035f,yy+height*.04f,width*.006f,rgb(114,197,245))}}};continue}
             for(i in 0..5){
                 val yy=height*(.13f+i*.095f);val xx=sx+(if(side==0)1 else -1)*width*.015f*sin(i.toFloat()*1.7f)
                 line(c,xx,yy,xx,yy+height*.09f,width*.008f,rgb(79,106,38))

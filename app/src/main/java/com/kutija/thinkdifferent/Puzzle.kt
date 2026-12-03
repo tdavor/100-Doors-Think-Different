@@ -22,7 +22,7 @@ object Levels {
         Level("Key fragments", "The broken key needs a shape.", listOf("The pieces have different edges.", "Match the shapes from left to right.", "Tap circle, square, diamond, then drag the key to the lock."), "The door is yours!"),
         Level("Fast reaction", "Wait for an opening.", listOf("Watch the door.", "It opens briefly every few seconds.", "Tap the door while it is open."), "Quick fingers!"),
         Level("Wrong direction", "This way, please. →", listOf("Don't trust every sign.", "Try the opposite direction.", "Swipe left across the room."), "Wrong is right!"),
-        Level("Troll", "Tap 100 times.", listOf("There must be an easier way.", "Look below the counter.", "Tap the small SKIP text."), "Outsmarted the troll!"),
+        Level("Forest guardian", "The guardian protects the exit.", listOf("Match the colored terminals.", "Rotate every gear until it points at its green mark.", "Connect all four matching wires, align the gears, then drag the key."), "Outsmarted the guardian!"),
         Level("Double knock", "Knock twice.", listOf("Two knocks, not two separate visits.", "Tap the door twice quickly.", "Double tap the door."), "Knock knock!"),
         Level("Hold on", "Good things take time.", listOf("Don't release immediately.", "Keep one finger on the door.", "Hold the door for two seconds."), "Worth the wait!"),
         Level("Lift", "The door has no hinges.", listOf("Think vertically.", "Move it towards the ceiling.", "Swipe up on the door."), "Going up!"),

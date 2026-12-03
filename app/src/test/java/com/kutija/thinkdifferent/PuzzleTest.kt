@@ -22,7 +22,7 @@ class PuzzleTest {
         assertFalse(KeyDragRules.drop(180f,356f,230f,320f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(180f,356f,231f,187f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(273f,330f,231f,187f,231f,187f,39f,20f))
-        assertEquals(79,(1..100).count{MasterRules.steps(it).lastOrNull()?.kind=="key"})
+        assertEquals(80,(1..100).count{MasterRules.steps(it).lastOrNull()?.kind=="key"})
     }
     @Test fun coins(){assertEquals(11,CoinRules.reward(10,true));assertEquals(10,CoinRules.reward(10,false));assertEquals(2,CoinRules.price(0,1));assertEquals(3,CoinRules.price(1,2));assertEquals(5,CoinRules.price(2,3));assertEquals(10,(1..3).sumOf{CoinRules.hintCost(it)});assertEquals(0,CoinRules.price(1,1));assertEquals(0,CoinRules.price(0,3))}
     @Test fun deviceSnapshotAndTiming(){
@@ -38,7 +38,7 @@ class PuzzleTest {
     @Test fun developerDoorAccess(){val done=setOf(1,2);assertTrue(DoorAccess.allowed(3,100,done,false));assertFalse(DoorAccess.allowed(100,100,done,false));assertTrue(DoorAccess.allowed(100,100,done,true));assertTrue(DoorAccess.allowed(81,100,emptySet(),true));assertFalse(DoorAccess.allowed(101,100,done,true));assertFalse(DoorAccess.allowed(0,100,done,true));assertFalse(DoorAccess.allowed(81,100,emptySet(),false))}
     @Test fun progressiveHintEconomy(){var balance=CoinRules.START;for(tier in 1..3){assertTrue(CoinRules.canReveal(balance,tier-1,tier,false));balance-=CoinRules.price(tier-1,tier)};assertEquals(0,balance);assertFalse(CoinRules.canReveal(2,1,2,false));assertFalse(CoinRules.canReveal(4,2,3,false));assertTrue(CoinRules.canReveal(3,1,2,false));assertTrue(CoinRules.canReveal(5,2,3,false));for(tier in 1..3){assertTrue(CoinRules.canReveal(0,tier-1,tier,true));assertEquals(0,CoinRules.price(tier-1,tier,true))};assertFalse(CoinRules.canReveal(100,3,4,false));assertFalse(CoinRules.canReveal(100,0,2,false))}
     @Test fun redesignedCoverage(){
-        assertEquals(100,Levels.all.size);assertEquals(79,(1..100).count{MasterRules.steps(it).isNotEmpty()})
+        assertEquals(100,Levels.all.size);assertEquals(80,(1..100).count{MasterRules.steps(it).isNotEmpty()})
         for(n in 1..100){assertEquals(3,Levels[n].hints.size);for(s in MasterRules.steps(n)){assertFalse(s.kind in setOf("text","memoryText"));if(s.kind in setOf("sequence","memorySequence","switch"))assertTrue(s.answer.split("|").all{it in s.options});if(s.kind=="switch")assertEquals(s.answer.split("|").sorted(),s.answer.split("|"))}}
         val snap=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate");assertEquals("50–74%",snap.challengeAnswer(41));assertEquals("06–11",snap.challengeAnswer(43));assertEquals("00–14",snap.challengeAnswer(44));assertEquals("1–10",snap.challengeAnswer(55))
     }
@@ -96,6 +96,16 @@ class PuzzleTest {
         assertEquals("150 lx / mål 200 lx",translate("150 lx  /  target 200 lx",true))
         val s=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate")
         assertEquals("Plugged in",s.challengeAnswer(42))
+    }
+    @Test fun adventureRules(){
+        val d=java.time.LocalDate.of(2026,12,3)
+        val days=(1L..6L).map{d.minusDays(it).toString()}.toSet()
+        assertEquals(7,AdventureRules.dailyReward(days,d))
+        assertEquals(0,AdventureRules.dailyReward(days+d.toString(),d))
+        assertEquals(5,AdventureRules.reward(20,true));assertEquals(0,AdventureRules.reward(20,false))
+        assertEquals(4,AdventureRules.world(100));assertEquals(5,AdventureRules.dailyPattern(d).size)
+        assertTrue(AdventureRules.wheel(d) in 1..5);assertFalse(AdventureRules.secretUnlocked(1,emptySet()))
+        for(n in AdventureRules.bosses)assertTrue(MasterRules.steps(n).any{it.kind in setOf("wire","gears")})
     }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}

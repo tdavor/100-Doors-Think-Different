@@ -46,19 +46,22 @@ import kotlin.math.roundToInt
     val finished by rememberUpdatedState(solved)
     val answer by rememberUpdatedState(onAnswer)
     val density=LocalDensity.current.density
-    fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){index++;wrong=false}else wrong=true}}
+    val view=androidx.compose.ui.platform.LocalView.current
+    fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);index++;wrong=false}else wrong=true}}
     val paperStorm=if(MasterRules.usesMicrophone(n))rememberPaperStorm(!solved,step.kind=="blow"){submit("blow")} else null
     LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
     BoxWithConstraints(modifier){
         val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else if(step.kind=="blow")(maxHeight*.58f).coerceIn(110.dp,260.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
-        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),handle=n!=60,onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),handle=n!=60,world=AdventureRules.world(n),onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
+        if(n in AdventureRules.bosses)LText("BOSS DOOR",fontWeight=FontWeight.Black,color=Color(0xFF885022),fontSize=12.sp)
         LText("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
         key(n,index){
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 if(step.kind=="key"){
+                    Row(verticalAlignment=Alignment.CenterVertically){LText("Inventory",fontSize=12.sp,color=teal);Spacer(Modifier.width(6.dp));LText("🗝",fontSize=20.sp)}
                     LText("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)
                     LText("Drag it from the tray to the door lock.",fontSize=13.sp,textAlign=TextAlign.Center)
                     if(paperStorm!=null&&!solved)PaperStormControls(paperStorm,false){}
@@ -80,6 +83,7 @@ import kotlin.math.roundToInt
                                     Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){LText(if(step.kind=="hidden")"CLUE" else "·",fontSize=12.sp,color=ink)}
                                 }
                                 "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){LText(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
+                                "wire","gears" -> MechanicalBoard(step.kind,n,!solved){submit(step.kind)}
                                 "route","lights","slide","river","jug" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}
                                 "clock" -> {if(step.display.isNotBlank())LText(step.display,textAlign=TextAlign.Center,fontSize=15.sp);ClockBoard(hour,minute,{hour=it},{minute=it});Button(onClick={submit("$hour|$minute")}){LText("Set clock")}}
                                 "tool" -> {LText(step.display,fontSize=16.sp,textAlign=TextAlign.Center);Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth().height(56.dp).background(if(selected.isEmpty())Color(0xFFD8C6A7) else teal,RoundedCornerShape(10.dp)).clickable(enabled=selected.isNotEmpty()&&!solved){submit(selected.first())},contentAlignment=Alignment.Center){LText(if(selected.isEmpty())"OBJECT" else "Use ${selected.first()} on object",color=if(selected.isEmpty())ink else Color.White,fontWeight=FontWeight.Bold)}}
@@ -105,7 +109,7 @@ import kotlin.math.roundToInt
                         if(step.kind=="switch")Button(onClick={submit(selected.sorted().joinToString("|"))},enabled=active&&selected.isNotEmpty(),modifier=Modifier.fillMaxWidth()){LText("Test circuit")}
                         if(step.kind in setOf("sequence","memorySequence","switch"))TextButton(onClick={selected=emptyList();wrong=false}){LText("Clear")}
                         if(step.kind=="memorySequence")TextButton(onClick={repeatMemory++;selected=emptyList();wrong=false}){LText("Show again")}
-                        if(step.kind=="tool")LText("INVENTORY  •  Choose a tool, then touch the object.",fontSize=11.sp,color=teal)
+                        if(step.kind=="tool"){LText("Inventory",fontSize=12.sp,color=teal);LText(selected.firstOrNull()?.let{tr(it)}?:"—",fontWeight=FontWeight.Bold);LText("INVENTORY  •  Choose a tool, then touch the object.",fontSize=11.sp,color=teal)}
                     }else if(step.options.isNotEmpty()){
                         step.options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){row.forEach{o->OutlinedButton(onClick={submit(o)},enabled=!solved,modifier=Modifier.weight(1f),contentPadding=PaddingValues(4.dp)){LText(o,textAlign=TextAlign.Center)}}}}
                     }

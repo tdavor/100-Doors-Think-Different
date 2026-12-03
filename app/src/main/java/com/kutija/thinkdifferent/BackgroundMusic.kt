@@ -26,21 +26,21 @@ private object AmbientScore {
     private fun hz(note:Int)=440.0*2.0.pow((note-69)/12.0)
     private fun DataOutputStream.le16(v:Int){writeByte(v and 255);writeByte((v ushr 8) and 255)}
     private fun DataOutputStream.le32(v:Int){le16(v and 65535);le16(v ushr 16)}
-    fun prepare(ctx:Context):File {
+    fun prepare(ctx:Context,world:Int):File {
         val dir=File(ctx.cacheDir,"sound").apply{mkdirs()}
-        val file=File(dir,"ambient-original-v1.wav")
+        val file=File(dir,"ambient-world-${world}-v2.wav")
         val count=RATE*SECONDS
         if(file.length()==44L+count*2)return file
         val samples=DoubleArray(count)
         fun add(note:Int,beat:Double,duration:Double,amp:Double,pad:Boolean){
             val start=(beat*BEAT*RATE).toInt()
             val length=(duration*BEAT*RATE).toInt()
-            val f=hz(note)
+            val f=hz(note+listOf(0,-2,5,3,7)[world.coerceIn(0,4)])
             for(i in 0 until length){
                 val t=i.toDouble()/RATE
                 val end=(length-i).toDouble()/RATE
                 val envelope=if(pad)min(1.0,t/.55)*min(1.0,end/.85) else min(1.0,t/.025)*exp(-t*2.5)*min(1.0,end/.20)
-                val wave=sin(2*PI*f*t)+.18*sin(2*PI*f*2*t)+.06*sin(2*PI*f*3*t)
+                val wave=sin(2*PI*f*t)+(.12+world*.035)*sin(2*PI*f*2*t)+.06*sin(2*PI*f*3*t)
                 samples[(start+i)%count]+=amp*envelope*wave
             }
         }
@@ -51,7 +51,7 @@ private object AmbientScore {
             chord.forEachIndexed{i,note->add(note,bar*4.0,4.0,if(i==0).065 else .038,true)}
             melody[bar].forEachIndexed{i,note->add(note,bar*4.0+listOf(.5,1.75,3.0)[i],1.6,.085,false)}
         }
-        val tmp=File(dir,"ambient-original-v1.tmp")
+        val tmp=File(dir,"ambient-world-${world}-v2.tmp")
         DataOutputStream(BufferedOutputStream(tmp.outputStream())).use{out->
             out.writeBytes("RIFF");out.le32(36+count*2);out.writeBytes("WAVEfmt ");out.le32(16)
             out.le16(1);out.le16(1);out.le32(RATE);out.le32(RATE*2);out.le16(2);out.le16(16)
@@ -95,9 +95,9 @@ private class MusicPlayer(private val ctx:Context){
     }
     fun release(){closed=true;pause();audio.abandonAudioFocusRequest(focus);player?.release();player=null}
 }
-@Composable fun BackgroundMusic(enabled:Boolean){
+@Composable fun BackgroundMusic(enabled:Boolean,world:Int=0){
     val ctx=LocalContext.current
-    val controller=remember(ctx){MusicPlayer(ctx.applicationContext)}
+    val controller=remember(ctx,world){MusicPlayer(ctx.applicationContext)}
     DisposableEffect(controller,ctx){
         val lifecycle=(ctx as? LifecycleOwner)?.lifecycle
         val observer=LifecycleEventObserver{_,event->
@@ -114,7 +114,7 @@ private class MusicPlayer(private val ctx:Context){
     LaunchedEffect(controller,enabled){
         controller.setEnabled(enabled)
         if(enabled){
-            try{val file=withContext(Dispatchers.IO){AmbientScore.prepare(ctx.applicationContext)};controller.source(file)}
+            try{val file=withContext(Dispatchers.IO){AmbientScore.prepare(ctx.applicationContext,world)};controller.source(file)}
             catch(e:CancellationException){throw e}
             catch(e:Exception){/* Music must never block puzzle gameplay. */}
         }

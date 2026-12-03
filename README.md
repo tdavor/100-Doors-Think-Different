@@ -113,3 +113,7 @@ New wooden arch/coin launcher icon with adaptive Android foreground. All active 
 ## Public in-app updates (0.8.3)
 
 The repository is public. Debug builds no longer require a GitHub account or personal access token. The app removes legacy locally stored updater credentials and uses public release metadata and HTTPS browser download URLs. The installed certificate is compared with the release certificate before download; SHA-256, byte length, package, version and APK signing certificate are checked before installation. Android confirmation remains required. Release builds continue to use their store-managed update channel.
+
+## Adventure expansion (0.9.0)
+
+Five chapter-specific environments and original ambient variations; boss doors 20/40/60/80/100 include mechanical wiring or gear puzzles and award five coins on first genuine completion. Daily challenges, hidden coins, secret rooms, collection, daily bonus, statistics, sharing and local backup are built into the adventure/settings screens. No three-star rating system.

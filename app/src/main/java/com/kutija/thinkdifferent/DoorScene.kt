@@ -27,7 +27,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /** One vector room: the drawn lock is also the key's actual drop target. */
-@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,breathProp:String?=null,breathProgress:Float=0f,airflow:Float=0f,turns:Float=0f,handle:Boolean=true,onDoorCenter:(Offset)->Unit={},onKey:()->Unit={}){
+@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,breathProp:String?=null,breathProgress:Float=0f,airflow:Float=0f,turns:Float=0f,handle:Boolean=true,world:Int=0,onDoorCenter:(Offset)->Unit={},onKey:()->Unit={}){
     val done by rememberUpdatedState(onKey)
     val opening by animateFloatAsState(if(solved)1f else 0f,animationSpec=tween(380),label="door opening")
     var keyPosition by remember(hasKey){mutableStateOf<Offset?>(null)}
@@ -61,8 +61,8 @@ import kotlin.math.min
         val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C);val teal=Color(0xFF247E70)
         val h=size.height*.68f;val w=min(size.width*.42f,h*.63f);val x=(size.width-w)/2;val y=size.height*.09f
         val canvas=drawContext.canvas.nativeCanvas
-        FantasyArt.room(canvas,size.width,size.height)
-        FantasyArt.door(canvas,x,y,w,h,opening,knob=handle||hasKey)
+        FantasyArt.room(canvas,size.width,size.height,world=world)
+        FantasyArt.door(canvas,x,y,w,h,opening,knob=handle||hasKey,world=world)
         if(breathProp!=null&&breathProp!="PAPER"&&!solved){drawBreathProp(breathProp,breathProgress,airflow,turns)}
         if(paperProgress!=null&&!solved){
             // Distinct cream sheets with folded corners, ink lines and shadows.
