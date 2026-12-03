@@ -23,6 +23,9 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private var downX = 0f; private var downY = 0f
     private var signX = 0f; private var signY = 0f
     private var doorX = 0f; private var brightness = .10f
+    private var draggingKey=false;private var keyX=180f;private var keyY=356f
+    private fun keyOriginX()=if(level==15)273f else 180f
+    private fun keyOriginY()=if(level==15)330f else if(level==13)352f else 356f
     private var dragSign = false; private var dragDoor = false; private var dragBrightness = false
     private var buttonCount = 0; private var redDown = false; private var greenDown = false
     private var scale = 1f; private var ox = 0f; private var oy = 0f
@@ -42,12 +45,12 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (hasWindowFocus) { start = SystemClock.uptimeMillis(); lastTouch = start; register(); invalidate() }
-        else { sensorManager.unregisterListener(this); upsideSince = 0L; shakeHits = 0; touching = false }
+        else { sensorManager.unregisterListener(this); upsideSince = 0L; shakeHits = 0; touching = false;draggingKey=false;invalidate() }
     }
     private fun register() { if (level in 12..13 && accelerometer != null) { sensorManager.unregisterListener(this); sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME) } }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     override fun onSensorChanged(e: SensorEvent) {
-        if (puzzle.solved || !hasWindowFocus()) return
+        if (puzzle.solved || (level==13&&puzzle.revealed) || !hasWindowFocus()) return
         val (x,y,z) = e.values
         val now = SystemClock.uptimeMillis()
         if (level == 12) {
@@ -88,9 +91,8 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
             else -> door(canvas, x=100f+doorX, open=puzzle.solved || opened, knob=level!=4)
         }
         when(level) {
-            1 -> if(!puzzle.hasKey) key(canvas) else text(canvas,"KEY ✓",180f,370f,17f,teal)
+            1 -> Unit
             2,11 -> {
-                if(!puzzle.hasKey) key(canvas) else text(canvas,"KEY ✓",180f,370f,17f,teal)
                 if (!puzzle.revealed || dragSign) {
                     if(level==2) { box(canvas,81f+signX,323f+signY,279f+signX,389f+signY,ink,13f);text(canvas,"NOTHING HERE",180f+signX,363f+signY,18f,white) }
                     else button(canvas,"OPEN",103f+signX,326f+signY,257f+signX,383f+signY,red)
@@ -102,13 +104,18 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
             6 -> button(canvas,"DON'T PRESS",55f,340f,305f,401f,red)
             7 -> {box(canvas,0f,0f,360f,440f,Color.argb(((1-brightness)*240).toInt(),10,20,30),20f);box(canvas,39f,367f,321f,420f,ink,17f);text(canvas,"☀",63f,400f,20f,gold);line(canvas,92f,393f,294f,393f,white,5f);circle(canvas,92f+202f*brightness,393f,12f,gold)}
             12 -> { text(canvas,"STUCK!",180f,357f,22f,red); if(accelerometer==null) button(canvas,"GENTLE SHAKE",50f,375f,310f,423f,teal) }
-            13 -> {canvas.save();canvas.rotate(180f,180f,352f);key(canvas,180f,352f);canvas.restore();if(accelerometer==null) button(canvas,"TURN OVER",65f,378f,295f,425f,teal)}
+            13 -> if(!puzzle.revealed){canvas.save();canvas.rotate(180f,180f,352f);key(canvas,180f,352f);canvas.restore();if(accelerometer==null) button(canvas,"TURN OVER",65f,378f,295f,425f,teal)}
             14 -> {text(canvas,"2 + 2 =",148f,365f,30f);text(canvas,"?",239f,365f,30f,red)}
-            15 -> text(canvas,"KEY",273f,322f,8f,ink)
+            15 -> if(!draggingKey&&!puzzle.solved)text(canvas,"KEY",273f,322f,8f,ink)
             17 -> text(canvas,"_  _  _  _",180f,365f,22f)
             18 -> text(canvas,if(opened) "NOW!" else "WATCH CLOSELY",180f,369f,19f,if(opened) teal else ink)
             19 -> text(canvas,"→",180f,380f,65f,red)
             20 -> {button(canvas,"TAP  $buttonCount / 100",57f,335f,303f,390f,red);text(canvas,"SKIP",180f,421f,12f,Color.rgb(126,112,92))}
+        }
+        if(puzzle.keyAvailable){
+            if(draggingKey)key(canvas,keyX,keyY)
+            else if(level==15){canvas.save();canvas.scale(.26f,.26f,keyOriginX(),keyOriginY());key(canvas,keyOriginX(),keyOriginY());canvas.restore()}
+            else key(canvas,keyOriginX(),keyOriginY())
         }
         canvas.restore()
         if (!puzzle.solved && hasWindowFocus() && level in listOf(10,18)) {
@@ -123,6 +130,17 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     override fun onTouchEvent(e:MotionEvent):Boolean {
         if(puzzle.solved) return true
         val x=x(e);val y=y(e)
+        // A key must be picked up by a real drag and released near the lock. A tap never opens it.
+        if(e.actionMasked==MotionEvent.ACTION_DOWN&&puzzle.keyAvailable&&KeyDragRules.near(x,y,keyOriginX(),keyOriginY(),if(level==15)24f else 49f)){
+            parent?.requestDisallowInterceptTouchEvent(true);draggingKey=true;downX=x;downY=y;keyX=keyOriginX();keyY=keyOriginY();invalidate();return true
+        }
+        if(draggingKey){
+            when(e.actionMasked){
+                MotionEvent.ACTION_MOVE->{keyX=keyOriginX()+x-downX;keyY=keyOriginY()+y-downY}
+                MotionEvent.ACTION_UP->{keyX=keyOriginX()+x-downX;keyY=keyOriginY()+y-downY;val ok=KeyDragRules.drop(keyOriginX(),keyOriginY(),keyX,keyY,100f+160f*.82f,60f+244f*.52f,39f,20f);draggingKey=false;parent?.requestDisallowInterceptTouchEvent(false);if(ok)finish(Action.KEY_DRAG)}
+                MotionEvent.ACTION_CANCEL,MotionEvent.ACTION_POINTER_DOWN->{draggingKey=false;parent?.requestDisallowInterceptTouchEvent(false)}
+            };invalidate();return true
+        }
         if(level==10) { touching=e.actionMasked !in listOf(MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL);lastTouch=SystemClock.uptimeMillis();invalidate();return true }
         if(level==5) {
             redDown=false;greenDown=false
@@ -138,13 +156,11 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
                 else if(dragDoor && dx>70f) finish(Action.PULL)
                 else if(level==19&&dx < -70f && abs(dx)>abs(dy)) finish(Action.LEFT)
                 else if(!moved) {performClick(); when(level) {
-                    1,2,11 -> { if(hit(x,y,125f,326f,235f,390f)) finish(Action.KEY) else if(hit(x,y,92f,50f,268f,312f)) finish(Action.DOOR) }
                     6 -> if(hit(x,y,55f,340f,305f,406f)) finish(Action.RED)
                     9 -> if(hit(x,y,0f,385f,58f,440f)) finish(Action.CORNER)
                     12 -> if(accelerometer==null&&hit(x,y,50f,375f,310f,425f)) finish(Action.SHAKE)
                     13 -> if(accelerometer==null&&hit(x,y,65f,378f,295f,425f)) finish(Action.ROTATE)
                     14 -> if(hit(x,y,217f,333f,262f,380f)) finish(Action.QUESTION)
-                    15 -> if(hit(x,y,251f,307f,297f,339f)) finish(Action.TINY)
                     18 -> if((SystemClock.uptimeMillis()-start).mod(4000L) in 2600L..3550L && hit(x,y,92f,50f,268f,312f)) finish(Action.OPEN_DOOR)
                     20 -> if(hit(x,y,145f,400f,215f,440f)) finish(Action.SKIP) else if(hit(x,y,57f,335f,303f,395f)) buttonCount=(buttonCount+1).coerceAtMost(100)
                 } }

@@ -3,11 +3,27 @@ import org.junit.Assert.*
 import org.junit.Test
 class PuzzleTest {
     @Test fun allLevels() {
-        val solutions=mapOf(1 to listOf(Action.KEY,Action.DOOR),2 to listOf(Action.MOVE_SIGN,Action.KEY,Action.DOOR),4 to listOf(Action.PULL),5 to listOf(Action.BOTH),6 to listOf(Action.RED),7 to listOf(Action.BRIGHT),9 to listOf(Action.CORNER),10 to listOf(Action.WAIT),11 to listOf(Action.MOVE_SIGN,Action.KEY,Action.DOOR),12 to listOf(Action.SHAKE),13 to listOf(Action.ROTATE),14 to listOf(Action.QUESTION),15 to listOf(Action.TINY),18 to listOf(Action.OPEN_DOOR),19 to listOf(Action.LEFT),20 to listOf(Action.SKIP),21 to listOf(Action.DOUBLE),22 to listOf(Action.HOLD),23 to listOf(Action.UP),24 to listOf(Action.DOWN),25 to listOf(Action.THREE),26 to listOf(Action.TILT_LEFT),27 to listOf(Action.TILT_RIGHT),28 to listOf(Action.FACE_UP),29 to listOf(Action.FACE_DOWN),30 to listOf(Action.KEY_DRAG),31 to listOf(Action.ORDER),32 to listOf(Action.PINCH),33 to listOf(Action.SPREAD),34 to listOf(Action.SHAKE_KEY,Action.KEY,Action.DOOR),35 to listOf(Action.ROTATE_DOOR,Action.DOOR),36 to listOf(Action.HOLD_TAP),37 to listOf(Action.CONNECT),38 to listOf(Action.WIPE),39 to listOf(Action.TRIPLE),40 to listOf(Action.STILL),41 to listOf(Action.DEVICE),42 to listOf(Action.DEVICE),43 to listOf(Action.DEVICE),44 to listOf(Action.DEVICE),45 to listOf(Action.DEVICE),46 to listOf(Action.DEVICE),47 to listOf(Action.DEVICE),48 to listOf(Action.DEVICE),49 to listOf(Action.DEVICE),50 to listOf(Action.DEVICE),51 to listOf(Action.DEVICE),52 to listOf(Action.DEVICE),53 to listOf(Action.DEVICE),54 to listOf(Action.DEVICE),55 to listOf(Action.DEVICE),56 to listOf(Action.DEVICE),57 to listOf(Action.DEVICE),58 to listOf(Action.DEVICE),59 to listOf(Action.DEVICE),60 to listOf(Action.DEVICE))
+        val solutions=mapOf(1 to listOf(Action.KEY_DRAG),2 to listOf(Action.MOVE_SIGN,Action.KEY_DRAG),4 to listOf(Action.PULL),5 to listOf(Action.BOTH),6 to listOf(Action.RED),7 to listOf(Action.BRIGHT),9 to listOf(Action.CORNER),10 to listOf(Action.WAIT),11 to listOf(Action.MOVE_SIGN,Action.KEY_DRAG),12 to listOf(Action.SHAKE),13 to listOf(Action.ROTATE,Action.KEY_DRAG),14 to listOf(Action.QUESTION),15 to listOf(Action.KEY_DRAG),18 to listOf(Action.OPEN_DOOR),19 to listOf(Action.LEFT),20 to listOf(Action.SKIP),21 to listOf(Action.DOUBLE),22 to listOf(Action.HOLD),23 to listOf(Action.UP),24 to listOf(Action.DOWN),25 to listOf(Action.THREE),26 to listOf(Action.TILT_LEFT),27 to listOf(Action.TILT_RIGHT),28 to listOf(Action.FACE_UP),29 to listOf(Action.FACE_DOWN),30 to listOf(Action.KEY_DRAG),31 to listOf(Action.ORDER),32 to listOf(Action.PINCH),33 to listOf(Action.SPREAD),34 to listOf(Action.SHAKE_KEY,Action.KEY,Action.DOOR),35 to listOf(Action.ROTATE_DOOR,Action.DOOR),36 to listOf(Action.HOLD_TAP),37 to listOf(Action.CONNECT),38 to listOf(Action.WIPE),39 to listOf(Action.TRIPLE),40 to listOf(Action.STILL),41 to listOf(Action.DEVICE),42 to listOf(Action.DEVICE),43 to listOf(Action.DEVICE),44 to listOf(Action.DEVICE),45 to listOf(Action.DEVICE),46 to listOf(Action.DEVICE),47 to listOf(Action.DEVICE),48 to listOf(Action.DEVICE),49 to listOf(Action.DEVICE),50 to listOf(Action.DEVICE),51 to listOf(Action.DEVICE),52 to listOf(Action.DEVICE),53 to listOf(Action.DEVICE),54 to listOf(Action.DEVICE),55 to listOf(Action.DEVICE),56 to listOf(Action.DEVICE),57 to listOf(Action.DEVICE),58 to listOf(Action.DEVICE),59 to listOf(Action.DEVICE),60 to listOf(Action.DEVICE))
         val codes=mapOf(3 to "2580",8 to "4",16 to "16",17 to "0017")
         for(n in 1..60){if(MasterRules.steps(n).isNotEmpty())continue;val p=Puzzle(n);assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.CODE,"wrong"));if(n in codes){assertTrue(p.act(Action.CODE,codes.getValue(n)))}else{val steps=solutions.getValue(n);steps.dropLast(1).forEach{assertFalse(p.act(it))};assertTrue(p.act(steps.last()))};assertTrue(p.solved);assertFalse(p.act(Action.DOOR))}
     }
-    @Test fun hiddenKeyRequiresReveal(){for(n in listOf(2,11)){val p=Puzzle(n);p.act(Action.KEY);assertFalse(p.hasKey);assertFalse(p.act(Action.DOOR));p.act(Action.MOVE_SIGN);p.act(Action.KEY);assertTrue(p.act(Action.DOOR))}}
+    @Test fun hiddenKeyRequiresReveal(){
+        for(n in listOf(2,11,13)){
+            val p=Puzzle(n);assertFalse(p.keyAvailable);assertFalse(p.act(Action.KEY_DRAG));assertFalse(p.act(Action.KEY));assertFalse(p.act(Action.DOOR))
+            assertFalse(p.act(if(n==13)Action.ROTATE else Action.MOVE_SIGN))
+            assertTrue(p.keyAvailable);assertFalse(p.act(Action.KEY));assertFalse(p.act(Action.DOOR));assertTrue(p.act(Action.KEY_DRAG))
+        }
+        for(n in listOf(1,15)){
+            val p=Puzzle(n);assertTrue(p.keyAvailable);assertFalse(p.act(Action.KEY));assertFalse(p.act(Action.TINY));assertFalse(p.act(Action.DOOR));assertTrue(p.act(Action.KEY_DRAG))
+        }
+    }
+    @Test fun keyDragGeometry(){
+        assertFalse(KeyDragRules.drop(180f,356f,180f,356f,231f,187f,39f,20f))
+        assertFalse(KeyDragRules.drop(180f,356f,230f,320f,231f,187f,39f,20f))
+        assertTrue(KeyDragRules.drop(180f,356f,231f,187f,231f,187f,39f,20f))
+        assertTrue(KeyDragRules.drop(273f,330f,231f,187f,231f,187f,39f,20f))
+        assertEquals(79,(1..100).count{MasterRules.steps(it).lastOrNull()?.kind=="key"})
+    }
     @Test fun coins(){assertEquals(11,CoinRules.reward(10,true));assertEquals(10,CoinRules.reward(10,false));assertEquals(2,CoinRules.price(0,1));assertEquals(3,CoinRules.price(1,2));assertEquals(5,CoinRules.price(2,3));assertEquals(10,(1..3).sumOf{CoinRules.hintCost(it)});assertEquals(0,CoinRules.price(1,1));assertEquals(0,CoinRules.price(0,3))}
     @Test fun deviceSnapshotAndTiming(){
         val s=DeviceSnapshot(73,true,8,4,2,"Wednesday","Tall",false,false,"Vibrate")

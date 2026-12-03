@@ -105,3 +105,7 @@ Coin counter is now in the top-right of the play screen, and actual door center 
 ## Stable signed test channel (0.8.1)
 
 Publishing on main now requires persistent test signing secrets and verifies the APK signer against the configured keystore before uploading. The public certificate SHA-256 fingerprint is recorded in update.json and the build summary. No unsigned or ephemeral-key APK may replace a signed release. Existing installations signed with an earlier temporary key require a one-time reinstall; subsequent APKs must retain the same signing identity.
+
+## Fantasy icon & consistent key gestures (0.8.2)
+
+New wooden arch/coin launcher icon with adaptive Android foreground. All active physical keys are dragged to the lock. Doors 1, 2, 11, 13 and 15 now require a drag; hiding-sign and phone-rotation prerequisites remain. The tiny key is magnified during dragging. All 79 multi-stage rooms retain a final drag and now use the same validated drag geometry as legacy rooms. Tapping the key or door, or dropping away from the lock, does not complete these levels. English and Swedish hints are updated. The app ID and persistent signing workflow remain unchanged.

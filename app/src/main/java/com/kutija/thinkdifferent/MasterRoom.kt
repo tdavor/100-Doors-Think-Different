@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
                                 }
                                 "hidden","corner" -> Box(Modifier.fillMaxWidth().height(96.dp)){
                                     LText(step.display,fontSize=20.sp,color=if(step.kind=="hidden")red else ink,modifier=Modifier.align(Alignment.Center).clickable{wrong=true})
-                                    Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){LText(if(step.kind=="hidden")"KEY" else "·",fontSize=12.sp,color=ink)}
+                                    Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){LText(if(step.kind=="hidden")"CLUE" else "·",fontSize=12.sp,color=ink)}
                                 }
                                 "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){LText(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
                                 "route","lights","slide","river","jug" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}

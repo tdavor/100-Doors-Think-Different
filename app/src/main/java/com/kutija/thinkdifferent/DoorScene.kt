@@ -4,7 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -32,18 +33,29 @@ import kotlin.math.min
     var keyPosition by remember(hasKey){mutableStateOf<Offset?>(null)}
     val density=LocalDensity.current.density
     val interaction=if(hasKey&&!solved) Modifier.pointerInput(hasKey,solved){
-        var grabbing=false
-        detectDragGestures(onDragStart={p->
+        awaitEachGesture {
+            val down=awaitFirstDown(requireUnconsumed=false)
             val start=Offset(size.width*.5f,size.height*.84f)
-            grabbing=hypot(p.x-start.x,p.y-start.y)<44*density
-            if(grabbing)keyPosition=start
-        },onDragCancel={grabbing=false;keyPosition=null},onDragEnd={
-            val pos=keyPosition
-            val h=size.height*.68f;val w=min(size.width*.42f,h*.63f);val x=(size.width-w)/2
-            val lock=Offset(x+w*.82f,size.height*.09f+h*.52f)
-            if(grabbing&&pos!=null&&hypot(pos.x-lock.x,pos.y-lock.y)<38*density)done()
-            grabbing=false;keyPosition=null
-        }){change,amount->if(grabbing){change.consume();val at=keyPosition?:Offset.Zero;keyPosition=at+amount}}
+            if(!KeyDragRules.near(down.position.x,down.position.y,start.x,start.y,44*density))return@awaitEachGesture
+            down.consume()
+            keyPosition=start
+            try{
+                while(true){
+                    val event=awaitPointerEvent()
+                    val change=event.changes.firstOrNull{it.id==down.id}?:break
+                    if(event.changes.count{it.pressed}>1||change.isConsumed)break
+                    val pos=start+(change.position-down.position)
+                    keyPosition=pos
+                    change.consume()
+                    if(!change.pressed){
+                        val h=size.height*.68f;val w=min(size.width*.42f,h*.63f);val x=(size.width-w)/2
+                        val lock=Offset(x+w*.82f,size.height*.09f+h*.52f)
+                        if(KeyDragRules.drop(start.x,start.y,pos.x,pos.y,lock.x,lock.y,38*density,18*density))done()
+                        break
+                    }
+                }
+            }finally{keyPosition=null}
+        }
     }else Modifier
     Canvas(modifier.onGloballyPositioned{onDoorCenter(it.positionInRoot()+Offset(it.size.width*.5f,it.size.height*.44f))}.then(interaction).semantics{contentDescription=tr(if(solved)"Open door" else if(hasKey)"Locked door and key in inventory tray" else "Locked door")}){
         val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C);val teal=Color(0xFF247E70)
