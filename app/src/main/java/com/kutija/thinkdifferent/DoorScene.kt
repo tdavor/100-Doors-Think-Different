@@ -76,10 +76,10 @@ import kotlin.math.min
                     val path=Path().apply{moveTo(left,top);lineTo(right-fold,top);lineTo(right,top+fold);lineTo(right,bottom);lineTo(left,bottom);close()}
                     drawRoundRect(Color(0xFF80684B),Offset(left+2*u,top+3*u),Size(pw,ph),CornerRadius(3*u),alpha=alpha*.32f)
                     drawPath(path,Color(0xFFFFFEF5),alpha=alpha)
-                    drawPath(path,Color(0xFF9A8B70),alpha=alpha,style=Stroke(1.1*u))
+                    drawPath(path,Color(0xFF9A8B70),alpha=alpha,style=Stroke(1.1f*u))
                     val corner=Path().apply{moveTo(right-fold,top);lineTo(right-fold,top+fold);lineTo(right,top+fold);close()}
                     drawPath(corner,Color(0xFFD8CCB4),alpha=alpha)
-                    for(line in 1..3)drawLine(Color(0xFF9BA49E),Offset(left+pw*.14f,top+ph*(.19f+line*.16f)),Offset(right-pw*(if(line==3).38f else .18f),top+ph*(.19f+line*.16f)),1.5*u,alpha=alpha)
+                    for(line in 1..3)drawLine(Color(0xFF9BA49E),Offset(left+pw*.14f,top+ph*(.19f+line*.16f)),Offset(right-pw*(if(line==3).38f else .18f),top+ph*(.19f+line*.16f)),1.5f*u,alpha=alpha)
                 }
             }
         }
