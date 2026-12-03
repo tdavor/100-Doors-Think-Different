@@ -51,9 +51,28 @@ jobs:
             fi
             echo "::warning::No persistent signing key configured for this non-release build."
           fi
-      - run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
+      - name: Build and test Android (retry transient dependency errors)
+        shell: bash
         env:
           DOORS_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DOORS_DEBUG_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            log="$RUNNER_TEMP/doors-gradle-$attempt.log"
+            if gradle --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if ! grep -Eiq 'status code (429|502|503|504)|Too Many Requests|Read timed out|Connection reset|Connect timed out' "$log"; then
+              exit 1
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              echo "::error::Dependency server still unavailable after three attempts."
+              exit 1
+            fi
+            delay=$((attempt * 45))
+            echo "::warning::Transient dependency server error; retrying build after $delay seconds."
+            sleep "$delay"
+          done
       - name: Publish test APK and unsigned AAB to Releases
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash
