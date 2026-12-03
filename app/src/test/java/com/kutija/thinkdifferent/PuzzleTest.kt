@@ -179,6 +179,21 @@ class PuzzleTest {
             assertEquals(3,StageHints.forStage(n,i,false).size);assertEquals(3,StageHints.forStage(n,i,true).size)
         }
     }
+    @Test fun architectStoryMilestones(){
+        assertEquals((10..100 step 10).toList(),ArchitectStory.letters.map{it.door})
+        for(count in 0..100){
+            val done=(1..count).toSet()
+            assertEquals(count/10,ArchitectStory.unlocked(done).size)
+            assertEquals(count==100,ArchitectStory.complete(done))
+            assertEquals(count==100,ArchitectStory.finalMessage(done,false)!=null)
+            if(count>0)assertEquals(if(count%10==0)1 else 0,ArchitectStory.newlyUnlocked((1 until count).toSet(),done).size)
+        }
+        assertTrue(ArchitectStory.unlocked(setOf(10,20,100)).isEmpty())
+        assertFalse(ArchitectStory.complete((1..100).toSet()-5))
+        assertEquals("The real key was never hidden; you learned to see.",ArchitectStory.finalMessage((1..100).toSet(),false))
+        assertEquals("Den verkliga nyckeln var aldrig gömd; du lärde dig se.",ArchitectStory.finalMessage((1..100).toSet(),true))
+        for(l in ArchitectStory.letters){assertNotEquals(l.title(false),l.title(true));assertNotEquals(l.body(false),l.body(true));assertTrue(l.word(false).isNotBlank()&&l.word(true).isNotBlank())}
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
