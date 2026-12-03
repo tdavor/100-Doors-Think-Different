@@ -6,6 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import android.media.AudioManager
+import android.media.ToneGenerator
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,17 +38,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-private val Ink=Color(0xFF233449)
-private val Cream=Color(0xFFF7F2E7)
-private val Teal=Color(0xFF247E70)
-private val Gold=Color(0xFFFFC45C)
-private val Muted=Color(0xFF637180)
-private val White=Color(0xFFFFFCF6)
+private val Ink=Color(0xFF51321F)
+private val Cream=Color(0xFFFFEAC6)
+private val Teal=Color(0xFF885022)
+private val Gold=Color(0xFFFFC34B)
+private val Muted=Color(0xFF80664F)
+private val White=Color(0xFFFFF8E8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,background=Cream,onBackground=Ink,surface=White,onSurface=Ink,secondary=Gold)) { Game() } }
+        setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,background=Cream,onBackground=Ink,surface=White,onSurface=Ink,secondary=Gold)) { GameLaunch{ready->Game(ready)} } }
     }
 }
 private class Save(context:Context) {
@@ -57,6 +63,8 @@ private class Save(context:Context) {
     val devAvailable = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
     var swedish by mutableStateOf(pref.getBoolean("swedish",java.util.Locale.getDefault().language=="sv"));private set
     fun chooseLanguage(value:Boolean){swedish=value;GameLanguage.swedish=value;pref.edit().putBoolean("swedish",value).apply()}
+    var effectsEnabled by mutableStateOf(pref.getBoolean("effects_enabled",true));private set
+    fun chooseEffects(enabled:Boolean){effectsEnabled=enabled;pref.edit().putBoolean("effects_enabled",enabled).apply()}
     var musicEnabled by mutableStateOf(pref.getBoolean("music_enabled",true));private set
     fun setMusic(enabled:Boolean){musicEnabled=enabled;pref.edit().putBoolean("music_enabled",enabled).apply()}
     var devMode by mutableStateOf(devAvailable && pref.getBoolean("dev_mode",false));private set
@@ -78,13 +86,13 @@ private class Save(context:Context) {
         coins=CoinRules.reward(coins,n !in done);done=done+n;assisted=assisted-n;if(hints==0) noHints=noHints+n;if(ms<bestMs) bestMs=ms
         pref.edit().putInt("coins",coins).putStringSet("done",done.map{it.toString()}.toSet()).putStringSet("no_hints",noHints.map{it.toString()}.toSet()).putLong("best_ms",bestMs).putStringSet("assisted",assisted.map{it.toString()}.toSet()).apply()
     }
-    fun reset(){pref.edit().clear().putBoolean("swedish",swedish).putBoolean("music_enabled",musicEnabled).apply();done=emptySet();assisted=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();devMode=false}
+    fun reset(){pref.edit().clear().putBoolean("swedish",swedish).putBoolean("music_enabled",musicEnabled).putBoolean("effects_enabled",effectsEnabled).apply();done=emptySet();assisted=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();devMode=false}
     fun unlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,devMode)
     private fun normalUnlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,false)
     fun resume()=if(normalUnlocked(active)&&active !in done) active else (1..Levels.all.size).firstOrNull{it !in done&&normalUnlocked(it)}?:Levels.all.size
 }
 private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
-@Composable private fun Game() {
+@Composable private fun Game(ready:Boolean) {
     val ctx=LocalContext.current
     val save=remember{Save(ctx.applicationContext)}
     SideEffect{GameLanguage.swedish=save.swedish}
@@ -95,43 +103,44 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP }
     var reset by remember{mutableStateOf(false)}
     BackgroundMusic(save.musicEnabled && !(page==Page.PLAY && (level in 45..46 || MasterRules.usesMicrophone(level))))
     fun open(n:Int){if(save.unlocked(n)){level=n;save.select(n);attempt++;page=Page.PLAY}}
-    BackHandler(page!=Page.HOME){page=if(page==Page.PLAY)Page.LEVELS else Page.HOME}
+    BackHandler(ready&&page!=Page.HOME){page=if(page==Page.PLAY)Page.LEVELS else Page.HOME}
     Surface(Modifier.fillMaxSize(),color=Cream){
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=18.dp,vertical=10.dp)){
             when(page){
                 Page.HOME -> Home(save.done.size,save.coins,{open(save.resume())},{page=Page.LEVELS},{page=Page.ACHIEVEMENTS},{page=Page.SETTINGS},{page=Page.SHOP})
                 Page.LEVELS -> { Header("Choose a door"){page=Page.HOME};LText("CHAPTERS 01–05  /  THINK DIFFERENT",color=Teal,fontWeight=FontWeight.Bold,fontSize=12.sp);Spacer(Modifier.height(9.dp));LText("${save.done.size} of ${Levels.all.size} doors completed",color=Muted);if(save.devMode)LText("DEV MODE • All doors available",color=Teal,fontWeight=FontWeight.Bold,fontSize=12.sp);Spacer(Modifier.height(18.dp));LazyVerticalGrid(columns=GridCells.Fixed(4),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
                     items((1..100).toList()){n->val available=n<=Levels.all.size&&save.unlocked(n);val done=n in save.done
-                        Surface(shape=RoundedCornerShape(14.dp),color=if(done)Teal else if(available)White else Color(0xFFE9E3D8),modifier=Modifier.aspectRatio(.82f).clickable(enabled=available){open(n)}){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){DoorTileIcon(done,available,Modifier.fillMaxWidth(.7f).height(43.dp));LText("%02d".format(n),fontWeight=FontWeight.Bold,color=if(done)Color.White else if(available)Ink else Muted)}}
+                        Surface(shape=RoundedCornerShape(14.dp),color=if(done)Color(0xFFFFDEA0) else if(available)White else Color(0xFFE8D3B7),modifier=Modifier.aspectRatio(.82f).clickable(enabled=available){open(n)}){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){DoorTileIcon(done,available,Modifier.fillMaxWidth(.8f).height(54.dp),handle=n !in setOf(4,9,60));LText("%02d".format(n),fontWeight=FontWeight.Bold,color=if(done||available)Ink else Muted)}}
                     }
                 }}
                 Page.PLAY -> key(level,attempt){ Play(level,save,{page=Page.LEVELS},{attempt++},{if(level<Levels.all.size)open(level+1)else page=Page.ACHIEVEMENTS},{page=Page.SHOP}) }
                 Page.ACHIEVEMENTS -> { Header("Awards"){page=Page.HOME};LText("Small victories. Big brain energy.",color=Muted);Spacer(Modifier.height(15.dp));Achievement("First step","Open your first door",save.done.isNotEmpty());Achievement("Halfway there","Open 10 doors",save.done.size>=10);Achievement("Door master","Open all 100 doors",save.done.size>=100);Achievement("Independent thinker","Solve 5 doors without hints",save.noHints.size>=5);Achievement("Speedster","Solve a door in under 3 seconds",save.bestMs<3000L) }
                 Page.SETTINGS -> { Header("Settings"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                    LText("About",fontSize=24.sp,fontWeight=FontWeight.Black);LText("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);LText("Version 0.7.6 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));LText("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){LText("Contact: t.davor@gmail.com")}
+                    LText("About",fontSize=24.sp,fontWeight=FontWeight.Black);LText("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);LText("Version 0.8.0 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));LText("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){LText("Contact: t.davor@gmail.com")}
                     OutlinedButton(onClick={external(ctx,"https://buymeacoffee.com/wjkrddbhyx")},modifier=Modifier.fillMaxWidth()){LText("☕ Buy me a coffee")}
                     GameUpdateSettings(updater)
                     Spacer(Modifier.height(12.dp));Surface(shape=RoundedCornerShape(14.dp),color=White,modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){LText("Background music",fontWeight=FontWeight.Bold);LText("Soft instrumental soundtrack",fontSize=13.sp,color=Muted)};Switch(checked=save.musicEnabled,onCheckedChange={save.setMusic(it)})}}
+                    Spacer(Modifier.height(10.dp));Surface(shape=RoundedCornerShape(14.dp),color=White,modifier=Modifier.fillMaxWidth()){Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){LText("Sound effects",fontWeight=FontWeight.Bold);LText("Coin and door sounds",fontSize=13.sp,color=Muted)};Switch(checked=save.effectsEnabled,onCheckedChange={save.chooseEffects(it)})}}
                     Spacer(Modifier.height(12.dp));OutlinedButton(onClick={page=Page.SHOP},modifier=Modifier.fillMaxWidth()){LText("Coin shop • ${save.coins} coins")}
                     if(save.devAvailable){Spacer(Modifier.height(12.dp));Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFE6B1),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(12.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){LText("Developer Mode",fontWeight=FontWeight.Bold);LText("All doors unlocked • free hints",fontSize=13.sp,color=Muted)};Switch(checked=save.devMode,onCheckedChange={save.setDeveloperMode(it)})};LText("Debug builds only. Play any door in any order. Test attempts do not change normal progress, achievements or coins. Free hints are temporary.",fontSize=12.sp,color=Muted)}
                     }}
                     OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){LText("Reset progress")};Spacer(Modifier.height(12.dp));LText(if(save.swedish)"Språk" else "Language",fontWeight=FontWeight.Bold);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!save.swedish,onClick={save.chooseLanguage(false)},label={LText("English")},modifier=Modifier.weight(1f));FilterChip(selected=save.swedish,onClick={save.chooseLanguage(true)},label={LText("Svenska")},modifier=Modifier.weight(1f))}
                     if(reset)AlertDialog(onDismissRequest={reset=false},title={LText("Reset everything?")},text={LText("Your completed doors, unlocked hints and earned coins will be reset to the initial 10 coins.")},confirmButton={TextButton(onClick={save.reset();reset=false}){LText("Reset")}},dismissButton={TextButton(onClick={reset=false}){LText("Cancel")}}) }}
-                Page.SHOP -> { Header("Coin shop"){page=Page.HOME};LText("Your balance: ${save.coins} coins",fontSize=24.sp,fontWeight=FontWeight.Bold);LText("Earn one coin for each new door. Hint 1: 2 coins, hint 2: 3 coins, hint 3: 5 coins. All three cost 10 coins.",color=Muted);LText("Solve costs 15 coins minus hints already purchased for that door.",color=Muted);Spacer(Modifier.height(16.dp));listOf("10 coins — $1.99","40 coins — $4.99").forEach{item->Surface(shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)){Column(Modifier.padding(16.dp)){LText(item,fontSize=20.sp,fontWeight=FontWeight.Bold);LText("Planned price • purchases not available in this test build",color=Muted);Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){LText("Coming soon")}}}};LText("No real payments are collected in this version. All doors can be solved without hints.") }
+                Page.SHOP -> { Header("Coin shop"){page=Page.HOME};Row(verticalAlignment=Alignment.CenterVertically){GoldCoinIcon(Modifier.size(37.dp));Spacer(Modifier.width(8.dp));LText("Your balance: ${save.coins} coins",fontSize=24.sp,fontWeight=FontWeight.Bold)};LText("Earn one coin for each new door. Hint 1: 2 coins, hint 2: 3 coins, hint 3: 5 coins. All three cost 10 coins.",color=Muted);LText("Solve costs 15 coins minus hints already purchased for that door.",color=Muted);Spacer(Modifier.height(16.dp));listOf("10 coins — $1.99","40 coins — $4.99").forEach{item->Surface(shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)){Column(Modifier.padding(16.dp)){LText(item,fontSize=20.sp,fontWeight=FontWeight.Bold);LText("Planned price • purchases not available in this test build",color=Muted);Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){LText("Coming soon")}}}};LText("No real payments are collected in this version. All doors can be solved without hints.") }
 
             }
         }
     }
-    GameUpdateDialogs(updater)
+    if(ready)GameUpdateDialogs(updater)
 }
 private fun external(ctx:Context,url:String){try{ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}catch(e:Exception){Toast.makeText(ctx,"No app can open this link",Toast.LENGTH_SHORT).show()}}
 @Composable private fun Header(title:String,back:()->Unit){Row(Modifier.fillMaxWidth().padding(bottom=18.dp),verticalAlignment=Alignment.CenterVertically){TextButton(onClick=back){LText("‹  Back")};LText(title,fontSize=21.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f),textAlign=TextAlign.End)}}
 @Composable private fun Home(done:Int,coins:Int,play:()->Unit,levels:()->Unit,achieve:()->Unit,settings:()->Unit,shop:()->Unit){
     Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){LText("KUTIJA  /  PUZZLE LAB",fontWeight=FontWeight.Bold,fontSize=11.sp,color=Muted);TextButton(onClick=settings){LText("Settings ⚙")}}
-        TextButton(onClick=shop){LText("● $coins coins",color=Teal,fontWeight=FontWeight.Bold)};Spacer(Modifier.weight(.35f));LText("100",fontSize=84.sp,fontWeight=FontWeight.Black,color=Ink,lineHeight=80.sp);LText("DOORS",fontSize=45.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp);LText("THINK DIFFERENT",fontWeight=FontWeight.Bold,letterSpacing=3.sp,color=Teal,fontSize=14.sp)
-        Spacer(Modifier.height(20.dp));Box(Modifier.size(126.dp,155.dp).background(Ink,RoundedCornerShape(15.dp)).padding(8.dp),contentAlignment=Alignment.CenterStart){Box(Modifier.fillMaxSize().background(Gold,RoundedCornerShape(9.dp)));Box(Modifier.fillMaxHeight().fillMaxWidth(.65f).background(Teal,RoundedCornerShape(7.dp)).border(3.dp,Ink,RoundedCornerShape(7.dp)),contentAlignment=Alignment.CenterEnd){LText("●",color=Gold,modifier=Modifier.padding(8.dp))}}
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){CoinPill(coins,shop);TextButton(onClick=settings){LText("Settings ⚙")}}
+        Spacer(Modifier.weight(.24f));LText("100",fontSize=76.sp,fontWeight=FontWeight.Black,color=Color(0xFFB36B17),lineHeight=76.sp);LText("DOORS",fontSize=43.sp,fontWeight=FontWeight.Black,color=Ink,letterSpacing=3.sp);LText("THINK DIFFERENT",fontWeight=FontWeight.Bold,letterSpacing=2.sp,color=Teal,fontSize=13.sp)
+        Spacer(Modifier.height(12.dp));DoorScene(solved=true,hasKey=false,modifier=Modifier.fillMaxWidth().weight(1.6f))
         Spacer(Modifier.height(20.dp));LText("The obvious answer is rarely the answer.",color=Muted,textAlign=TextAlign.Center);Spacer(Modifier.weight(.5f));LText("$done / ${Levels.all.size} doors completed",color=Teal,fontWeight=FontWeight.Bold,fontSize=13.sp);LinearProgressIndicator(progress={done/Levels.all.size.toFloat()},modifier=Modifier.fillMaxWidth().padding(top=8.dp,bottom=20.dp));Button(onClick=play,modifier=Modifier.fillMaxWidth().height(55.dp),shape=RoundedCornerShape(16.dp)){LText(if(done==0)"START PLAYING  →" else "CONTINUE  →",fontWeight=FontWeight.Black,fontSize=16.sp)};Spacer(Modifier.height(9.dp));Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){OutlinedButton(onClick=levels,modifier=Modifier.weight(1f)){LText("All doors",fontSize=13.sp,maxLines=1)};OutlinedButton(onClick=achieve,modifier=Modifier.weight(1f)){LText("Awards",fontSize=13.sp,maxLines=1)}};Spacer(Modifier.height(10.dp));LText("100 playable doors • five chapters",color=Muted,fontSize=12.sp)
     }
 }
@@ -141,12 +150,27 @@ private fun external(ctx:Context,url:String){try{ctx.startActivity(Intent(Intent
     var solved by remember{mutableStateOf(false)};var showHint by remember{mutableStateOf(false)};var hintCount by remember{mutableIntStateOf(save.hints[n]?:0)};var showCoins by remember{mutableStateOf(false)};val firstSolve=remember{n !in save.done};var showSolve by remember{mutableStateOf(false)};var assistedSolve by remember{mutableStateOf(false)};var paidSolve by remember{mutableIntStateOf(0)};var solveError by remember{mutableStateOf(false)}
     fun revealHint():Boolean {if(hintCount>=3)return true;if(save.devMode){hintCount++;return true};if(save.buyHint(n)){hintCount=save.hints[n]?:hintCount;return true};return false}
     val started=remember{android.os.SystemClock.elapsedRealtime()}
-    fun complete(){if(!solved){solved=true;save.win(n,hintCount,android.os.SystemClock.elapsedRealtime()-started)}}
+    var reward by remember{mutableStateOf(false)};var flight by remember{mutableFloatStateOf(1f)};var victoryReady by remember{mutableStateOf(false)}
+    var rootPos by remember{mutableStateOf(Offset.Zero)};var source by remember{mutableStateOf(Offset.Zero)};var destination by remember{mutableStateOf(Offset.Zero)}
+    LaunchedEffect(solved){if(solved){
+        val duration=if(reward)1200L else 400L
+        val startFrame=withFrameNanos{it}
+        var elapsed=0L
+        while(elapsed<duration){elapsed=withFrameNanos{((it-startFrame)/1_000_000L).coerceAtMost(duration)};if(reward)flight=elapsed.toFloat()/duration}
+        if(reward&&save.effectsEnabled){val tone=runCatching{ToneGenerator(AudioManager.STREAM_MUSIC,28)}.getOrNull();if(tone!=null)try{tone.startTone(ToneGenerator.TONE_PROP_ACK,120);delay(140)}finally{tone.release()}}
+        victoryReady=true
+    }}
+    fun complete(){if(!solved){reward=firstSolve&&!save.devMode;flight=if(reward)0f else 1f;save.win(n,hintCount,android.os.SystemClock.elapsedRealtime()-started);solved=true}}
+    Box(Modifier.fillMaxSize().onGloballyPositioned{rootPos=it.positionInRoot()}){
     Column(Modifier.fillMaxSize()){
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){TextButton(onClick=back){LText("‹ Doors")};Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){LText("DOOR %02d".format(n),fontWeight=FontWeight.Black,fontSize=19.sp);LText("CHAPTER %02d".format((n-1)/20+1),fontSize=10.sp,color=Muted)};TextButton(onClick=retry){LText("↻ Reset")}}
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){TextButton(onClick=back,enabled=!solved){LText("‹ Doors")};Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){LText("DOOR %02d".format(n),fontWeight=FontWeight.Black,fontSize=19.sp);LText("CHAPTER %02d".format((n-1)/20+1),fontSize=10.sp,color=Muted)};TextButton(onClick=retry,enabled=!solved){LText("↻ Reset")}}
         LinearProgressIndicator(progress={n/Levels.all.size.toFloat()},modifier=Modifier.fillMaxWidth());Spacer(Modifier.height(10.dp));LText(data.clue,fontSize=20.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth());Spacer(Modifier.height(8.dp))
-        if(MasterRules.steps(n).isNotEmpty()) MasterRoom(n,Modifier.fillMaxWidth().weight(1f),solved){answer->val before=puzzle.masterStage;if(puzzle.act(Action.MASTER,answer))complete();puzzle.masterStage>before} else if(n>=61) MindRoom(n,Modifier.fillMaxWidth().weight(1f),solved){answer->if(puzzle.act(Action.MIND,answer)){complete();true}else false} else if(n>=41) DeviceRoom(n,Modifier.fillMaxWidth().weight(1f),solved){if(puzzle.act(Action.DEVICE))complete()} else AndroidView(factory={if(n<=20) PuzzleRoom(it,puzzle,::complete) else PhysicalRoom(it,puzzle,::complete)},modifier=Modifier.fillMaxWidth().weight(1f),update={it.invalidate()})
-        Row(Modifier.fillMaxWidth().padding(top=9.dp),verticalAlignment=Alignment.CenterVertically){OutlinedButton(onClick={if(hintCount>0){showHint=true}else if(revealHint()){showHint=true}else showCoins=true},enabled=!solved,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)){LText(if(hintCount==0)if(save.devMode)"✦ Hint · FREE" else "✦ Hint · ${CoinRules.hintCost(1)}" else "✦ Hints $hintCount/3",fontSize=13.sp,maxLines=1)};Spacer(Modifier.width(4.dp));OutlinedButton(onClick={showSolve=true},enabled=!solved,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)){LText(if(save.solveCost(n)==0)"Solve · FREE" else "Solve · ${save.solveCost(n)}",fontSize=13.sp,maxLines=1)};Spacer(Modifier.weight(1f));TextButton(onClick=shop,contentPadding=PaddingValues(horizontal=6.dp,vertical=4.dp)){LText("● ${save.coins}",fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1)}}
+        Box(Modifier.fillMaxWidth().weight(1f).onGloballyPositioned{source=it.positionInRoot()+Offset(it.size.width*.5f,it.size.height*.33f)}){
+        if(MasterRules.steps(n).isNotEmpty()) MasterRoom(n,Modifier.fillMaxSize(),solved){answer->val before=puzzle.masterStage;if(puzzle.act(Action.MASTER,answer))complete();puzzle.masterStage>before} else if(n>=61) MindRoom(n,Modifier.fillMaxSize(),solved){answer->if(puzzle.act(Action.MIND,answer)){complete();true}else false} else if(n>=41) DeviceRoom(n,Modifier.fillMaxSize(),solved){if(puzzle.act(Action.DEVICE))complete()} else AndroidView(factory={if(n<=20) PuzzleRoom(it,puzzle,::complete) else PhysicalRoom(it,puzzle,::complete)},modifier=Modifier.fillMaxSize(),update={it.invalidate()})
+        }
+        Row(Modifier.fillMaxWidth().padding(top=9.dp),verticalAlignment=Alignment.CenterVertically){OutlinedButton(onClick={if(hintCount>0){showHint=true}else if(revealHint()){showHint=true}else showCoins=true},enabled=!solved,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)){LText(if(hintCount==0)if(save.devMode)"✦ Hint · FREE" else "✦ Hint · ${CoinRules.hintCost(1)}" else "✦ Hints $hintCount/3",fontSize=13.sp,maxLines=1)};Spacer(Modifier.width(4.dp));OutlinedButton(onClick={showSolve=true},enabled=!solved,contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)){LText(if(save.solveCost(n)==0)"Solve · FREE" else "Solve · ${save.solveCost(n)}",fontSize=13.sp,maxLines=1)};Spacer(Modifier.weight(1f));CoinPill(if(reward&&flight<1f)save.coins-1 else save.coins,{if(!solved)shop()},modifier=Modifier.onGloballyPositioned{destination=it.positionInRoot()+Offset(it.size.width*.25f,it.size.height*.5f)},highlight=reward&&flight>.82f)}
+    }
+    if(reward&&flight<1f)RewardFlight(flight,source-rootPos,destination-rootPos,Modifier.matchParentSize())
     }
     if(showSolve&&!solved){
         val cost=save.solveCost(n)
@@ -167,5 +191,5 @@ private fun external(ctx:Context,url:String){try{ctx.startActivity(Intent(Intent
     if(solveError)AlertDialog(onDismissRequest={solveError=false},title={LText("Could not open door")},text={LText("Your progress could not be saved. Try again.")},confirmButton={TextButton(onClick={solveError=false}){LText("OK")}})
     if(showHint&&!solved){AlertDialog(onDismissRequest={showHint=false},title={LText("Hint $hintCount / 3")},text={Column{data.hints.take(hintCount).forEachIndexed{i,h->LText("${i+1}. $h",modifier=Modifier.padding(bottom=8.dp))};LText("Balance: ${save.coins} coins",color=Muted)}},confirmButton={TextButton(onClick={if(hintCount<3){if(!revealHint()){showHint=false;showCoins=true}}else showHint=false}){LText(if(hintCount<3)if(save.devMode)"Next hint · FREE" else "Next hint · ${CoinRules.hintCost(hintCount+1)} coins" else "Close")}},dismissButton={TextButton(onClick={showHint=false}){LText("Back to door")}})}
     if(showCoins)AlertDialog(onDismissRequest={showCoins=false},title={LText("Not enough coins")},text={LText("The next hint costs ${CoinRules.hintCost(hintCount+1)} coins. You have ${save.coins}. Try this puzzle without a hint or revisit the coin shop.")},confirmButton={TextButton(onClick={showCoins=false;shop()}){LText("Coin shop")}},dismissButton={TextButton(onClick={showCoins=false}){LText("Keep trying")}})
-    if(solved){Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false)){Surface(color=White,shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){LText("✦",fontSize=52.sp,color=Teal);LText(if(n==100&&!save.devMode&&save.done.size==100)"ALL DOORS OPEN!" else "DOOR OPEN!",fontSize=27.sp,fontWeight=FontWeight.Black);Spacer(Modifier.height(8.dp));LText(if(assistedSolve)"Opened with Solve." else data.win,textAlign=TextAlign.Center,color=Muted);LText(if(save.devMode)"DEV TEST • No progress or coins changed" else if(assistedSolve)if(paidSolve>0)"−$paidSolve coins • no reward" else "Opened • no reward" else if(firstSolve)"+1 coin • ${save.coins} total" else "Already completed • no extra coin",color=Teal,fontWeight=FontWeight.Bold);Spacer(Modifier.height(17.dp));Button(onClick=next,modifier=Modifier.fillMaxWidth()){LText(if(n==100)"View awards" else "Next door  →")};TextButton(onClick=back){LText("All doors")}}}}}
+    if(solved&&victoryReady){Dialog(onDismissRequest={},properties=DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false)){Surface(color=White,shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){LText("✦",fontSize=52.sp,color=Teal);LText(if(n==100&&!save.devMode&&save.done.size==100)"ALL DOORS OPEN!" else "DOOR OPEN!",fontSize=27.sp,fontWeight=FontWeight.Black);Spacer(Modifier.height(8.dp));LText(if(assistedSolve)"Opened with Solve." else data.win,textAlign=TextAlign.Center,color=Muted);LText(if(save.devMode)"DEV TEST • No progress or coins changed" else if(assistedSolve)if(paidSolve>0)"−$paidSolve coins • no reward" else "Opened • no reward" else if(firstSolve)"+1 coin • ${save.coins} total" else "Already completed • no extra coin",color=Teal,fontWeight=FontWeight.Bold);Spacer(Modifier.height(17.dp));Button(onClick=next,modifier=Modifier.fillMaxWidth()){LText(if(n==100)"View awards" else "Next door  →")};TextButton(onClick=back){LText("All doors")}}}}}
 }

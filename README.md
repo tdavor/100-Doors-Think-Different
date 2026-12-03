@@ -95,3 +95,7 @@ All eight microphone rooms use 100 ms PCM windows, an 800 ms ambient calibration
 ## Language audit (0.7.6)
 
 All 100 level clues and 300 hints plus interactive prompts, device labels, options, logic-circuit lines and updater messages were audited. Explicit Swedish translations replace partial circuit phrase substitutions. Canonical answer IDs remain in English; intentionally English word/cipher puzzles retain their necessary tokens, with Swedish explanations. A JVM test checks every active MasterStep text and the level-42 circuit.
+
+## Fantasy Edition (0.8.0)
+
+Native illustrated wooden doors, stone arches, gold highlights and a warm color scheme unify home, door grid and puzzle rooms. The launch screen lasts 1500 ms plus 500 ms dissolve; it uses vector art offline, and automatically prefers an optional approved GIF at `app/src/main/assets/splash.gif`. First-time genuine wins retain the existing +1 coin reward; the persisted balance updates immediately, while the coin pill animates and displays the previous balance until the coins arrive. Solve, replays and developer mode do not award coins. Sound effects can be disabled independently.

@@ -13,6 +13,8 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Sound effects" to "Ljudeffekter",
+    "Coin and door sounds" to "Mynt- och dörrljud",
     "Signing key differs. Android cannot install this update over the current version." to "APK-filens signeringsnyckel matchar inte den installerade appen. Uppdateringen stoppades.",
     "APK integrity check failed" to "APK-filens integritetskontroll misslyckades.",
     "A is ON." to "A är på.",

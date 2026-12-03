@@ -31,6 +31,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private val paper = Color.rgb(255, 247, 226); private val gold = Color.rgb(249, 193, 91)
     private val red = Color.rgb(225, 85, 91); private val white = Color.WHITE
     private var opened = false
+    private var openedAt=0L
     init { isClickable = true; contentDescription = tr("Interactive puzzle room. Use hints for instructions.") }
     private fun finish(action: Action) {
         if (puzzle.act(action)) { performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onSolved() }
@@ -67,14 +68,13 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private fun line(c:Canvas,x:Float,y:Float,a:Float,b:Float,color:Int,width:Float=3f) { p.color=color;p.strokeWidth=width;p.strokeCap=Paint.Cap.ROUND;c.drawLine(x,y,a,b,p) }
     private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float=18f,color:Int=ink,bold:Boolean=true) { p.color=color;p.style=Paint.Style.FILL;p.textSize=size;p.typeface=if(bold) Typeface.create("sans-serif",Typeface.BOLD) else Typeface.create("sans-serif",Typeface.NORMAL);p.textAlign=Paint.Align.CENTER;c.drawText(tr(s),x,y,p) }
     private fun door(c:Canvas,x:Float=100f,y:Float=60f,w:Float=160f,h:Float=244f, open:Boolean=false, knob:Boolean=true) {
-        box(c,x-8,y-8,x+w+8,y+h+8,ink,18f)
-        box(c,x,y,x+w,y+h,Color.rgb(24,41,55),10f)
-        if (open) { box(c,x+8,y+7,x+w-8,y+h-5,gold,9f); text(c,"✦",x+w*.68f,y+h*.54f,39f,white); box(c,x+2,y+5,x+w*.30f,y+h-2,teal,7f) }
-        else { box(c,x,y,x+w,y+h,teal,10f); box(c,x+w*.12f,y+h*.09f,x+w*.88f,y+h*.43f,Color.rgb(72,177,154),9f); box(c,x+w*.12f,y+h*.56f,x+w*.88f,y+h*.91f,Color.rgb(34,130,119),9f); if(knob) { circle(c,x+w*.82f,y+h*.5f,w*.046f,gold); circle(c,x+w*.82f,y+h*.5f,w*.019f,paper) } }
+        val q=if(!open)0f else if(puzzle.solved){if(openedAt==0L)openedAt=SystemClock.uptimeMillis();((SystemClock.uptimeMillis()-openedAt)/380f).coerceIn(0f,1f)}else 1f
+        FantasyArt.door(c,x,y,w,h,q,knob)
+        if(puzzle.solved&&q<1f)postInvalidateOnAnimation()
     }
     private fun key(c:Canvas,x:Float=180f,y:Float=356f) { circle(c,x-25,y,17f,ink);circle(c,x-25,y,13f,gold);circle(c,x-25,y,6f,paper);box(c,x-13,y-5,x+30,y+5,ink,3f);box(c,x-12,y-3,x+28,y+3,gold,2f);box(c,x+9,y,x+15,y+12,gold,2f);box(c,x+22,y,x+28,y+11,gold,2f) }
     private fun button(c:Canvas,label:String,l:Float,t:Float,r:Float,b:Float,color:Int) { box(c,l,t+5,r,b+5,ink,16f);box(c,l,t,r,b,color,16f);text(c,label,(l+r)/2,(t+b)/2+6,19f,white) }
-    private fun room(c:Canvas) { box(c,0f,0f,360f,440f,paper,22f);box(c,0f,315f,360f,440f,Color.rgb(235,219,192),18f);line(c,0f,315f,360f,315f,Color.rgb(214,191,156),2f); for(i in 0..5) line(c,i*80f-40f,440f,180f+(i-3)*45f,315f,Color.rgb(220,201,170),1.5f) }
+    private fun room(c:Canvas) { FantasyArt.room(c,360f,440f,315f/440f) }
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         scale = min(width/360f,height/440f).coerceAtLeast(.01f); ox=(width-360*scale)/2; oy=(height-440*scale)/2

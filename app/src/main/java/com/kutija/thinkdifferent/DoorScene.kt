@@ -1,6 +1,9 @@
 package com.kutija.thinkdifferent
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -23,6 +26,7 @@ import kotlin.math.min
 /** One vector room: the drawn lock is also the key's actual drop target. */
 @Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,breathProp:String?=null,breathProgress:Float=0f,airflow:Float=0f,turns:Float=0f,onKey:()->Unit={}){
     val done by rememberUpdatedState(onKey)
+    val opening by animateFloatAsState(if(solved)1f else 0f,animationSpec=tween(380),label="door opening")
     var keyPosition by remember(hasKey){mutableStateOf<Offset?>(null)}
     val density=LocalDensity.current.density
     val interaction=if(hasKey&&!solved) Modifier.pointerInput(hasKey,solved){
@@ -41,24 +45,10 @@ import kotlin.math.min
     }else Modifier
     Canvas(modifier.then(interaction).semantics{contentDescription=tr(if(solved)"Open door" else if(hasKey)"Locked door and key in inventory tray" else "Locked door")}){
         val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C);val teal=Color(0xFF247E70)
-        drawRoundRect(Color(0xFFF7E9CD),cornerRadius=CornerRadius(15.dp.toPx()))
-        drawRect(Color(0xFFDCC49D),Offset(0f,size.height*.77f),Size(size.width,size.height*.23f))
-        val h=size.height*.68f;val w=min(size.width*.42f,h*.63f);val x=(size.width-w)/2;val y=size.height*.09f;val b=6.dp.toPx()
-        drawRoundRect(ink,Offset(x-b,y-b),Size(w+2*b,h+2*b),CornerRadius(10.dp.toPx()))
-        drawRoundRect(if(solved)gold else teal,Offset(x,y),Size(w,h),CornerRadius(5.dp.toPx()))
-        if(solved)drawRoundRect(teal,Offset(x,y),Size(w*.3f,h),CornerRadius(5.dp.toPx()))
-        else{
-            drawRoundRect(Color(0xFF55AB98),Offset(x+w*.11f,y+h*.09f),Size(w*.78f,h*.33f),CornerRadius(4.dp.toPx()))
-            drawRoundRect(Color(0xFF1E6A62),Offset(x+w*.11f,y+h*.60f),Size(w*.78f,h*.31f),CornerRadius(4.dp.toPx()))
-            val lock=Offset(x+w*.82f,y+h*.52f)
-            drawCircle(gold,8.dp.toPx(),lock);drawCircle(ink,2.4.dp.toPx(),lock)
-        }
-        // Wall shelves and lamps establish a real room, not a font glyph.
-        for(side in listOf(.13f,.87f)){
-            val px=size.width*side
-            drawRoundRect(ink,Offset(px-16.dp.toPx(),size.height*.32f),Size(32.dp.toPx(),5.dp.toPx()),CornerRadius(2.dp.toPx()))
-            drawCircle(gold,8.dp.toPx(),Offset(px,size.height*.25f))
-        }
+        val h=size.height*.68f;val w=min(size.width*.42f,h*.63f);val x=(size.width-w)/2;val y=size.height*.09f
+        val canvas=drawContext.canvas.nativeCanvas
+        FantasyArt.room(canvas,size.width,size.height)
+        FantasyArt.door(canvas,x,y,w,h,opening)
         if(breathProp!=null&&breathProp!="PAPER"&&!solved){drawBreathProp(breathProp,breathProgress,airflow,turns)}
         if(paperProgress!=null&&!solved){
             // Distinct cream sheets with folded corners, ink lines and shadows.

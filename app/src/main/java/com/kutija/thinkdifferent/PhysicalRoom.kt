@@ -15,6 +15,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     private val sensorLevels=setOf(26,27,28,29,34,35,40)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     private val ink=Color.rgb(35,52,73);private val teal=Color.rgb(44,155,137);private val gold=Color.rgb(249,193,91);private val red=Color.rgb(225,85,91);private val cream=Color.rgb(255,247,226)
+    private var openedAt=0L
     private var scale=1f;private var ox=0f;private var oy=0f
     private var dx=0f;private var dy=0f;private var xNow=0f;private var yNow=0f;private var down=0L
     private var lastTap=0L;private var taps=0;private var order=0;private var span=0f;private var multi=false
@@ -45,9 +46,11 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     private fun key(c:Canvas,x:Float,y:Float){dot(c,x-20,y,15f,gold);dot(c,x-20,y,6f,ink);line(c,x-5,y,x+27,y,gold);line(c,x+18,y,x+18,y+12,gold)}
     override fun onDraw(c:Canvas){
         super.onDraw(c);scale=min(width/360f,height/440f).coerceAtLeast(.01f);ox=(width-360*scale)/2;oy=(height-440*scale)/2;c.save();c.translate(ox,oy);c.scale(scale,scale)
-        rect(c,0f,0f,360f,440f,cream);rect(c,0f,315f,360f,440f,Color.rgb(235,219,192))
-        rect(c,92f,52f,268f,312f,ink);rect(c,100f,60f,260f,304f,if(puzzle.solved)gold else teal)
-        if(!puzzle.solved){rect(c,114f,75f,246f,155f,Color.rgb(72,177,154));rect(c,114f,198f,246f,290f,Color.rgb(34,130,119));dot(c,232f,181f,9f,gold)}else label(c,"✦",180f,192f,65f)
+        FantasyArt.room(c,360f,440f,315f/440f)
+        if(puzzle.solved&&openedAt==0L)openedAt=SystemClock.uptimeMillis()
+        val q=if(puzzle.solved)((SystemClock.uptimeMillis()-openedAt)/380f).coerceIn(0f,1f) else 0f
+        FantasyArt.door(c,100f,60f,160f,244f,q)
+        if(puzzle.solved&&q<1f)postInvalidateOnAnimation()
         when(n){
             21,39->label(c,if(n==21)"KNOCK KNOCK" else "KNOCK × 3",180f,370f)
             22->label(c,"HOLD",180f,370f)
