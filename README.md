@@ -64,7 +64,7 @@ Use the same password for key and store. Re-run Android CI after configuration. 
 
 ## Build
 
-Use JDK 17, Android SDK Platform 36 and Gradle 8.11.1. The minimum Android version is 8.0 (API 26). Open the folder in Android Studio and select a compatible local Gradle installation (this source package does not include the Gradle wrapper binary). Or run:
+Use JDK 17, Android SDK Platform 36 and Gradle 8.13. The minimum Android version is 8.0 (API 26). Open the folder in Android Studio and select a compatible local Gradle installation (this source package does not include the Gradle wrapper binary). Or run:
 
     gradle :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
 
@@ -123,3 +123,7 @@ AdMob production ads are deliberately not active. The shop displays a disabled o
 ## Rewarded ad sandbox (0.9.1)
 
 Debug APK uses Google Mobile Ads SDK 25.5.0 and UMP 4.0.0 with Google's official demo application and rewarded unit IDs only. The optional shop control requests privacy consent before loading, then requires an explicit Watch action. A completed SDK reward callback grants 2 coins, max 3 times per local day; dismissal alone grants nothing. Release AAB has no ads SDK and no live ads. To enable monetization later, supply your AdMob App ID and rewarded ad unit ID, configure Privacy & messaging, determine audience/age treatment and complete store disclosures and device testing. No credentials or live advertising IDs are required for testing.
+
+### Build compatibility fix (0.9.1)
+
+Google Mobile Ads 25.5.0 contains Kotlin 2.3 metadata. The build toolchain is aligned to Kotlin/Compose compiler 2.3.10, Android Gradle Plugin 8.13.2 (R8 8.13.19) and Gradle 8.13, retaining Java 17 and compile/target SDK 36. See https://developer.android.com/build/releases/agp-8-13-0-release-notes and https://kotlinlang.org/docs/gradle-configure-project.html. The persistent signing identity and test-only advertising configuration remain unchanged.
