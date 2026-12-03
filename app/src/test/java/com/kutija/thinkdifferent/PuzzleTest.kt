@@ -144,6 +144,21 @@ class PuzzleTest {
             }
         }
     }
+    @Test fun workshopMechanisms(){
+        for(n in 41..100){
+            val pipes=WorkshopRules.pipes(n)
+            assertFalse(WorkshopRules.pipesSolved(pipes,pipes.start));assertTrue(WorkshopRules.pipesSolved(pipes,pipes.solution))
+            val laser=WorkshopRules.laser(n);assertFalse(WorkshopRules.ray(laser,laser.start).won);assertTrue(WorkshopRules.ray(laser,laser.solution).won)
+            val rings=WorkshopRules.rings(n);assertFalse(WorkshopRules.ringsSolved(rings,rings.start));assertTrue(WorkshopRules.ringsSolved(rings,rings.target))
+            val balance=WorkshopRules.balance(n);assertTrue(WorkshopRules.balanceSolved(balance,balance.solution));assertFalse(WorkshopRules.balanceSolved(balance,emptySet()))
+            val recipe=WorkshopRules.recipe(n);assertEquals(recipe.result,WorkshopRules.combine(recipe,recipe.parts));assertNull(WorkshopRules.combine(recipe,emptySet()))
+            for((index,step) in MasterRules.steps(n).withIndex()){
+                if(step.kind in setOf("pipes","laser","rings","balance","combine")){
+                    assertEquals(3,StageHints.forStage(n,index,false).size);assertEquals(3,StageHints.forStage(n,index,true).size)
+                }
+            }
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

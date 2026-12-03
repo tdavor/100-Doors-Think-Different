@@ -86,7 +86,20 @@ object MasterRules {
         100 to listOf(MasterStep("Something in the room responds to more than touch.", "FAN", "blow", "blow", listOf()), MasterStep("Something in the room responds to more than touch.", "LIGHT", "dark", "dark", listOf()), MasterStep("The circuit must obey every rule.", "A and C match.\nA differs from B.\nB matches D.\nE ON.\nExactly three ON.", "switch", "B|D|E", listOf("A", "B", "C", "D", "E")), MasterStep("The sliding tiles form a picture.", "Arrange the numbered tiles in order, leaving the empty space last.", "slide", "slide", listOf()), MasterStep("Connect the matching terminals.", "", "wire", "wire", listOf()), MasterStep("One last thing…", "", "key", "key", listOf()))
     )
     private val advancedKinds=setOf("gears","deduce","grid","lights","slide","route","jug","river")
+    private val workshop=mapOf(44 to "rings",45 to "combine",48 to "laser",52 to "combine",55 to "balance",59 to "pipes",62 to "combine",64 to "rings",67 to "balance",69 to "combine",72 to "balance",75 to "combine",79 to "combine",84 to "pipes",85 to "laser",87 to "rings",90 to "laser",92 to "pipes",95 to "combine",98 to "rings",100 to "laser")
     fun steps(level:Int):List<MasterStep> {
+        val original=baseSteps(level)
+        val kind=workshop[level]?:return original
+        val prompt=when(kind){
+            "pipes"->"The water circuit is broken."
+            "laser"->"A beam must reach its receiver."
+            "rings"->"The rings obey the engraved sums."
+            "balance"->"The two pans must balance."
+            else->"Two objects can become something useful."
+        }
+        return original.dropLast(1)+MasterStep(prompt,"",kind,kind)+original.last()
+    }
+    private fun baseSteps(level:Int):List<MasterStep> {
         val raw=rooms[level].orEmpty()
         if(level<41||raw.isEmpty())return raw
         val original=raw.map{step->if(step.kind=="lights")step.copy(display="Turn all the lamps off.") else step}

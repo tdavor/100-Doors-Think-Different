@@ -145,3 +145,7 @@ Advanced route boards use 5×5 or 6×6 layouts, ordered checkpoints, decoy paths
 ## 0.9.5 – unlimited gear moves
 
 All linked-gear challenges, including secret rooms and boss doors, allow unlimited rotations. The move counter is informational only; Undo and Reset remain available. Linked-neighbour rotations, starting difficulty and simultaneous alignment requirements are unchanged. Other puzzle mechanics are unchanged.
+
+## 0.10.0 – Workshop expansion, phase 1
+
+21 existing later doors gain new deterministic mechanisms: rotating pipe connections with leak checks, mirror-beam tracing, concentric numeric rings with simultaneous equations, draggable balance weights, and collecting/combining two inventory objects. No rotation or time limit for the new boards. Three paid hint tiers retain the existing per-door prices, now showing hints for the current lock stage; purchased tiers remain available for other stages of the same door. English/Swedish UI. Pure rule tests validate generated solutions and new hints. Story, additional gesture puzzles, tangram, sliding blocks, endless/challenge modes, weekly challenges and full mid-board autosave are separate later work.
