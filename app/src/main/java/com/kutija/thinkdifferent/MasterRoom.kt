@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -27,7 +28,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-@Composable fun MasterRoom(n:Int,modifier:Modifier,solved:Boolean,onAnswer:(String)->Boolean){
+@Composable fun MasterRoom(n:Int,modifier:Modifier,solved:Boolean,onDoorCenter:(Offset)->Unit={},onAnswer:(String)->Boolean){
     val steps=remember(n){MasterRules.steps(n)}
     var index by remember(n){mutableIntStateOf(0)}
     val currentStage=index
@@ -52,7 +53,7 @@ import kotlin.math.roundToInt
     BoxWithConstraints(modifier){
         val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else if(step.kind=="blow")(maxHeight*.58f).coerceIn(110.dp,260.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
-        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),handle=n!=60,onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
         LText("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
         key(n,index){

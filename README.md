@@ -99,3 +99,5 @@ All 100 level clues and 300 hints plus interactive prompts, device labels, optio
 ## Fantasy Edition (0.8.0)
 
 Native illustrated wooden doors, stone arches, gold highlights and a warm color scheme unify home, door grid and puzzle rooms. The launch screen lasts 1500 ms plus 500 ms dissolve; it uses vector art offline, and automatically prefers an optional approved GIF at `app/src/main/assets/splash.gif`. First-time genuine wins retain the existing +1 coin reward; the persisted balance updates immediately, while the coin pill animates and displays the previous balance until the coins arrive. Solve, replays and developer mode do not award coins. Sound effects can be disabled independently.
+
+Coin counter is now in the top-right of the play screen, and actual door center positions are used as flight origins. The opening begins first; reward coins leave the door 250 ms later. No changes to the reward amount.

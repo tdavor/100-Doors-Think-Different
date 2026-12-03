@@ -166,13 +166,14 @@ object FantasyArt {
 }
 
 @Composable fun RewardFlight(progress:Float,origin:Offset,target:Offset,modifier:Modifier=Modifier){
-    if(progress>=1f)return
+    if(progress<=0f||progress>=1f)return
     Canvas(modifier){
         val c=drawContext.canvas.nativeCanvas
         val t=progress.coerceIn(0f,1f)
         // Several visual sparks/coins converge, but the economy awards exactly ONE coin.
         for(i in 0..3){
             val q=((t-i*.045f)/.84f).coerceIn(0f,1f)
+            if(t<i*.045f)continue
             val a=(q*q*(3f-2f*q))
             val spread=(i-1.5f)*size.width*.15f*sin(q*PI).toFloat()
             val x=origin.x+(target.x-origin.x)*a+spread
