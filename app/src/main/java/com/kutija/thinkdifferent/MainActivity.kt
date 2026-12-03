@@ -65,6 +65,14 @@ internal class Save(context:Context) {
     var wheelDays by mutableStateOf(pref.getStringSet("wheel_days",emptySet())!!.toSet());private set
     var found by mutableStateOf(pref.getStringSet("hidden_coins",emptySet())!!.mapNotNull{it.toIntOrNull()}.toSet());private set
     var secrets by mutableStateOf(pref.getStringSet("secret_rooms",emptySet())!!.mapNotNull{it.toIntOrNull()}.toSet());private set
+    var adRewards by mutableStateOf(pref.getStringSet("ad_rewards",emptySet())!!.mapNotNull{val p=it.split("=");if(p.size==2){p[1].toIntOrNull()?.let{v->p[0] to v}}else null}.toMap());private set
+    fun adRemaining(date:java.time.LocalDate)=if(devMode)0 else (3-(adRewards[date.toString()]?:0)).coerceAtLeast(0)
+    internal fun grantTestAdReward(date:java.time.LocalDate):Boolean {
+        if(adRemaining(date)==0)return false
+        val next=adRewards+(date.toString() to ((adRewards[date.toString()]?:0)+1));val balance=addCoins(2)
+        if(!pref.edit().putStringSet("ad_rewards",next.map{(k,v)->"$k=$v"}.toSet()).putInt("coins",balance).commit())return false
+        adRewards=next;coins=balance;return true
+    }
     var playMs by mutableLongStateOf(pref.getLong("play_ms",0L));private set
     var tries by mutableIntStateOf(pref.getInt("tries",0));private set
     private fun addCoins(amount:Int):Int=(coins.toLong()+amount).coerceAtMost(1_000_000L).toInt()
@@ -104,7 +112,7 @@ internal class Save(context:Context) {
         fun arr(values:Collection<*>)=org.json.JSONArray(values.toList())
         return j.put("done",arr(done)).put("assisted",arr(assisted)).put("noHints",arr(noHints)).put("bestMs",bestMs)
             .put("active",active).put("coins",coins).put("hints",org.json.JSONObject(hints.mapKeys{it.key.toString()}))
-            .put("daily",arr(daily)).put("wheelDays",arr(wheelDays)).put("found",arr(found)).put("secrets",arr(secrets)).put("playMs",playMs).put("tries",tries)
+            .put("adRewards",org.json.JSONObject(adRewards)).put("daily",arr(daily)).put("wheelDays",arr(wheelDays)).put("found",arr(found)).put("secrets",arr(secrets)).put("playMs",playMs).put("tries",tries)
             .put("swedish",swedish).put("music",musicEnabled).put("effects",effectsEnabled).toString(2)
     }
     fun restore(data:String):Boolean {
@@ -116,17 +124,18 @@ internal class Save(context:Context) {
             val nd=intSet("done",1..100);val na=intSet("assisted",1..100);val nh=intSet("noHints",1..100);require(nd.containsAll(na)&&nd.containsAll(nh))
             val nc=j.getInt("coins");val level=j.getInt("active");val best=j.getLong("bestMs");require(nc in 0..1_000_000&&level in 1..100&&best>=0)
             val h=j.getJSONObject("hints");val hm=h.keys().asSequence().associate{key->key.toInt().also{require(it in 1..100)} to h.getInt(key).also{require(it in 1..3)}}
+            val ad=j.optJSONObject("adRewards")?:org.json.JSONObject();require(ad.length()<=40000);val newAd=ad.keys().asSequence().associate{key->java.time.LocalDate.parse(key).toString() to ad.getInt(key).also{require(it in 1..3)}}
             val ndaily=dates("daily");val nwheel=dates("wheelDays");val nf=intSet("found",1..100);val ns=intSet("secrets",1..5);require(AdventureRules.hiddenDoors.containsAll(nf)&&ns.all{AdventureRules.secretUnlocked(it,nd)})
             val time=j.getLong("playMs");val attempts=j.getInt("tries");require(time in 0..Long.MAX_VALUE/2&&attempts in 0..1_000_000)
             val sv=j.getBoolean("swedish");val mus=j.getBoolean("music");val eff=j.getBoolean("effects")
             fun stringSet(v:Set<Int>)=v.map{it.toString()}.toSet()
             require(pref.edit().putStringSet("done",stringSet(nd)).putStringSet("assisted",stringSet(na)).putStringSet("no_hints",stringSet(nh)).putLong("best_ms",best).putInt("active",level).putInt("coins",nc)
-                .putStringSet("purchased_hints",hm.map{(k,v)->"$k:$v"}.toSet()).putStringSet("daily",ndaily).putStringSet("wheel_days",nwheel).putStringSet("hidden_coins",stringSet(nf)).putStringSet("secret_rooms",stringSet(ns)).putLong("play_ms",time).putInt("tries",attempts).putBoolean("swedish",sv).putBoolean("music_enabled",mus).putBoolean("effects_enabled",eff).putBoolean("dev_mode",false).commit())
-            done=nd;assisted=na;noHints=nh;bestMs=best;active=level;coins=nc;hints=hm;daily=ndaily;wheelDays=nwheel;found=nf;secrets=ns;playMs=time;tries=attempts;swedish=sv;GameLanguage.swedish=sv;musicEnabled=mus;effectsEnabled=eff;devMode=false
+                .putStringSet("purchased_hints",hm.map{(k,v)->"$k:$v"}.toSet()).putStringSet("ad_rewards",newAd.map{(k,v)->"$k=$v"}.toSet()).putStringSet("daily",ndaily).putStringSet("wheel_days",nwheel).putStringSet("hidden_coins",stringSet(nf)).putStringSet("secret_rooms",stringSet(ns)).putLong("play_ms",time).putInt("tries",attempts).putBoolean("swedish",sv).putBoolean("music_enabled",mus).putBoolean("effects_enabled",eff).putBoolean("dev_mode",false).commit())
+            done=nd;assisted=na;noHints=nh;bestMs=best;active=level;coins=nc;hints=hm;daily=ndaily;adRewards=newAd;wheelDays=nwheel;found=nf;secrets=ns;playMs=time;tries=attempts;swedish=sv;GameLanguage.swedish=sv;musicEnabled=mus;effectsEnabled=eff;devMode=false
             true
         }.getOrDefault(false)
     }
-    fun reset(){pref.edit().clear().putBoolean("swedish",swedish).putBoolean("music_enabled",musicEnabled).putBoolean("effects_enabled",effectsEnabled).apply();done=emptySet();assisted=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();daily=emptySet();wheelDays=emptySet();found=emptySet();secrets=emptySet();playMs=0L;tries=0;devMode=false}
+    fun reset(){pref.edit().clear().putBoolean("swedish",swedish).putBoolean("music_enabled",musicEnabled).putBoolean("effects_enabled",effectsEnabled).apply();done=emptySet();assisted=emptySet();noHints=emptySet();bestMs=Long.MAX_VALUE;active=1;coins=CoinRules.START;hints=emptyMap();adRewards=emptyMap();daily=emptySet();wheelDays=emptySet();found=emptySet();secrets=emptySet();playMs=0L;tries=0;devMode=false}
     fun unlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,devMode)
     private fun normalUnlocked(n:Int)=DoorAccess.allowed(n,Levels.all.size,done,false)
     fun resume()=if(normalUnlocked(active)&&active !in done) active else (1..Levels.all.size).firstOrNull{it !in done&&normalUnlocked(it)}?:Levels.all.size
@@ -157,7 +166,7 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP, ADVE
                 Page.PLAY -> key(level,attempt){ Play(level,save,{page=Page.LEVELS},{attempt++},{if(level<Levels.all.size)open(level+1)else page=Page.ACHIEVEMENTS},{page=Page.SHOP}) }
                 Page.ACHIEVEMENTS -> { Header("Awards"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){LText("Small victories. Big brain energy.",color=Muted);Spacer(Modifier.height(15.dp));Achievement("First step","Open your first door",save.done.isNotEmpty());Achievement("Halfway there","Open 10 doors",save.done.size>=10);Achievement("Door master","Open all 100 doors",save.done.size>=100);Achievement("Independent thinker","Solve 5 doors without hints",save.noHints.size>=5);Achievement("Speedster","Solve a door in under 3 seconds",save.bestMs<3000L);AdventureStats(save);ShareProgress(save) } }
                 Page.SETTINGS -> { Header("Settings"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                    LText("About",fontSize=24.sp,fontWeight=FontWeight.Black);LText("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);LText("Version 0.9.0 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));LText("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){LText("Contact: t.davor@gmail.com")}
+                    LText("About",fontSize=24.sp,fontWeight=FontWeight.Black);LText("100 Doors: Think Different",fontSize=19.sp,fontWeight=FontWeight.Bold);LText("Version 0.9.1 • Kutija",color=Muted);Spacer(Modifier.height(12.dp));LText("A playful offline puzzle game. No lives, no energy, no account.");TextButton(onClick={external(ctx,"mailto:t.davor@gmail.com")}){LText("Contact: t.davor@gmail.com")}
                     OutlinedButton(onClick={external(ctx,"https://buymeacoffee.com/wjkrddbhyx")},modifier=Modifier.fillMaxWidth()){LText("☕ Buy me a coffee")}
                     GameUpdateSettings(updater)
                     BackupControls(save)
@@ -169,7 +178,7 @@ private enum class Page { HOME, LEVELS, PLAY, ACHIEVEMENTS, SETTINGS, SHOP, ADVE
                     }}
                     OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){LText("Reset progress")};Spacer(Modifier.height(12.dp));LText(if(save.swedish)"Språk" else "Language",fontWeight=FontWeight.Bold);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!save.swedish,onClick={save.chooseLanguage(false)},label={LText("English")},modifier=Modifier.weight(1f));FilterChip(selected=save.swedish,onClick={save.chooseLanguage(true)},label={LText("Svenska")},modifier=Modifier.weight(1f))}
                     if(reset)AlertDialog(onDismissRequest={reset=false},title={LText("Reset everything?")},text={LText(if(save.swedish)"Alla framsteg, ledtrådar, mynt och bonusar återställs. Du börjar med 10 mynt." else "All progress, hints, coins and bonus claims will be reset. You start with 10 coins.")},confirmButton={TextButton(onClick={save.reset();reset=false}){LText("Reset")}},dismissButton={TextButton(onClick={reset=false}){LText("Cancel")}}) }}
-                Page.SHOP -> { Header("Coin shop"){page=Page.HOME};Row(verticalAlignment=Alignment.CenterVertically){GoldCoinIcon(Modifier.size(37.dp));Spacer(Modifier.width(8.dp));LText("Your balance: ${save.coins} coins",fontSize=24.sp,fontWeight=FontWeight.Bold)};LText("Earn one coin for each new door and five for each boss door. Hints cost 2, 3 and 5 coins.",color=Muted);LText("Solve costs 15 coins minus hints already purchased for that door.",color=Muted);Spacer(Modifier.height(16.dp));listOf("10 coins — $1.99","40 coins — $4.99").forEach{item->Surface(shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)){Column(Modifier.padding(16.dp)){LText(item,fontSize=20.sp,fontWeight=FontWeight.Bold);LText("Planned price • purchases not available in this test build",color=Muted);Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){LText("Coming soon")}}}};LText("No real payments are collected in this version. All doors can be solved without hints.");RewardedAdsEntry(save) }
+                Page.SHOP -> { Header("Coin shop"){page=Page.HOME};Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){Row(verticalAlignment=Alignment.CenterVertically){GoldCoinIcon(Modifier.size(37.dp));Spacer(Modifier.width(8.dp));LText("Your balance: ${save.coins} coins",fontSize=24.sp,fontWeight=FontWeight.Bold)};LText("Earn one coin for each new door and five for each boss door. Hints cost 2, 3 and 5 coins.",color=Muted);LText("Solve costs 15 coins minus hints already purchased for that door.",color=Muted);Spacer(Modifier.height(16.dp));listOf("10 coins — $1.99","40 coins — $4.99").forEach{item->Surface(shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)){Column(Modifier.padding(16.dp)){LText(item,fontSize=20.sp,fontWeight=FontWeight.Bold);LText("Planned price • purchases not available in this test build",color=Muted);Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){LText("Coming soon")}}}};LText("No real payments are collected in this version. All doors can be solved without hints.");RewardedAdsEntry(save) } }
 
             }
         }

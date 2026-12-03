@@ -119,3 +119,7 @@ The repository is public. Debug builds no longer require a GitHub account or per
 Five chapter-specific environments and original ambient variations; boss doors 20/40/60/80/100 include mechanical wiring or gear puzzles and award five coins on first genuine completion. Daily challenges, hidden coins, secret rooms, collection, daily bonus, statistics, sharing and local backup are built into the adventure/settings screens. No three-star rating system.
 
 AdMob production ads are deliberately not active. The shop displays a disabled optional-rewarded-ad entry; live integration requires the publisher's AdMob app ID, rewarded ad unit ID and privacy/consent setup. The game has no ad SDK/network requests for ads in this build. The local backup is user-editable and intended for personal offline progress, not a tamper-proof paid-currency ledger.
+
+## Rewarded ad sandbox (0.9.1)
+
+Debug APK uses Google Mobile Ads SDK 25.5.0 and UMP 4.0.0 with Google's official demo application and rewarded unit IDs only. The optional shop control requests privacy consent before loading, then requires an explicit Watch action. A completed SDK reward callback grants 2 coins, max 3 times per local day; dismissal alone grants nothing. Release AAB has no ads SDK and no live ads. To enable monetization later, supply your AdMob App ID and rewarded ad unit ID, configure Privacy & messaging, determine audience/age treatment and complete store disclosures and device testing. No credentials or live advertising IDs are required for testing.

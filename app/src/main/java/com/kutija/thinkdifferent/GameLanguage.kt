@@ -506,7 +506,7 @@ private val SwedishLevels=listOf(
     Level("Trasig bro","Den kortaste vägen är blockerad.",listOf("Väggarna är solida.","Flytta bara mellan angränsande rutor.","Följ vägen från S till E och dra nyckeln till låset."),"Dörren är din!"),
     Level("Dammigt skåp","Skåpet har inte öppnats på åratal.",listOf("Luft kan ta bort dammet.","De synliga symbolerna växlar mellan två former.","Blås försiktigt, välj triangel, cirkel, triangel."),"Dörren är din!"),
     Level("Rytmlådan","Lådan minns ett mönster.",listOf("Titta innan symbolerna försvinner.","Behåll ordningen även vid upprepningar.","Upprepa cirkel, kvadrat, cirkel, triangel."),"Dörren är din!"),
-    Level("Tyngdkraftslås","En lös vikt blockerar mekanismen.",listOf("Tyngdkraften flyttar vikten.","Nå båda ändarna innan kretsen öppnas.","Luta åt båda håll och slå på endast A och C."),"Dörren är din!"),
+    Level("Tyngdkraftslås","En lös vikt blockerar mekanismen.",listOf("Tyngdkraften flyttar vikten.","Nå båda ändarna innan kretsen öppnas.","Luta åt båda håll, slå på A och C, rikta in kugghjulen mot de gröna markeringarna och dra nyckeln."),"Dörren är din!"),
     Level("Batteridetektiv","Batteriet väljer facket.",listOf("Använd den sparade batterinivån.","Dela nivån i fyra lika intervall.","Välj rätt batteriintervall och följ kompassordningen."),"Dörren är din!"),
     Level("Strömkälla","En liten kontakt styr kretsen.",listOf("Kontrollera laddningsstatusen vid start.","Välj ansluten eller frånkopplad.","Välj status och slå sedan på A och C."),"Dörren är din!"),
     Level("Timmen","Klockan väljer ett arbetspass.",listOf("Dygnet delas i fyra sextimmarspass.","Använd timmen vid start för att välja intervall.","Välj rätt pass och ställ klockan på 7.30."),"Dörren är din!"),
@@ -526,7 +526,7 @@ private val SwedishLevels=listOf(
     Level("Skärmform","Ramen matchar telefonen.",listOf("Jämför bredd och höjd.","Välj hög, bred eller kvadratisk.","Välj formen och lös skjutpusslet."),"Dörren är din!"),
     Level("Nattuggla","Telefonen har en utseendeinställning.",listOf("Spelets färger är inte svaret.","Använd systemets ljusa eller mörka tema vid start.","Välj temat och avslöja hörnet."),"Dörren är din!"),
     Level("Flygläge","Radiopanelen har en brytare.",listOf("Kontrollera flygläget vid start.","Du behöver inte ändra inställningarna.","Välj status och slå på A och D."),"Dörren är din!"),
-    Level("Vindvalvet","Valvet saknar handtag.",listOf("Fläkten behöver luft.","Luften avslöjar tre regler.","Blås försiktigt och slå på endast B, D och E."),"Dörren är din!"),
+    Level("Vindvalvet","Valvet saknar handtag.",listOf("Fläkten behöver luft.","Luften avslöjar tre regler.","Blås försiktigt, slå på B, D och E, anslut kablarna med samma färg och dra nyckeln."),"Dörren är din!"),
     Level("Färgbedrägeri","Etiketterna vilseleder.",listOf("Bläck och ord säger olika saker.","Läs bläckets färg, inte ordet.","Välj blå för det blå ordet RÖD och upprepa motsatta pilar."),"Dörren är din!"),
     Level("Det udda föremålet","Bara en form passar i det runda hålet.",listOf("Räkna hörnen.","Cirkeln saknar hörn.","Välj cirkeln och använd magneten på stålnyckeln."),"Dörren är din!"),
     Level("Kakelväggen","Bilden har delats i rutor.",listOf("Bara en ruta bredvid den tomma platsen kan flyttas.","Flytta rutorna till rätt ordning.","Lös skjutpusslet och dra nyckeln till låset."),"Dörren är din!"),
@@ -546,7 +546,7 @@ private val SwedishLevels=listOf(
     Level("Minnesblixt","Valvet minns det du glömmer.",listOf("Titta på hela mönstret.","Upprepade symboler räknas också.","Upprepa triangel, romb, cirkel, triangel, kvadrat."),"Dörren är din!"),
     Level("Museiföremålet","Fyra montrar innehåller ett äkta föremål.",listOf("Använd etiketterna tillsammans.","Det äkta föremålet är inte i A eller D.","C är en kopia, välj B och dra ledningen."),"Dörren är din!"),
     Level("Omvänd nyckel","Rör inte den uppenbara utgången.",listOf("Nyckeln gömmer sig bakom en lockfågel.","Titta på den lilla etiketten under utgången.","Hitta den dolda ledtråden, använd rätt verktyg på metallspärren och dra nyckeln till låset."),"Dörren är din!"),
-    Level("Dold kompass","Norr är inte där du förväntar dig.",listOf("Flytta telefonen för att frigöra nålen.","Kompassens inskription är omvänd.","Luta vänster och höger, vänd sedan norr, väst, söder, öst."),"Dörren är din!"),
+    Level("Dold kompass","Norr är inte där du förväntar dig.",listOf("Flytta telefonen för att frigöra nålen.","Kompassens inskription är omvänd.","Luta vänster och höger, vänd norr, väst, söder, öst, rikta in kugghjulen och dra nyckeln."),"Dörren är din!"),
     Level("Låssmeden","Nyckelskåpet har fyra kopplade brytare.",listOf("Bara en kombination uppfyller alla ledtrådar.","A och C skiljer sig, B matchar C, D är på och tre är på.","Slå på B, C och D, lös sedan skjutpusslet."),"Dörren är din!"),
     Level("Falskt vittne","Tre misstänkta vaktar nyckeln.",listOf("Bara ett påstående är sant.","Pröva alla tre platser, två påståenden är sanna för A eller B.","Välj C där bara C:s påstående är sant och följ vägen."),"Dörren är din!"),
     Level("Tyst storm","Väderkvarnen vaktar en mekanism.",listOf("Bladen behöver luft.","Mönstret upprepas i grupper om tre.","Blås, upprepa cirkel, romb, kvadrat, cirkel, romb och lös lamporna."),"Dörren är din!"),
@@ -566,7 +566,7 @@ private val SwedishLevels=listOf(
     Level("Flodövergången","Tre föremål får inte lämnas tillsammans.",listOf("Geten får inte lämnas med kålen eller vargen.","Ta geten först och återvänd ensam.","Get, ensam, varg, get tillbaka, kål, ensam, get. Följ sedan vägen."),"Dörren är din!"),
     Level("Dold luftsluss","Luftslussen har två mekaniska skydd.",listOf("Ett reagerar på luft, det andra på mörker.","Bara två brytare ska vara på när skydden öppnats.","Blås, mörklägg, aktivera C och D och dra nyckeln till låset."),"Dörren är din!"),
     Level("Sista kassaskåpet","Skåpet har tre olika mekanismer.",listOf("Bygg först om skjutpusslet.","Kretsen har en unik kombination.","Lös skjutpusslet, aktivera A, C, E och följ vägen."),"Dörren är din!"),
-    Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare och en lagad mosaik.","Blås, mörklägg, aktivera B, D, E, lös mosaiken och dra nyckeln."),"Dörren är din!")
+    Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare, en lagad mosaik och matchande kablar.","Blås, mörklägg, aktivera B, D, E, lös mosaiken, anslut matchande kablar och dra nyckeln."),"Dörren är din!")
 )
 fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level=if(swedish)SwedishLevels[n-1] else Levels[n]
 fun tr(s:String):String = translate(s,GameLanguage.swedish)
