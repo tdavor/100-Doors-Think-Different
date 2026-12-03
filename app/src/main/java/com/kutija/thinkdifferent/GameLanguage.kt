@@ -670,17 +670,12 @@ private val SwedishLevels=listOf(
     Level("Sista kassaskåpet","Skåpet har tre olika mekanismer.",listOf("Bygg först om skjutpusslet.","Kretsen har en unik kombination.","Lös skjutpusslet, aktivera A, C, E och följ vägen."),"Dörren är din!"),
     Level("Tänk annorlunda","Den sista dörren är tyst, mörk och låst.",listOf("En vindpust väcker den och mörker avslöjar panelen.","Mekanismen kräver tre rätta brytare, en lagad mosaik och matchande kablar.","Blås försiktigt nära mikrofonen i cirka 1,5 sekunder, mörklägg, aktivera B, D, E, lös mosaiken, anslut matchande kablar och dra nyckeln."),"Dörren är din!")
 )
+private val singleNames=mapOf("sequence" to "Symbol order","collect" to "Picture collection","clock" to "Clock lock","wire" to "Wire lock","blow" to "Hidden movement","tilt" to "Gravity lock","faceup" to "Gravity seal","facedown" to "Hidden seal","choice" to "Logic lock","tool" to "Tool lock","expand" to "Little door","shake" to "Loose mechanism","rotate" to "Compass lock","switch" to "Switchboard","route" to "Path lock","memorySequence" to "Memory lock","gears" to "Linked gears","grid" to "Number grid","deduce" to "Secret code","frost" to "Frozen seals","rings" to "Number rings","combine" to "Workshop","lights" to "Linked lamps","dual" to "Twin seals","dark" to "Shadow lock","near" to "Hidden sensor","balance" to "Balance scale","slide" to "Sliding mosaic","tangram" to "Tangram seal","pipes" to "Water circuit","laser" to "Mirror maze","blocks" to "Blocked exit","jug" to "Water measure")
+private val singleNamesSv=mapOf("sequence" to "Symbolordning","collect" to "Bildsamling","clock" to "Klocklås","wire" to "Kabellås","blow" to "Dold rörelse","tilt" to "Gravitationslås","faceup" to "Gravitationssigill","facedown" to "Dolt sigill","choice" to "Logiklås","tool" to "Verktygslås","expand" to "Liten dörr","shake" to "Lös mekanism","rotate" to "Kompasslås","switch" to "Strömbrytare","route" to "Väglås","memorySequence" to "Minneslås","gears" to "Kopplade kugghjul","grid" to "Sifferrutnät","deduce" to "Hemlig kod","frost" to "Frusna sigill","rings" to "Sifferringar","combine" to "Verkstad","lights" to "Kopplade lampor","dual" to "Dubbla sigill","dark" to "Skugglås","near" to "Dold sensor","balance" to "Balansvåg","slide" to "Skjutmosaik","tangram" to "Tangramsigill","pipes" to "Vattenkrets","laser" to "Spegellabyrint","blocks" to "Blockerad utgång","jug" to "Vattenmått")
 fun localizedLevel(n:Int,swedish:Boolean=GameLanguage.swedish):Level{
     val base=if(swedish)SwedishLevels[n-1] else Levels[n]
-    val steps=MasterRules.steps(n)
-    val extras=steps.mapNotNull{step->when(step.kind){
-        "gears"->if(swedish)"Kugghjulen är kopplade: grannhjulen vrids åt motsatt håll. Arbeta från markeringarna bakåt och använd Ångra vid behov." else "Gears are linked: neighbours rotate in the opposite direction. Work backwards from the marks and use Undo if needed."
-        "deduce"->if(swedish)"Jämför varje kodrad. Exakt betyder rätt siffra på rätt plats; felplacerad betyder rätt siffra på fel plats." else "Compare every code row. Exact means right digit in the right position; misplaced means right digit in the wrong position."
-        "grid"->if(swedish)"Fyll i saknade siffror utan upprepning i någon rad eller kolumn. Börja där flest siffror redan finns." else "Fill missing numbers without repeats in any row or column. Start where the most numbers are already given."
-        "route"->if(n>=41)if(swedish)"Gå via numrerade kontrollpunkter i ordning och räkna exakt rätt antal steg." else "Visit the numbered checkpoints in order, counting the exact required steps." else null
-        else->null
-    }}.distinct()
-    return if(extras.isEmpty())base else base.copy(hints=base.hints.take(2)+listOf(base.hints.last()+" "+extras.joinToString(" ")))
+    val step=MasterRules.steps(n).firstOrNull()?:return base
+    return base.copy(name=(if(swedish)singleNamesSv else singleNames)[step.kind]?:base.name,clue=translate(step.prompt,swedish))
 }
 fun tr(s:String):String = translate(s,GameLanguage.swedish)
 fun translate(s:String,swedish:Boolean):String {

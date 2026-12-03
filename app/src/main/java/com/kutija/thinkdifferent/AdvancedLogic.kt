@@ -26,7 +26,7 @@ object AdvancedLogic {
     }
     fun gears(level:Int):GearPuzzle{
         val rng=Random(level*12371+37)
-        val count=if(level<61)3 else 4
+        val count=if(level<81)3 else 4
         val target=List(count){rng.nextInt(8)}
         val dist=distances(target)
         val requested=when{level<=20->4;level<=40->5;level<=60->6;level<=80->8;else->10}
@@ -85,7 +85,7 @@ object AdvancedLogic {
         add(emptyList());return result
     }
     fun grid(level:Int):GridPuzzle{
-        val n=if(level<61)3 else 4
+        val n=if(level<81)3 else 4
         val rng=Random(level*9967+29);val all=latinSquares(n)
         val solution=all[rng.nextInt(all.size)];val given=solution.toMutableList()
         for(i in given.indices.shuffled(rng)){

@@ -56,8 +56,7 @@ import kotlin.math.roundToInt
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
         DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),handle=n!=60,world=AdventureRules.world(n),onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
         if(n in AdventureRules.bosses)LText("BOSS DOOR",fontWeight=FontWeight.Black,color=Color(0xFF885022),fontSize=12.sp)
-        LText("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
-        LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
+
         key(n,index){
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 if(step.kind=="key"){

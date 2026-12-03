@@ -85,44 +85,16 @@ object MasterRules {
         99 to listOf(MasterStep("The sliding tiles form a picture.", "Arrange the numbered tiles in order, leaving the empty space last.", "slide", "slide", listOf()), MasterStep("The circuit must obey every rule.", "A matches C.\nB is OFF.\nD differs from E.\nE ON.\nThree ON.", "switch", "A|C|E", listOf("A", "B", "C", "D", "E")), MasterStep("A route has to be opened.", "Find the path from S to E. Avoid the dark walls.", "route", "route", listOf()), MasterStep("One last thing…", "", "key", "key", listOf())),
         100 to listOf(MasterStep("Something in the room responds to more than touch.", "FAN", "blow", "blow", listOf()), MasterStep("Something in the room responds to more than touch.", "LIGHT", "dark", "dark", listOf()), MasterStep("The circuit must obey every rule.", "A and C match.\nA differs from B.\nB matches D.\nE ON.\nExactly three ON.", "switch", "B|D|E", listOf("A", "B", "C", "D", "E")), MasterStep("The sliding tiles form a picture.", "Arrange the numbered tiles in order, leaving the empty space last.", "slide", "slide", listOf()), MasterStep("Connect the matching terminals.", "", "wire", "wire", listOf()), MasterStep("One last thing…", "", "key", "key", listOf()))
     )
-    private val advancedKinds=setOf("gears","deduce","grid","lights","slide","route","jug","river")
-    private val workshop=mapOf(44 to "rings",45 to "combine",48 to "laser",52 to "combine",55 to "balance",59 to "pipes",62 to "combine",64 to "rings",67 to "balance",69 to "combine",72 to "balance",75 to "combine",79 to "combine",84 to "pipes",85 to "laser",87 to "rings",90 to "laser",92 to "pipes",95 to "combine",98 to "rings",100 to "laser")
-    private val spatial=mapOf(43 to "frost",46 to "blocks",47 to "dual",51 to "expand",53 to "tangram",56 to "blocks",58 to "dual",61 to "tangram",63 to "expand",65 to "blocks",66 to "dual",68 to "tangram",70 to "frost",71 to "blocks",73 to "expand",74 to "tangram",76 to "dual",77 to "blocks",78 to "tangram",81 to "blocks",82 to "frost",83 to "tangram",86 to "dual",88 to "expand",89 to "blocks",91 to "tangram",93 to "blocks",94 to "dual",96 to "tangram",97 to "blocks",99 to "expand")
-    fun steps(level:Int):List<MasterStep> {
-        val original=workshopSteps(level)
-        val kind=spatial[level]?:return original
-        val prompt=when(kind){
-            "blocks"->"The key is trapped between the blocks."
-            "tangram"->"Seven pieces form the seal."
-            "frost"->"The frozen seals refuse to move."
-            "dual"->"Two halves guard one mechanism."
-            else->"The little door is far too small."
-        }
-        return original.dropLast(1)+MasterStep(prompt,"",kind,kind)+original.last()
-    }
-    private fun workshopSteps(level:Int):List<MasterStep> {
-        val original=baseSteps(level)
-        val kind=workshop[level]?:return original
-        val prompt=when(kind){
-            "pipes"->"The water circuit is broken."
-            "laser"->"A beam must reach its receiver."
-            "rings"->"The rings obey the engraved sums."
-            "balance"->"The two pans must balance."
-            else->"Two objects can become something useful."
-        }
-        return original.dropLast(1)+MasterStep(prompt,"",kind,kind)+original.last()
-    }
-    private fun baseSteps(level:Int):List<MasterStep> {
+    private val selected=mapOf(26 to "blow",27 to "tilt",28 to "faceup",29 to "facedown",30 to "choice",31 to "sequence",32 to "tool",33 to "expand",34 to "shake",35 to "rotate",36 to "switch",37 to "route",38 to "blow",39 to "memorySequence",40 to "gears",41 to "grid",42 to "deduce",43 to "frost",44 to "rings",45 to "combine",46 to "lights",47 to "dual",48 to "dark",49 to "switch",50 to "near",51 to "balance",52 to "combine",53 to "route",54 to "clock",55 to "balance",56 to "grid",57 to "slide",58 to "tangram",59 to "pipes",60 to "rings",61 to "gears",62 to "combine",63 to "slide",64 to "laser",65 to "route",66 to "deduce",67 to "balance",68 to "tangram",69 to "pipes",70 to "lights",71 to "blocks",72 to "route",73 to "grid",74 to "rings",75 to "combine",76 to "deduce",77 to "memorySequence",78 to "laser",79 to "blocks",80 to "gears",81 to "grid",82 to "route",83 to "lights",84 to "pipes",85 to "laser",86 to "deduce",87 to "rings",88 to "gears",89 to "blocks",90 to "route",91 to "jug",92 to "pipes",93 to "lights",94 to "slide",95 to "deduce",96 to "gears",97 to "blocks",98 to "rings",99 to "route",100 to "slide")
+    private val genericPrompts=mapOf("grid" to "The number grid has one solution.","deduce" to "The lock accepts only one code.","gears" to "Align the linked gears with their target marks.","lights" to "Every switch changes its neighbours.","slide" to "The sliding tiles form a picture.","route" to "A route has to be opened.","wire" to "Connect the matching terminals.","pipes" to "The water circuit is broken.","laser" to "A beam must reach its receiver.","rings" to "The rings obey the engraved sums.","balance" to "The two pans must balance.","combine" to "Two objects can become something useful.","blocks" to "The key is trapped between the blocks.","tangram" to "Seven pieces form the seal.","frost" to "The frozen seals refuse to move.","dual" to "Two halves guard one mechanism.","expand" to "The little door is far too small.","jug" to "Measure four litres without markings.")
+    fun difficulty(level:Int)=((level-1)/20+1).coerceIn(1,5)
+    fun steps(level:Int):List<MasterStep>{
         val raw=rooms[level].orEmpty()
-        if(level<41||raw.isEmpty())return raw
-        val original=raw.map{step->if(step.kind=="lights")step.copy(display="Turn all the lamps off.") else step}
-        if(original.any{it.kind in advancedKinds})return original
-        val challenge=when(level%3){
-            0->MasterStep("The linked mechanism must align.", "", "gears", "gears")
-            1->MasterStep("The lock accepts only one code.", "", "deduce", "deduce")
-            else->MasterStep("The number grid has one solution.", "", "grid", "grid")
-        }
-        return original.dropLast(1)+challenge+original.last()
+        if(raw.isEmpty())return emptyList()
+        val kind=selected[level]?:raw.first().kind
+        val step=raw.firstOrNull{it.kind==kind}
+            ?:MasterStep(genericPrompts.getValue(kind),"",kind,kind)
+        return listOf(if(kind=="lights")step.copy(display="Turn all the lamps off.") else step)
     }
     fun accepts(level:Int,index:Int,value:String):Boolean = steps(level).getOrNull(index)?.answer?.equals(value.trim(),ignoreCase=true)==true
     fun green(elapsedMs:Long):Boolean = elapsedMs>=0 && elapsedMs%3500L in 2200L..3199L

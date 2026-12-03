@@ -157,3 +157,7 @@ All linked-gear challenges, including secret rooms and boss doors, allow unlimit
 ## 0.11.0 – The Architect's Secret
 
 Ten original bilingual story letters unlock after each consecutive ten completed doors. Collect them under Adventure or Awards; new letters are announced in the victory dialog. Each letter carries one marked word, and the complete hidden message is revealed only after all 100 doors. Completion with purchased Solve counts as normal progression; developer-mode solves do not unlock story fragments. Existing progress and backups automatically grant earned letters; reset removes access. No new purchases, reward currency or separate migration. A new achievement celebrates finding all ten letters. Tests verify all 101 progression states, nonconsecutive completion, both languages and the final message.
+
+## 0.11.1 – one puzzle per door
+
+The 80 master rooms now have exactly one main mechanism; the other 20 native rooms remain single puzzles. No follow-up key drag after a mechanism. Five difficulty bands: introductory 1–20, simple deduction and gestures 21–40, intermediate 41–60, advanced 61–80, hardest 81–100. Four-gear and four-number-grid puzzles are reserved for the last chapter. Existing completed doors, coins, story and purchased hints are retained; hints refer to the current mechanism. Other reusable mechanisms remain in source.

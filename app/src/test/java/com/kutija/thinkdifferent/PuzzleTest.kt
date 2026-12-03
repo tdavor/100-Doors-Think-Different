@@ -22,7 +22,7 @@ class PuzzleTest {
         assertFalse(KeyDragRules.drop(180f,356f,230f,320f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(180f,356f,231f,187f,231f,187f,39f,20f))
         assertTrue(KeyDragRules.drop(273f,330f,231f,187f,231f,187f,39f,20f))
-        assertEquals(80,(1..100).count{MasterRules.steps(it).lastOrNull()?.kind=="key"})
+        assertEquals(80,(1..100).count{MasterRules.steps(it).size==1})
     }
     @Test fun coins(){assertEquals(11,CoinRules.reward(10,true));assertEquals(10,CoinRules.reward(10,false));assertEquals(2,CoinRules.price(0,1));assertEquals(3,CoinRules.price(1,2));assertEquals(5,CoinRules.price(2,3));assertEquals(10,(1..3).sumOf{CoinRules.hintCost(it)});assertEquals(0,CoinRules.price(1,1));assertEquals(0,CoinRules.price(0,3))}
     @Test fun deviceSnapshotAndTiming(){
@@ -34,7 +34,7 @@ class PuzzleTest {
     }
     @Test fun mindTricks(){val solutions=mapOf(61 to "BLUE",62 to "circle",63 to "32",64 to "12",65 to "OPEN",66 to "right",67 to "-4",68 to "circle",69 to "drag",70 to "6",71 to "K",72 to "SAME",73 to "O",74 to "hidden",75 to "erase",76 to "3+3=9",77 to "729",78 to "5",79 to "word",80 to "OPEN");for((n,answer) in solutions){if(MasterRules.steps(n).isNotEmpty())continue;val p=Puzzle(n);assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.MIND,"wrong-answer"));assertTrue(p.act(Action.MIND,answer));assertFalse(p.act(Action.MIND,answer))}}
     @Test fun developerHints(){assertTrue(CoinRules.canReveal(0,0,1,true));assertEquals(0,CoinRules.price(0,1,true));assertFalse(CoinRules.canReveal(0,0,1,false));assertTrue(CoinRules.canReveal(2,0,1,false));assertFalse(CoinRules.canReveal(1,0,1,false));assertFalse(CoinRules.canReveal(0,1,3,true))}
-    @Test fun masterChallenges(){for(n in (1..100).filter{MasterRules.steps(it).isNotEmpty()}){val p=Puzzle(n);val steps=MasterRules.steps(n);assertTrue(steps.size>=2);assertEquals("key",steps.last().kind);assertFalse(p.act(Action.MASTER,"key"));assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.MASTER,"invalid"));assertEquals(0,p.masterStage);steps.forEachIndexed{i,s->assertEquals(i==steps.lastIndex,p.act(Action.MASTER,s.answer));assertEquals(i+1,p.masterStage)};assertTrue(p.solved);assertFalse(p.act(Action.MASTER,steps.last().answer))};assertFalse(MasterRules.green(2199));assertTrue(MasterRules.green(2200));assertFalse(MasterRules.green(3200))}
+    @Test fun masterChallenges(){for(n in (1..100).filter{MasterRules.steps(it).isNotEmpty()}){val p=Puzzle(n);val steps=MasterRules.steps(n);assertEquals(1,steps.size);assertFalse(p.act(Action.MASTER,"key"));assertEquals(3,Levels[n].hints.size);assertFalse(p.act(Action.MASTER,"invalid"));assertEquals(0,p.masterStage);steps.forEachIndexed{i,s->assertEquals(i==steps.lastIndex,p.act(Action.MASTER,s.answer));assertEquals(i+1,p.masterStage)};assertTrue(p.solved);assertFalse(p.act(Action.MASTER,steps.last().answer))};assertFalse(MasterRules.green(2199));assertTrue(MasterRules.green(2200));assertFalse(MasterRules.green(3200))}
     @Test fun developerDoorAccess(){val done=setOf(1,2);assertTrue(DoorAccess.allowed(3,100,done,false));assertFalse(DoorAccess.allowed(100,100,done,false));assertTrue(DoorAccess.allowed(100,100,done,true));assertTrue(DoorAccess.allowed(81,100,emptySet(),true));assertFalse(DoorAccess.allowed(101,100,done,true));assertFalse(DoorAccess.allowed(0,100,done,true));assertFalse(DoorAccess.allowed(81,100,emptySet(),false))}
     @Test fun progressiveHintEconomy(){var balance=CoinRules.START;for(tier in 1..3){assertTrue(CoinRules.canReveal(balance,tier-1,tier,false));balance-=CoinRules.price(tier-1,tier)};assertEquals(0,balance);assertFalse(CoinRules.canReveal(2,1,2,false));assertFalse(CoinRules.canReveal(4,2,3,false));assertTrue(CoinRules.canReveal(3,1,2,false));assertTrue(CoinRules.canReveal(5,2,3,false));for(tier in 1..3){assertTrue(CoinRules.canReveal(0,tier-1,tier,true));assertEquals(0,CoinRules.price(tier-1,tier,true))};assertFalse(CoinRules.canReveal(100,3,4,false));assertFalse(CoinRules.canReveal(100,0,2,false))}
     @Test fun redesignedCoverage(){
@@ -105,7 +105,7 @@ class PuzzleTest {
         assertEquals(5,AdventureRules.reward(20,true));assertEquals(0,AdventureRules.reward(20,false))
         assertEquals(4,AdventureRules.world(100));assertEquals(5,AdventureRules.dailyPattern(d).size)
         assertTrue(AdventureRules.wheel(d) in 1..5);assertFalse(AdventureRules.secretUnlocked(1,emptySet()))
-        for(n in AdventureRules.bosses)assertTrue(MasterRules.steps(n).any{it.kind in setOf("wire","gears")})
+        for(n in AdventureRules.bosses)assertEquals(1,MasterRules.steps(n).size)
     }
     @Test fun advancedPuzzlesAreSolvableAndProgressive(){
         for(n in listOf(20,40,41,60,61,80,81,100)){
@@ -118,7 +118,7 @@ class PuzzleTest {
         assertTrue(AdvancedLogic.gears(100).shortest>AdvancedLogic.gears(40).shortest)
         for(n in 41..100){
             val steps=MasterRules.steps(n)
-            assertTrue("Door $n needs a reasoning board",steps.any{it.kind in setOf("gears","deduce","grid","lights","slide","route","jug","river")})
+            assertEquals("Door $n must have one puzzle",1,steps.size)
             if(steps.any{it.kind=="deduce"}){
                 val p=AdvancedLogic.code(n);assertEquals(listOf(p.secret),AdvancedLogic.codeSolutions(p));assertTrue(p.clues.none{it.digits==p.secret})
             }
@@ -193,6 +193,14 @@ class PuzzleTest {
         assertEquals("The real key was never hidden; you learned to see.",ArchitectStory.finalMessage((1..100).toSet(),false))
         assertEquals("Den verkliga nyckeln var aldrig gömd; du lärde dig se.",ArchitectStory.finalMessage((1..100).toSet(),true))
         for(l in ArchitectStory.letters){assertNotEquals(l.title(false),l.title(true));assertNotEquals(l.body(false),l.body(true));assertTrue(l.word(false).isNotBlank()&&l.word(true).isNotBlank())}
+    }
+    @Test fun singlePuzzleCampaign(){
+        val demanding=setOf("gears","deduce","grid","lights","slide","route","jug","pipes","laser","rings","blocks")
+        for(n in 1..100){
+            assertTrue(MasterRules.steps(n).size<=1)
+            assertEquals((n-1)/20+1,MasterRules.difficulty(n))
+            if(n>=81)assertTrue("Final chapter door $n",MasterRules.steps(n).single().kind in demanding)
+        }
     }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
