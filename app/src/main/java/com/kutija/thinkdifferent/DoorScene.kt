@@ -9,6 +9,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -18,7 +21,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /** One vector room: the drawn lock is also the key's actual drop target. */
-@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,onKey:()->Unit={}){
+@Composable fun DoorScene(solved:Boolean,hasKey:Boolean,modifier:Modifier,paperProgress:Float?=null,onKey:()->Unit={}){
     val done by rememberUpdatedState(onKey)
     var keyPosition by remember(hasKey){mutableStateOf<Offset?>(null)}
     val density=LocalDensity.current.density
@@ -55,6 +58,30 @@ import kotlin.math.min
             val px=size.width*side
             drawRoundRect(ink,Offset(px-16.dp.toPx(),size.height*.32f),Size(32.dp.toPx(),5.dp.toPx()),CornerRadius(2.dp.toPx()))
             drawCircle(gold,8.dp.toPx(),Offset(px,size.height*.25f))
+        }
+        if(paperProgress!=null&&!solved){
+            // Distinct cream sheets with folded corners, ink lines and shadows.
+            val q=paperProgress.coerceIn(0f,1f)
+            val u=1.dp.toPx()
+            val pw=min(size.width*.23f,76*u);val ph=pw*.69f
+            for(i in 0..5){
+                val spread=(i-2.5f)*pw*.31f
+                val direction=if(i%2==0)-1f else 1f
+                val motion=(q*1.35f-i*.065f).coerceIn(0f,1f)
+                val x0=size.width*.50f+spread+direction*motion*size.width*.74f
+                val y0=size.height*.85f+(i%3-1)*ph*.23f-motion*size.height*.25f
+                val alpha=(1f-motion*.70f).coerceIn(0f,1f)
+                rotate((i-2.5f)*12f+direction*motion*90f,Offset(x0,y0)){
+                    val left=x0-pw/2;val top=y0-ph/2;val right=left+pw;val bottom=top+ph;val fold=pw*.20f
+                    val path=Path().apply{moveTo(left,top);lineTo(right-fold,top);lineTo(right,top+fold);lineTo(right,bottom);lineTo(left,bottom);close()}
+                    drawRoundRect(Color(0xFF80684B),Offset(left+2*u,top+3*u),Size(pw,ph),CornerRadius(3*u),alpha=alpha*.32f)
+                    drawPath(path,Color(0xFFFFFEF5),alpha=alpha)
+                    drawPath(path,Color(0xFF9A8B70),alpha=alpha,style=Stroke(1.1*u))
+                    val corner=Path().apply{moveTo(right-fold,top);lineTo(right-fold,top+fold);lineTo(right,top+fold);close()}
+                    drawPath(corner,Color(0xFFD8CCB4),alpha=alpha)
+                    for(line in 1..3)drawLine(Color(0xFF9BA49E),Offset(left+pw*.14f,top+ph*(.19f+line*.16f)),Offset(right-pw*(if(line==3).38f else .18f),top+ph*(.19f+line*.16f)),1.5*u,alpha=alpha)
+                }
+            }
         }
         if(hasKey&&!solved){
             val pos=keyPosition?:Offset(size.width*.5f,size.height*.84f)

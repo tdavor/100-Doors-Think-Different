@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.7.2 — All 100 doors implemented**
+**Version 0.7.3 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -27,6 +27,10 @@ Settings → Language: English or Svenska. The choice is saved, defaulting to Sw
 ## Solve
 
 Open a stuck door for 15 coins, minus the current prices of hints already unlocked for that door (15/13/10/5). Confirmation is required. Solve unlocks progression but grants no coin, hint-free achievement or speed record. Developer mode and already completed doors are free; genuine replays can still earn normal hint-free/speed recognition but no extra coin. The home awards button is labeled Awards / Medaljer.
+
+## Door 9 and Paper Storm (26)
+
+Door 9 now has no handle. Door 26 draws six individual folded paper sheets in the room, which move away progressively with detected breath. The microphone session automatically starts when previously authorized, otherwise offers explicit permission. It has no timeout and stays active until the door opens, except when the app is backgrounded or the player chooses the accessibility alternative. PCM samples are processed locally and discarded; no recordings or network transmission.
 
 ## Background music
 

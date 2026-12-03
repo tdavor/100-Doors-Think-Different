@@ -13,6 +13,15 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Microphone active" to "Mikrofon aktiv",
+    "Microphone active until the door opens." to "Mikrofonen är aktiv tills dörren öppnas.",
+    "Allow microphone access" to "Tillåt mikrofonåtkomst",
+    "Move the papers without touching them." to "Flytta papperen utan att röra dem.",
+    "Move papers (alternative)" to "Flytta papper (alternativ)",
+    "Microphone unavailable. Try again or use the alternative." to "Mikrofonen är inte tillgänglig. Försök igen eller använd alternativet.",
+    "Retry microphone" to "Försök med mikrofonen igen",
+    "Microphone paused while the game is in the background." to "Mikrofonen pausas när spelet är i bakgrunden.",
+    "Paper covers the floor in front of the door" to "Papper täcker golvet framför dörren",
     "Awards" to "Medaljer",
     "View awards" to "Visa medaljer",
     "Solve · FREE" to "Lös · GRATIS",
@@ -381,7 +390,7 @@ private val SwedishLevels=listOf(
     Level("Tryck inte","Följ instruktionerna. Eller inte.",listOf("Vem skrev varningen?","Var lite rebellisk.","Tryck på den röda knappen TRYCK INTE."),"Dörren är din!"),
     Level("Ljusstyrka","Det är lite mörkt här.",listOf("Hitta ett sätt att göra rummet ljusare.","Den lilla solen är ett reglage.","Dra ljusstyrkan hela vägen åt höger."),"Dörren är din!"),
     Level("Fyra porträtt","Något gömmer sig bakom bilderna.",listOf("Titta på alla fyra porträtt.","Varje porträtt döljer en bit av nyckeln.","Tryck på alla fyra i valfri ordning och dra sedan nyckeln."),"Dörren är din!"),
-    Level("Hörnet","Det här är lite besvärligt.",listOf("Glöm inte kanterna.","Titta nere vid golvet till vänster.","Tryck i rummets nedre vänstra hörn."),"Dörren är din!"),
+    Level("Hörnet","Inget handtag. Vad nu?",listOf("Glöm inte kanterna.","Titta nere vid golvet till vänster.","Tryck i rummets nedre vänstra hörn."),"Dörren är din!"),
     Level("Vänta","Gör ingenting.",listOf("Ibland är mindre mer.","Låt bli att röra rummet.","Vänta tio sekunder utan att röra rummet."),"Dörren är din!"),
     Level("Falsk knapp","Tryck bara på ÖPPNA. Enkelt, eller hur?",listOf("Knappen är misstänkt.","Den kanske döljer något.","Dra undan ÖPPNA, tryck på nyckeln och sedan på dörren."),"Dörren är din!"),
     Level("Skaka","Dörren sitter fast!",listOf("Tänk utanför skärmen.","Använd hela telefonen.","Skaka telefonen försiktigt."),"Dörren är din!"),
@@ -398,7 +407,7 @@ private val SwedishLevels=listOf(
     Level("Lyft","Dörren har inga gångjärn.",listOf("Tänk lodrätt.","Flytta den mot taket.","Svep uppåt på dörren."),"Dörren är din!"),
     Level("Källaren","Utgången finns nedanför.",listOf("Uppåt är inte enda vägen.","Dra dörren mot golvet.","Svep nedåt på dörren."),"Dörren är din!"),
     Level("Tre vänner","Tre är en folkmassa.",listOf("Det finns tre knappar.","Använd tre fingrar samtidigt.","Tryck på alla tre knappar samtidigt."),"Dörren är din!"),
-    Level("Pappersstorm","Något prasslar bakom papperet.",listOf("Papper är lätt.","En vindpust kan flytta det utan beröring.","Aktivera mikrofonen, blås försiktigt och använd nyckeln."),"Dörren är din!"),
+    Level("Pappersstorm","Något prasslar bakom papperet.",listOf("Papper är lätt.","En vindpust kan flytta det utan beröring.","Blås försiktigt mot mikrofonen tills papperen försvinner och använd nyckeln."),"Dörren är din!"),
     Level("Rullande kula","Kanalen slutar i en fälla.",listOf("Tyngdkraften är ditt verktyg.","Flytta kulan till båda ändarna av röret.","Luta vänster och höger, välj sedan högerpil och vänsterpil."),"Dörren är din!"),
     Level("Sovande kassaskåp","Kassaskåpet gillar inte att hållas.",listOf("Ett bord kan hjälpa.","Lägg skärmen uppåt på en plan yta.","Lägg telefonen med skärmen uppåt, välj kudden och använd nyckeln."),"Dörren är din!"),
     Level("Blyg spegel","Spegeln vägrar visa sin hemlighet.",listOf("Den kanske vill vara ifred.","Vänd skärmen nedåt.","Vänd telefonen nedåt, välj sedan kvadrat, cirkel, triangel."),"Dörren är din!"),
