@@ -23,7 +23,7 @@ import kotlin.math.*
         val c=Offset(size.width/2,size.height/2);val r=size.width*.45f
         drawCircle(ink,r,c,style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
         for(i in 0..11){val a=i*PI/6-PI/2;drawCircle(ink,2.dp.toPx(),Offset(c.x+cos(a).toFloat()*r*.87f,c.y+sin(a).toFloat()*r*.87f))}
-        val a=hour*PI/6+minute*PI/72-PI/2;val b=minute*PI/6-PI/2
+        val a=hour*PI/6+(minute%12)*PI/72-PI/2;val b=minute*PI/6-PI/2
         drawLine(ink,c,Offset(c.x+cos(a).toFloat()*r*.55f,c.y+sin(a).toFloat()*r*.55f),4.dp.toPx(),StrokeCap.Round)
         drawLine(teal,c,Offset(c.x+cos(b).toFloat()*r*.82f,c.y+sin(b).toFloat()*r*.82f),3.dp.toPx(),StrokeCap.Round)
     }
@@ -36,6 +36,7 @@ import kotlin.math.*
     var mask by remember(n,kind){mutableIntStateOf(EscapeLogic.lampStart(n))}
     var tiles by remember(n,kind){mutableStateOf(EscapeLogic.slidingStart(n))}
     var river by remember(n,kind){mutableIntStateOf(0)}
+    var jug by remember(n,kind){mutableStateOf(0 to 0)}
     var path by remember(n,kind){mutableStateOf(listOf(0))}
     var warning by remember(n,kind){mutableStateOf("")}
     var complete by remember(n,kind){mutableStateOf(false)}
@@ -66,6 +67,23 @@ import kotlin.math.*
                     },contentAlignment=Alignment.Center){Text(when(i){0->"S";15->"E";else->if(i in path)"•" else ""},fontWeight=FontWeight.Bold,color=Color.White)}
                 }}}
             }
+            "jug"->{
+                Text("Leave exactly 4 L in the large jug.",fontSize=13.sp)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Bottom){
+                    for((amount,capacity) in listOf(jug.first to 5,jug.second to 3)){
+                        Column(horizontalAlignment=Alignment.CenterHorizontally){
+                            Box(Modifier.width(64.dp).height((capacity*20).dp).background(Color(0xFFD8C6A7),RoundedCornerShape(8.dp)),contentAlignment=Alignment.BottomCenter){
+                                if(amount>0)Box(Modifier.fillMaxWidth().fillMaxHeight(amount.toFloat()/capacity).background(teal,RoundedCornerShape(bottomStart=8.dp,bottomEnd=8.dp)))
+                                Text("$amount L",fontWeight=FontWeight.Bold,color=if(amount>0)Color.White else ink,modifier=Modifier.align(Alignment.Center))
+                            }
+                            Text("$capacity L jug",fontSize=12.sp)
+                        }
+                    }
+                }
+                listOf("Fill 5 L","Fill 3 L","Empty 5 L","Empty 3 L","Pour 5 → 3","Pour 3 → 5").withIndex().chunked(2).forEach{row->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{(i,name)->OutlinedButton(onClick={jug=EscapeLogic.jug(jug.first,jug.second,i);if(jug.first==4)finish()},enabled=enabled&&!complete,modifier=Modifier.weight(1f),contentPadding=PaddingValues(3.dp)){Text(name)}}}
+                }
+            }
             "river"->{
                 val names=listOf("You","Wolf","Goat","Cabbage")
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(2){side->Column(Modifier.weight(1f).background(Color(0xFFD8C6A7),RoundedCornerShape(9.dp)).padding(8.dp)){Text(if(side==0)"NEAR BANK" else "FAR BANK",fontWeight=FontWeight.Bold,fontSize=11.sp);names.forEachIndexed{i,name->if(((river shr i) and 1)==side)Text(name,fontSize=13.sp)}}}}
@@ -74,6 +92,6 @@ import kotlin.math.*
             }
         }
         if(warning.isNotBlank())Text(warning,fontSize=11.sp,color=Color(0xFFB63D45))
-        TextButton(onClick={mask=EscapeLogic.lampStart(n);tiles=EscapeLogic.slidingStart(n);river=0;path=listOf(0);warning=""},enabled=enabled&&!complete){Text("Reset mechanism")}
+        TextButton(onClick={mask=EscapeLogic.lampStart(n);tiles=EscapeLogic.slidingStart(n);river=0;jug=0 to 0;path=listOf(0);warning=""},enabled=enabled&&!complete){Text("Reset mechanism")}
     }
 }

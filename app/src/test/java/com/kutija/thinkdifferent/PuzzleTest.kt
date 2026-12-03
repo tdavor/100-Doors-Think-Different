@@ -29,6 +29,7 @@ class PuzzleTest {
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
+        var j=0 to 0;for(a in listOf(0,4,3,4,0,4))j=EscapeLogic.jug(j.first,j.second,a);assertEquals(4,j.first)
         var river=0;assertNull(EscapeLogic.ferry(river,1));assertNull(EscapeLogic.ferry(river,3));for(i in listOf(2,0,1,2,3,0,2))river=EscapeLogic.ferry(river,i)!!;assertEquals(15,river)
     }
 }

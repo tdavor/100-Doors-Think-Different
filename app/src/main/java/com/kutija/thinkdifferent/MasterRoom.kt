@@ -48,8 +48,10 @@ import kotlin.math.roundToInt
     fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){index++;wrong=false}else wrong=true}}
     LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
-    Column(modifier,horizontalAlignment=Alignment.CenterHorizontally){
-        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(if(step.kind=="key")260.dp else 150.dp)){submit("key")}
+    BoxWithConstraints(modifier){
+        val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
+        Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight)){submit("key")}
         Text("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
         key(n,index){
@@ -75,7 +77,7 @@ import kotlin.math.roundToInt
                                     Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){Text(if(step.kind=="hidden")"KEY" else "·",fontSize=12.sp,color=ink)}
                                 }
                                 "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){Text(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
-                                "route","lights","slide","river" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}
+                                "route","lights","slide","river","jug" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}
                                 "clock" -> {if(step.display.isNotBlank())Text(step.display,textAlign=TextAlign.Center,fontSize=15.sp);ClockBoard(hour,minute,{hour=it},{minute=it});Button(onClick={submit("$hour|$minute")}){Text("Set clock")}}
                                 "tool" -> {Text(step.display,fontSize=16.sp,textAlign=TextAlign.Center);Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth().height(56.dp).background(if(selected.isEmpty())Color(0xFFD8C6A7) else teal,RoundedCornerShape(10.dp)).clickable(enabled=selected.isNotEmpty()&&!solved){submit(selected.first())},contentAlignment=Alignment.Center){Text(if(selected.isEmpty())"OBJECT" else "Use ${selected.first()} on object",color=if(selected.isEmpty())ink else Color.White,fontWeight=FontWeight.Bold)}}
                                 else -> Text(if(step.kind=="memorySequence"&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>45)16.sp else 23.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
@@ -109,4 +111,5 @@ import kotlin.math.roundToInt
             }
         }
     }
+}
 }

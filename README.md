@@ -9,7 +9,7 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 ## Included
 
 - 100 doors: 79 interactive multi-stage rooms and 21 retained introductory/gesture rooms. Every redesigned room requires a sequence of actions ending with a physical key-to-lock drag.
-- Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and a numeric keypad.
+- Tap, drag, swipe, simultaneous two-finger touch, accelerometer shake, upside-down orientation, timed puzzles, an in-game brightness control and interactive lock panels.
 - Three increasingly explicit hints for every puzzle (2 coins for the first hint, 3 for the second and 5 for the full solution; all three cost 10 coins. Start with 10 coins, earn one per first completion; existing balances and unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
 - Five local achievements: first door, ten doors, all one hundred, five distinct doors without hints, and a sub-three-second solve.
@@ -18,7 +18,7 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 
 ## Escape-room redesign
 
-79 rooms now use a common drawn door and interactive mechanics: symbol sequences, switch circuits, memory, sliding tiles, route boards, actual ferry crossings, clock hands, tool selection and key delivery. The remaining 21 introductory doors retain their full canvas room. No active level uses keyboard code entry. Microphone challenges use short local PCM amplitude/noise detection only after explicit user activation and Android permission. No recordings are saved, uploaded or transcribed. Alternatives are available for missing sensors or permission refusal. Music is paused for microphone rooms. The microphone detector needs calibration on real devices.
+79 rooms now use a common drawn door and interactive mechanics: symbol sequences, switch circuits, memory, sliding tiles, route boards, actual ferry crossings, clock hands, water-jug measurement, tool selection and key delivery. The remaining 21 introductory doors retain their full canvas room. No active level uses keyboard code entry. Microphone challenges use short local PCM amplitude/noise detection only after explicit user activation and Android permission. No recordings are saved, uploaded or transcribed. Alternatives are available for missing sensors or permission refusal. Music is paused for microphone rooms. The microphone detector needs calibration on real devices.
 
 ## Background music
 

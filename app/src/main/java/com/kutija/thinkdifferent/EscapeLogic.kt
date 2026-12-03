@@ -34,6 +34,16 @@ object EscapeLogic {
         val next=mask xor 1 xor (if(item==0)0 else (1 shl item))
         return next.takeIf{safeRiver(it)}
     }
+    // State is (five-litre jug, three-litre jug). Pour stops at empty source or full destination.
+    fun jug(a:Int,b:Int,action:Int):Pair<Int,Int>{
+        require(a in 0..5&&b in 0..3)
+        return when(action){
+            0->5 to b;1->a to 3;2->0 to b;3->a to 0
+            4->{val move=minOf(a,3-b);(a-move) to (b+move)}
+            5->{val move=minOf(b,5-a);(a+move) to (b-move)}
+            else->a to b
+        }
+    }
     val paths=listOf(
         listOf(0,1,2,6,10,9,13,14,15),
         listOf(0,4,8,9,10,6,7,11,15),

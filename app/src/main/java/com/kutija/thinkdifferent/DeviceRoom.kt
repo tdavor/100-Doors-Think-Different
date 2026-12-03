@@ -26,8 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,7 +70,6 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
     val finished by rememberUpdatedState(solved)
     var submitted by remember(n){mutableStateOf(false)}
     fun win(){if(!finished&&!submitted){submitted=true;complete()}}
-    var input by remember(n){mutableStateOf("")}
     var wrong by remember(n){mutableStateOf(false)}
     val initialVolume=remember(n){audio.getStreamVolume(AudioManager.STREAM_MUSIC)}
     var volume by remember(n){mutableIntStateOf(initialVolume)}
@@ -138,7 +135,6 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
     }
     val darkTarget=if(baseline.isFinite())(baseline*.35f).coerceAtLeast(3f) else 3f
     val brightTarget=if(baseline.isFinite())(baseline+maxOf(15f,baseline*.3f)).coerceAtMost(sensor?.maximumRange?:Float.MAX_VALUE) else 100f
-    val numeric=false
     fun choose(value:String){if(snap.challengeAnswer(n)?.equals(value,ignoreCase=true)==true)win()else wrong=true}
     val options=when(n){
         41->listOf("0–24%","25–49%","50–74%","75–100%","Unknown")
@@ -182,11 +178,7 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
             }
         }
         Spacer(Modifier.height(9.dp))
-        if(numeric){
-            OutlinedTextField(value=input,onValueChange={v->input=v.filter{it.isDigit()}.take(if(n==41)3 else 2);wrong=false},label={Text("Enter code")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth())
-            Button(onClick={choose(input)},enabled=input.isNotBlank()&&!solved,modifier=Modifier.fillMaxWidth()){Text("Unlock")}
-            Text("The answer is fixed when you enter the room. Reset to refresh.",fontSize=11.sp,color=muted)
-        }else if(options.isNotEmpty()){
+        if(options.isNotEmpty()){
             options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){row.forEach{o->OutlinedButton(onClick={choose(o)},enabled=!solved,modifier=Modifier.weight(1f)){Text(o)}}}}
             if(n in setOf(41,42,43,44,47,55,56,57,58,59))Text("Use your phone's status or settings, then return. The answer is captured when the room opens.",fontSize=11.sp,color=muted)
         }else when(n){
