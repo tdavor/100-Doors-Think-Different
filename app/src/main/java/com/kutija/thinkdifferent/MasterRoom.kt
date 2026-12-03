@@ -52,42 +52,42 @@ import kotlin.math.roundToInt
         val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
         DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight)){submit("key")}
-        Text("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+        LText("LOCK ${(index+1).coerceAtMost(steps.size)} / ${steps.size}",fontWeight=FontWeight.Bold,color=teal,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
         LinearProgressIndicator(progress={index.toFloat()/steps.size},modifier=Modifier.fillMaxWidth().padding(vertical=4.dp))
         key(n,index){
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 if(step.kind=="key"){
-                    Text("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)
-                    Text("Drag it from the tray to the door lock.",fontSize=13.sp,textAlign=TextAlign.Center)
+                    LText("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)
+                    LText("Drag it from the tray to the door lock.",fontSize=13.sp,textAlign=TextAlign.Center)
                 }else if(step.kind=="device"){
                     DeviceRoom(n,Modifier.fillMaxWidth(),solved,embedded=true){submit("device")}
                 }else{
-                    Text(step.prompt,fontWeight=FontWeight.Bold,fontSize=16.sp,textAlign=TextAlign.Center)
+                    LText(step.prompt,fontWeight=FontWeight.Bold,fontSize=16.sp,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
                     Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             when(step.kind){
                                 "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
                                 "drag" -> Box(Modifier.fillMaxWidth().height(74.dp),contentAlignment=Alignment.Center){
-                                    Text("✦",color=teal,fontSize=27.sp)
-                                    Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(9.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={if(abs(dragging)>75*density)submit("drag");dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x}}.padding(14.dp)){Text(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp)}
+                                    LText("✦",color=teal,fontSize=27.sp)
+                                    Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(9.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={if(abs(dragging)>75*density)submit("drag");dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x}}.padding(14.dp)){LText(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp)}
                                 }
                                 "hidden","corner" -> Box(Modifier.fillMaxWidth().height(96.dp)){
-                                    Text(step.display,fontSize=20.sp,color=if(step.kind=="hidden")red else ink,modifier=Modifier.align(Alignment.Center).clickable{wrong=true})
-                                    Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){Text(if(step.kind=="hidden")"KEY" else "·",fontSize=12.sp,color=ink)}
+                                    LText(step.display,fontSize=20.sp,color=if(step.kind=="hidden")red else ink,modifier=Modifier.align(Alignment.Center).clickable{wrong=true})
+                                    Box(Modifier.align(if(step.kind=="hidden")Alignment.BottomStart else Alignment.BottomEnd).size(48.dp).clickable{submit(step.kind)},contentAlignment=Alignment.Center){LText(if(step.kind=="hidden")"KEY" else "·",fontSize=12.sp,color=ink)}
                                 }
-                                "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){Text(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
+                                "hold" -> Column(horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.size(76.dp).background(if(holding)teal else ink,CircleShape).pointerInput(n,index){detectTapGestures(onPress={holding=true;tryAwaitRelease();holding=false})},contentAlignment=Alignment.Center){LText(step.display,color=Color.White,fontWeight=FontWeight.Bold)};LinearProgressIndicator(progress={holdProgress},modifier=Modifier.fillMaxWidth().padding(top=4.dp))}
                                 "route","lights","slide","river","jug" -> LogicBoard(step.kind,n,!solved){submit(step.kind)}
-                                "clock" -> {if(step.display.isNotBlank())Text(step.display,textAlign=TextAlign.Center,fontSize=15.sp);ClockBoard(hour,minute,{hour=it},{minute=it});Button(onClick={submit("$hour|$minute")}){Text("Set clock")}}
-                                "tool" -> {Text(step.display,fontSize=16.sp,textAlign=TextAlign.Center);Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth().height(56.dp).background(if(selected.isEmpty())Color(0xFFD8C6A7) else teal,RoundedCornerShape(10.dp)).clickable(enabled=selected.isNotEmpty()&&!solved){submit(selected.first())},contentAlignment=Alignment.Center){Text(if(selected.isEmpty())"OBJECT" else "Use ${selected.first()} on object",color=if(selected.isEmpty())ink else Color.White,fontWeight=FontWeight.Bold)}}
-                                else -> Text(if(step.kind=="memorySequence"&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>45)16.sp else 23.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
+                                "clock" -> {if(step.display.isNotBlank())LText(step.display,textAlign=TextAlign.Center,fontSize=15.sp);ClockBoard(hour,minute,{hour=it},{minute=it});Button(onClick={submit("$hour|$minute")}){LText("Set clock")}}
+                                "tool" -> {LText(step.display,fontSize=16.sp,textAlign=TextAlign.Center);Spacer(Modifier.height(6.dp));Box(Modifier.fillMaxWidth().height(56.dp).background(if(selected.isEmpty())Color(0xFFD8C6A7) else teal,RoundedCornerShape(10.dp)).clickable(enabled=selected.isNotEmpty()&&!solved){submit(selected.first())},contentAlignment=Alignment.Center){LText(if(selected.isEmpty())"OBJECT" else "Use ${selected.first()} on object",color=if(selected.isEmpty())ink else Color.White,fontWeight=FontWeight.Bold)}}
+                                else -> LText(if(step.kind=="memorySequence"&&!memory)"•  •  •" else step.display,fontSize=if(step.display.length>45)16.sp else 23.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,color=when(step.kind){"green"->teal;"red"->red;"blue"->Color(0xFF1565C0);else->ink})
                             }
                         }
                     }
                     if(step.kind in setOf("sequence","memorySequence","switch","collect","tool")){
                         val active=!solved&&(step.kind!="memorySequence"||!memory)
                         val needed=step.answer.split("|").size
-                        if(step.kind in setOf("sequence","memorySequence"))Text(selected.joinToString("  ").ifBlank{"•  ".repeat(needed)},fontWeight=FontWeight.Bold,modifier=Modifier.padding(4.dp))
+                        if(step.kind in setOf("sequence","memorySequence"))LText(selected.joinToString("  ").ifBlank{"•  ".repeat(needed)},fontWeight=FontWeight.Bold,modifier=Modifier.padding(4.dp))
                         step.options.chunked(3).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{o->
                             val chosen=o in selected
                             FilledTonalButton(onClick={
@@ -97,16 +97,16 @@ import kotlin.math.roundToInt
                                     "tool"->selected=listOf(o)
                                     else->{selected=selected+o;if(selected.size==needed){submit(selected.joinToString("|"));if(wrong)selected=emptyList()}}
                                 }
-                            },enabled=active,modifier=Modifier.weight(1f).heightIn(min=44.dp),colors=ButtonDefaults.filledTonalButtonColors(containerColor=if(chosen&&step.kind in setOf("switch","collect","tool"))teal else Color(0xFFE6DED0),contentColor=if(chosen&&step.kind in setOf("switch","collect","tool"))Color.White else ink),contentPadding=PaddingValues(3.dp)){Text(o,fontSize=16.sp,textAlign=TextAlign.Center)}
+                            },enabled=active,modifier=Modifier.weight(1f).heightIn(min=44.dp),colors=ButtonDefaults.filledTonalButtonColors(containerColor=if(chosen&&step.kind in setOf("switch","collect","tool"))teal else Color(0xFFE6DED0),contentColor=if(chosen&&step.kind in setOf("switch","collect","tool"))Color.White else ink),contentPadding=PaddingValues(3.dp)){LText(o,fontSize=16.sp,textAlign=TextAlign.Center)}
                         }}}
-                        if(step.kind=="switch")Button(onClick={submit(selected.sorted().joinToString("|"))},enabled=active&&selected.isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text("Test circuit")}
-                        if(step.kind in setOf("sequence","memorySequence","switch"))TextButton(onClick={selected=emptyList();wrong=false}){Text("Clear")}
-                        if(step.kind=="memorySequence")TextButton(onClick={repeatMemory++;selected=emptyList();wrong=false}){Text("Show again")}
-                        if(step.kind=="tool")Text("INVENTORY  •  Choose a tool, then touch the object.",fontSize=11.sp,color=teal)
+                        if(step.kind=="switch")Button(onClick={submit(selected.sorted().joinToString("|"))},enabled=active&&selected.isNotEmpty(),modifier=Modifier.fillMaxWidth()){LText("Test circuit")}
+                        if(step.kind in setOf("sequence","memorySequence","switch"))TextButton(onClick={selected=emptyList();wrong=false}){LText("Clear")}
+                        if(step.kind=="memorySequence")TextButton(onClick={repeatMemory++;selected=emptyList();wrong=false}){LText("Show again")}
+                        if(step.kind=="tool")LText("INVENTORY  •  Choose a tool, then touch the object.",fontSize=11.sp,color=teal)
                     }else if(step.options.isNotEmpty()){
-                        step.options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){row.forEach{o->OutlinedButton(onClick={submit(o)},enabled=!solved,modifier=Modifier.weight(1f),contentPadding=PaddingValues(4.dp)){Text(o,textAlign=TextAlign.Center)}}}}
+                        step.options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){row.forEach{o->OutlinedButton(onClick={submit(o)},enabled=!solved,modifier=Modifier.weight(1f),contentPadding=PaddingValues(4.dp)){LText(o,textAlign=TextAlign.Center)}}}}
                     }
-                    if(wrong&&!solved)Text("Not quite. Inspect the clues again.",color=red,fontSize=12.sp)
+                    if(wrong&&!solved)LText("Not quite. Inspect the clues again.",color=red,fontSize=12.sp)
                 }
             }
         }

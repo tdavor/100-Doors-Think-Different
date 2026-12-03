@@ -1,6 +1,6 @@
 # 100 Doors: Think Different
 
-**Version 0.7.0 — All 100 doors implemented**
+**Version 0.7.1 — All 100 doors implemented**
 
 The obvious answer is rarely the answer.
 
@@ -13,12 +13,16 @@ A small offline puzzle game in which all 100 doors are implemented across five c
 - Three increasingly explicit hints for every puzzle (2 coins for the first hint, 3 for the second and 5 for the full solution; all three cost 10 coins. Start with 10 coins, earn one per first completion; existing balances and unlocked hints persist).
 - Sequential unlocking, replay, restart, local progress persistence and reset confirmation.
 - Five local achievements: first door, ten doors, all one hundred, five distinct doors without hints, and a sub-three-second solve.
-- English interface, local-only game storage; network permission is limited to the debug updater. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
+- English and Swedish interface, local-only game storage; network permission is limited to the debug updater. Fallback controls for missing sensors and accessible alternatives in device-awareness levels. Chapter 3 uses local battery, time, media volume, light, proximity, accelerometer and Android settings snapshots without requesting sensitive permissions.
 - GitHub Actions build for a debug APK and unsigned release AAB, and unit tests.
 
 ## Escape-room redesign
 
 79 rooms now use a common drawn door and interactive mechanics: symbol sequences, switch circuits, memory, sliding tiles, route boards, actual ferry crossings, clock hands, water-jug measurement, tool selection and key delivery. The remaining 21 introductory doors retain their full canvas room. No active level uses keyboard code entry. Microphone challenges use short local PCM amplitude/noise detection only after explicit user activation and Android permission. No recordings are saved, uploaded or transcribed. Alternatives are available for missing sensors or permission refusal. Music is paused for microphone rooms. The microphone detector needs calibration on real devices.
+
+## Language and door grid
+
+Settings → Language: English or Svenska. The choice is saved, defaulting to Swedish for Swedish system locales. All 100 level clues and all 300 hints have Swedish versions. The door grid uses drawn door icons instead of font glyphs, with open, available and locked states. English wordplay retains its English answer identifiers.
 
 ## Background music
 
@@ -61,7 +65,7 @@ The dependency-free puzzle rules were compiled and executed locally using Kotlin
     kotlinc app/src/main/java/com/kutija/thinkdifferent/{Puzzle,MindRules,MasterRules}.kt scripts/Smoke.kt -include-runtime -d /tmp/doors-smoke.jar
     java -jar /tmp/doors-smoke.jar
 
-GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 passed CI (run 46972723699). v0.7.0 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
+GitHub Actions successfully compiled v0.2.0 and published the test release (run 46959372774). v0.4.1 compiled and published successfully (run 46965826354). v0.5.0 compiled, passed CI and published (run 46969020458). v0.5.2 passed CI (run 46970317332). v0.6.0 passed CI (run 46972723699). v0.7.0 passed CI (run 47036610098). v0.7.1 verification is pending. Device testing is still pending. Test on a real phone: multitouch, shake/rotation sensitivity, timer pause/resume, screen sizes, touch targets, accessibility, and persistence after process death. The app is currently an English-only development prototype, not a Play Store-ready release.
 
 ## Scope and next steps
 

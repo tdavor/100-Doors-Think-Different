@@ -27,8 +27,8 @@ import kotlin.math.*
         drawLine(ink,c,Offset(c.x+cos(a).toFloat()*r*.55f,c.y+sin(a).toFloat()*r*.55f),4.dp.toPx(),StrokeCap.Round)
         drawLine(teal,c,Offset(c.x+cos(b).toFloat()*r*.82f,c.y+sin(b).toFloat()*r*.82f),3.dp.toPx(),StrokeCap.Round)
     }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically){TextButton(onClick={setHour(if(hour==1)12 else hour-1)}){Text("−")};Text("Hour $hour");TextButton(onClick={setHour(hour%12+1)}){Text("+")}}
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically){TextButton(onClick={setMinute(if(minute==1)12 else minute-1)}){Text("−")};Text("Minute %02d".format((minute%12)*5));TextButton(onClick={setMinute(minute%12+1)}){Text("+")}}
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically){TextButton(onClick={setHour(if(hour==1)12 else hour-1)}){LText("−")};LText("Hour $hour");TextButton(onClick={setHour(hour%12+1)}){LText("+")}}
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically){TextButton(onClick={setMinute(if(minute==1)12 else minute-1)}){LText("−")};LText("Minute %02d".format((minute%12)*5));TextButton(onClick={setMinute(minute%12+1)}){LText("+")}}
 }
 
 @Composable fun LogicBoard(kind:String,n:Int,enabled:Boolean,onSuccess:()->Unit){
@@ -44,54 +44,54 @@ import kotlin.math.*
     Column(horizontalAlignment=Alignment.CenterHorizontally){
         when(kind){
             "lights"->{
-                Text("A tap flips itself and its neighbours.",fontSize=13.sp)
+                LText("A tap flips itself and its neighbours.",fontSize=13.sp)
                 repeat(3){r->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){c->val i=r*3+c;val lit=(mask and (1 shl i))!=0
-                    Box(Modifier.padding(vertical=3.dp).size(48.dp).background(if(lit)gold else ink,RoundedCornerShape(9.dp)).clickable(enabled=enabled&&!complete){mask=EscapeLogic.flip(mask,i);if(mask==0)finish()},contentAlignment=Alignment.Center){Text(if(lit)"ON" else "OFF",fontSize=11.sp,color=if(lit)ink else Color.White,fontWeight=FontWeight.Bold)}
+                    Box(Modifier.padding(vertical=3.dp).size(48.dp).background(if(lit)gold else ink,RoundedCornerShape(9.dp)).clickable(enabled=enabled&&!complete){mask=EscapeLogic.flip(mask,i);if(mask==0)finish()},contentAlignment=Alignment.Center){LText(if(lit)"ON" else "OFF",fontSize=11.sp,color=if(lit)ink else Color.White,fontWeight=FontWeight.Bold)}
                 }}}
             }
             "slide"->{
-                Text("Slide adjacent tiles into the empty space.",fontSize=13.sp)
+                LText("Slide adjacent tiles into the empty space.",fontSize=13.sp)
                 repeat(3){r->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){repeat(3){c->val i=r*3+c;val tile=tiles[i]
-                    Box(Modifier.padding(vertical=3.dp).size(48.dp).background(if(tile==0)Color(0xFFCEB894) else teal,RoundedCornerShape(8.dp)).clickable(enabled=enabled&&!complete){tiles=EscapeLogic.slide(tiles,i);if(tiles==EscapeLogic.solvedTiles)finish()},contentAlignment=Alignment.Center){Text(if(tile==0)"" else tile.toString(),fontSize=22.sp,fontWeight=FontWeight.Bold,color=Color.White)}
+                    Box(Modifier.padding(vertical=3.dp).size(48.dp).background(if(tile==0)Color(0xFFCEB894) else teal,RoundedCornerShape(8.dp)).clickable(enabled=enabled&&!complete){tiles=EscapeLogic.slide(tiles,i);if(tiles==EscapeLogic.solvedTiles)finish()},contentAlignment=Alignment.Center){LText(if(tile==0)"" else tile.toString(),fontSize=22.sp,fontWeight=FontWeight.Bold,color=Color.White)}
                 }}}
             }
             "route"->{
                 val allowed=EscapeLogic.route(n).toSet()
-                Text("Connect S to E through adjacent open tiles.",fontSize=13.sp)
+                LText("Connect S to E through adjacent open tiles.",fontSize=13.sp)
                 repeat(4){r->Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){repeat(4){c->val i=r*4+c
                     Box(Modifier.padding(vertical=2.dp).size(39.dp).background(if(i in path)teal else if(i in allowed)Color(0xFFD8C6A7) else ink,RoundedCornerShape(5.dp)).clickable(enabled=enabled&&!complete){
                         if(i==path.lastOrNull())return@clickable
                         if(path.size>1&&i==path[path.lastIndex-1])path=path.dropLast(1)
                         else if(i in allowed&&i !in path&&EscapeLogic.adjacent(path.last(),i)){path=path+i;if(i==15)finish()}
                         else warning="Only adjacent open tiles can be joined."
-                    },contentAlignment=Alignment.Center){Text(when(i){0->"S";15->"E";else->if(i in path)"•" else ""},fontWeight=FontWeight.Bold,color=Color.White)}
+                    },contentAlignment=Alignment.Center){LText(when(i){0->"S";15->"E";else->if(i in path)"•" else ""},fontWeight=FontWeight.Bold,color=Color.White)}
                 }}}
             }
             "jug"->{
-                Text("Leave exactly 4 L in the large jug.",fontSize=13.sp)
+                LText("Leave exactly 4 L in the large jug.",fontSize=13.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Bottom){
                     for((amount,capacity) in listOf(jug.first to 5,jug.second to 3)){
                         Column(horizontalAlignment=Alignment.CenterHorizontally){
                             Box(Modifier.width(64.dp).height((capacity*20).dp).background(Color(0xFFD8C6A7),RoundedCornerShape(8.dp)),contentAlignment=Alignment.BottomCenter){
                                 if(amount>0)Box(Modifier.fillMaxWidth().fillMaxHeight(amount.toFloat()/capacity).background(teal,RoundedCornerShape(bottomStart=8.dp,bottomEnd=8.dp)))
-                                Text("$amount L",fontWeight=FontWeight.Bold,color=if(amount>0)Color.White else ink,modifier=Modifier.align(Alignment.Center))
+                                LText("$amount L",fontWeight=FontWeight.Bold,color=if(amount>0)Color.White else ink,modifier=Modifier.align(Alignment.Center))
                             }
-                            Text("$capacity L jug",fontSize=12.sp)
+                            LText("$capacity L jug",fontSize=12.sp)
                         }
                     }
                 }
                 listOf("Fill 5 L","Fill 3 L","Empty 5 L","Empty 3 L","Pour 5 → 3","Pour 3 → 5").withIndex().chunked(2).forEach{row->
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{(i,name)->OutlinedButton(onClick={jug=EscapeLogic.jug(jug.first,jug.second,i);if(jug.first==4)finish()},enabled=enabled&&!complete,modifier=Modifier.weight(1f),contentPadding=PaddingValues(3.dp)){Text(name)}}}
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{(i,name)->OutlinedButton(onClick={jug=EscapeLogic.jug(jug.first,jug.second,i);if(jug.first==4)finish()},enabled=enabled&&!complete,modifier=Modifier.weight(1f),contentPadding=PaddingValues(3.dp)){LText(name)}}}
                 }
             }
             "river"->{
                 val names=listOf("You","Wolf","Goat","Cabbage")
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(2){side->Column(Modifier.weight(1f).background(Color(0xFFD8C6A7),RoundedCornerShape(9.dp)).padding(8.dp)){Text(if(side==0)"NEAR BANK" else "FAR BANK",fontWeight=FontWeight.Bold,fontSize=11.sp);names.forEachIndexed{i,name->if(((river shr i) and 1)==side)Text(name,fontSize=13.sp)}}}}
-                Text("Who travels with you?",fontSize=13.sp)
-                names.withIndex().chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{(i,name)->OutlinedButton(onClick={val next=EscapeLogic.ferry(river,i);if(next==null)warning="Unsafe crossing or item on the other bank." else{river=next;warning="";if(river==15)finish()}},enabled=enabled&&!complete&&(i==0||((river shr i) and 1)==(river and 1)),modifier=Modifier.weight(1f),contentPadding=PaddingValues(3.dp)){Text(if(i==0)"Alone" else name)}}}}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(2){side->Column(Modifier.weight(1f).background(Color(0xFFD8C6A7),RoundedCornerShape(9.dp)).padding(8.dp)){LText(if(side==0)"NEAR BANK" else "FAR BANK",fontWeight=FontWeight.Bold,fontSize=11.sp);names.forEachIndexed{i,name->if(((river shr i) and 1)==side)LText(name,fontSize=13.sp)}}}}
+                LText("Who travels with you?",fontSize=13.sp)
+                names.withIndex().chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){row.forEach{(i,name)->OutlinedButton(onClick={val next=EscapeLogic.ferry(river,i);if(next==null)warning="Unsafe crossing or item on the other bank." else{river=next;warning="";if(river==15)finish()}},enabled=enabled&&!complete&&(i==0||((river shr i) and 1)==(river and 1)),modifier=Modifier.weight(1f),contentPadding=PaddingValues(3.dp)){LText(if(i==0)"Alone" else name)}}}}
             }
         }
-        if(warning.isNotBlank())Text(warning,fontSize=11.sp,color=Color(0xFFB63D45))
-        TextButton(onClick={mask=EscapeLogic.lampStart(n);tiles=EscapeLogic.slidingStart(n);river=0;jug=0 to 0;path=listOf(0);warning=""},enabled=enabled&&!complete){Text("Reset mechanism")}
+        if(warning.isNotBlank())LText(warning,fontSize=11.sp,color=Color(0xFFB63D45))
+        TextButton(onClick={mask=EscapeLogic.lampStart(n);tiles=EscapeLogic.slidingStart(n);river=0;jug=0 to 0;path=listOf(0);warning=""},enabled=enabled&&!complete){LText("Reset mechanism")}
     }
 }

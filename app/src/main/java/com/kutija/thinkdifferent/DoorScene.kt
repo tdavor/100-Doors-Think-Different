@@ -36,7 +36,7 @@ import kotlin.math.min
             grabbing=false;keyPosition=null
         }){change,amount->if(grabbing){change.consume();val at=keyPosition?:Offset.Zero;keyPosition=at+amount}}
     }else Modifier
-    Canvas(modifier.then(interaction).semantics{contentDescription=if(solved)"Open door" else if(hasKey)"Locked door and key in inventory tray" else "Locked door"}){
+    Canvas(modifier.then(interaction).semantics{contentDescription=tr(if(solved)"Open door" else if(hasKey)"Locked door and key in inventory tray" else "Locked door")}){
         val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C);val teal=Color(0xFF247E70)
         drawRoundRect(Color(0xFFF7E9CD),cornerRadius=CornerRadius(15.dp.toPx()))
         drawRect(Color(0xFFDCC49D),Offset(0f,size.height*.77f),Size(size.width,size.height*.23f))

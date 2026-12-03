@@ -40,7 +40,7 @@ class PhysicalRoom(context:Context,private val puzzle:Puzzle,private val onSolve
     }
     private fun rect(c:Canvas,l:Float,t:Float,r:Float,b:Float,col:Int){paint.color=col;c.drawRoundRect(l,t,r,b,12f,12f,paint)}
     private fun dot(c:Canvas,x:Float,y:Float,r:Float,col:Int){paint.color=col;c.drawCircle(x,y,r,paint)}
-    private fun label(c:Canvas,s:String,x:Float,y:Float,size:Float=20f,col:Int=ink){paint.color=col;paint.textSize=size;paint.typeface=Typeface.DEFAULT_BOLD;paint.textAlign=Paint.Align.CENTER;c.drawText(s,x,y,paint)}
+    private fun label(c:Canvas,s:String,x:Float,y:Float,size:Float=20f,col:Int=ink){paint.color=col;paint.textSize=size;paint.typeface=Typeface.DEFAULT_BOLD;paint.textAlign=Paint.Align.CENTER;c.drawText(tr(s),x,y,paint)}
     private fun line(c:Canvas,x:Float,y:Float,a:Float,b:Float,col:Int){paint.color=col;paint.strokeWidth=5f;paint.strokeCap=Paint.Cap.ROUND;c.drawLine(x,y,a,b,paint)}
     private fun key(c:Canvas,x:Float,y:Float){dot(c,x-20,y,15f,gold);dot(c,x-20,y,6f,ink);line(c,x-5,y,x+27,y,gold);line(c,x+18,y,x+18,y+12,gold)}
     override fun onDraw(c:Canvas){

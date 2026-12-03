@@ -130,17 +130,17 @@ object BreathRules {
         }
         LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))
         if(kind=="blow"&&!alternate&&!fired){
-            if(running){Text("Listening locally…",fontSize=12.sp);TextButton(onClick={running=false;progress=0f}){Text("Stop")}}
-            else OutlinedButton(onClick={error="";progress=0f;if(ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)running=true else permission.launch(Manifest.permission.RECORD_AUDIO)},enabled=enabled){Text("Activate microphone")}
-            Text("No audio is saved or sent.",fontSize=11.sp)
+            if(running){LText("Listening locally…",fontSize=12.sp);TextButton(onClick={running=false;progress=0f}){LText("Stop")}}
+            else OutlinedButton(onClick={error="";progress=0f;if(ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)running=true else permission.launch(Manifest.permission.RECORD_AUDIO)},enabled=enabled){LText("Activate microphone")}
+            LText("No audio is saved or sent.",fontSize=11.sp)
         }
-        if(!alternate&&!fired)TextButton(onClick={running=false;alternate=true;phase=0;progress=0f}){Text("Accessibility alternative")}
+        if(!alternate&&!fired)TextButton(onClick={running=false;alternate=true;phase=0;progress=0f}){LText("Accessibility alternative")}
         if(alternate&&!fired){
             when(kind){
-                "near","tilt"->Row{OutlinedButton(onClick={phase=1;progress=.5f}){Text(if(kind=="near")"Near" else "Left")};OutlinedButton(onClick={if(phase==1)finish()}){Text(if(kind=="near")"Far" else "Right")}}
-                else->{Slider(value=progress,onValueChange={progress=it});Button(onClick={if(progress>=.95f)finish()},enabled=progress>=.95f){Text("Apply")}}
+                "near","tilt"->Row{OutlinedButton(onClick={phase=1;progress=.5f}){LText(if(kind=="near")"Near" else "Left")};OutlinedButton(onClick={if(phase==1)finish()}){LText(if(kind=="near")"Far" else "Right")}}
+                else->{Slider(value=progress,onValueChange={progress=it});Button(onClick={if(progress>=.95f)finish()},enabled=progress>=.95f){LText("Apply")}}
             }
         }
-        if(error.isNotBlank())Text(error,fontSize=12.sp)
+        if(error.isNotBlank())LText(error,fontSize=12.sp)
     }
 }

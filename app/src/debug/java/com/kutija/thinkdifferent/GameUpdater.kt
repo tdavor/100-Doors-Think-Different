@@ -160,7 +160,7 @@ class GameUpdater internal constructor(private val ctx:Context,private val scope
                 if(result!=null){status="Version ${result.name} is available";showOffer=true}
                 else{status="No newer compatible test release found";if(manual)message=status}
             }catch(e:CancellationException){throw e}
-            catch(e:AccessNeeded){status="Private GitHub repository: access required";if(manual||!hasToken)tokenDialog=true}
+            catch(e:AccessNeeded){status="Private GitHub repository: access required";if(manual)tokenDialog=true}
             catch(e:Exception){status="Update check unavailable";if(manual)message="Unable to check for updates. Check your connection and try again."}
             finally{busy=false}
         }
@@ -217,27 +217,27 @@ class GameUpdater internal constructor(private val ctx:Context,private val scope
     return updater
 }
 @Composable fun GameUpdateSettings(updater:GameUpdater){
-    OutlinedButton(onClick={updater.check(true)},enabled=!updater.busy,modifier=Modifier.fillMaxWidth()){Text("Check for updates")}
-    Text(updater.status,fontSize=12.sp)
-    if(updater.availableName!=null)TextButton(onClick={updater.showOffer=true},enabled=!updater.busy){Text("View available update")}
-    if(updater.ready)Button(onClick={updater.install()},modifier=Modifier.fillMaxWidth()){Text("Install update")}
-    TextButton(onClick={updater.tokenDialog=true},enabled=!updater.busy){Text(if(updater.hasToken)"Manage private GitHub access" else "Set up private GitHub access")}
-    Text("Checks automatically when the game starts. Test updates are downloaded inside the game and installed with Android confirmation.",fontSize=12.sp)
+    OutlinedButton(onClick={updater.check(true)},enabled=!updater.busy,modifier=Modifier.fillMaxWidth()){LText("Check for updates")}
+    LText(updater.status,fontSize=12.sp)
+    if(updater.availableName!=null)TextButton(onClick={updater.showOffer=true},enabled=!updater.busy){LText("View available update")}
+    if(updater.ready)Button(onClick={updater.install()},modifier=Modifier.fillMaxWidth()){LText("Install update")}
+    TextButton(onClick={updater.tokenDialog=true},enabled=!updater.busy){LText(if(updater.hasToken)"Manage private GitHub access" else "Set up private GitHub access")}
+    LText("Checks automatically when the game starts. Test updates are downloaded inside the game and installed with Android confirmation.",fontSize=12.sp)
 }
 @Composable fun GameUpdateDialogs(updater:GameUpdater){
     if(updater.showOffer&&updater.availableName!=null&&updater.message==null)AlertDialog(
         onDismissRequest={updater.showOffer=false},
-        title={Text("Update available")},
-        text={Text(if(updater.ready)"Version ${updater.availableName} is downloaded and verified. Install it to keep your progress." else "Version ${updater.availableName} is available. Download and install it without leaving the game.")},
-        confirmButton={TextButton(onClick={if(updater.ready)updater.install()else updater.download()},enabled=!updater.busy){Text(if(updater.ready)"Install update" else "Download update")}},
-        dismissButton={TextButton(onClick={updater.showOffer=false}){Text("Later")}})
-    if(updater.busy&&updater.status.startsWith("Downloading"))AlertDialog(onDismissRequest={},title={Text("Downloading update")},text={Column{LinearProgressIndicator(progress={updater.progress},modifier=Modifier.fillMaxWidth());Text("${(updater.progress*100).toInt()}%")}},confirmButton={})
-    updater.message?.let{msg->AlertDialog(onDismissRequest={updater.message=null},title={Text("Updates")},text={Text(msg)},confirmButton={TextButton(onClick={updater.message=null}){Text("OK")}})}
+        title={LText("Update available")},
+        text={LText(if(updater.ready)"Version ${updater.availableName} is downloaded and verified. Install it to keep your progress." else "Version ${updater.availableName} is available. Download and install it without leaving the game.")},
+        confirmButton={TextButton(onClick={if(updater.ready)updater.install()else updater.download()},enabled=!updater.busy){LText(if(updater.ready)"Install update" else "Download update")}},
+        dismissButton={TextButton(onClick={updater.showOffer=false}){LText("Later")}})
+    if(updater.busy&&updater.status.startsWith("Downloading"))AlertDialog(onDismissRequest={},title={LText("Downloading update")},text={Column{LinearProgressIndicator(progress={updater.progress},modifier=Modifier.fillMaxWidth());LText("${(updater.progress*100).toInt()}%")}},confirmButton={})
+    updater.message?.let{msg->AlertDialog(onDismissRequest={updater.message=null},title={LText("Updates")},text={LText(msg)},confirmButton={TextButton(onClick={updater.message=null}){LText("OK")}})}
     if(updater.tokenDialog){
         var input by remember{mutableStateOf("")}
-        AlertDialog(onDismissRequest={updater.tokenDialog=false},title={Text("Private repository access")},
-            text={Column{Text("Create a fine-grained GitHub token restricted to this repository with Contents: Read-only. It is encrypted on this device. No token is required if releases are public.");Spacer(Modifier.height(8.dp));OutlinedTextField(value=input,onValueChange={input=it},label={Text("GitHub read-only token")},visualTransformation=PasswordVisualTransformation(),singleLine=true)}},
-            confirmButton={TextButton(onClick={updater.saveToken(input)},enabled=input.isNotBlank()){Text("Save and check")}},
-            dismissButton={Row{if(updater.hasToken)TextButton(onClick={updater.saveToken("")}){Text("Remove access")};TextButton(onClick={updater.tokenDialog=false}){Text("Cancel")}}})
+        AlertDialog(onDismissRequest={updater.tokenDialog=false},title={LText("Private repository access")},
+            text={Column{LText("Create a fine-grained GitHub token restricted to this repository with Contents: Read-only. It is encrypted on this device. No token is required if releases are public.");Spacer(Modifier.height(8.dp));OutlinedTextField(value=input,onValueChange={input=it},label={LText("GitHub read-only token")},visualTransformation=PasswordVisualTransformation(),singleLine=true)}},
+            confirmButton={TextButton(onClick={updater.saveToken(input)},enabled=input.isNotBlank()){LText("Save and check")}},
+            dismissButton={Row{if(updater.hasToken)TextButton(onClick={updater.saveToken("")}){LText("Remove access")};TextButton(onClick={updater.tokenDialog=false}){LText("Cancel")}}})
     }
 }

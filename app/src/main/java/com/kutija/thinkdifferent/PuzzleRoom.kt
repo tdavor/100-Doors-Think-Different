@@ -65,7 +65,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private fun box(c: Canvas, l: Float,t: Float,r: Float,b: Float,color: Int, radius: Float=12f) { p.color=color; p.style=Paint.Style.FILL; c.drawRoundRect(l,t,r,b,radius,radius,p) }
     private fun circle(c: Canvas,x:Float,y:Float,r:Float,color:Int) { p.color=color; p.style=Paint.Style.FILL; c.drawCircle(x,y,r,p) }
     private fun line(c:Canvas,x:Float,y:Float,a:Float,b:Float,color:Int,width:Float=3f) { p.color=color;p.strokeWidth=width;p.strokeCap=Paint.Cap.ROUND;c.drawLine(x,y,a,b,p) }
-    private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float=18f,color:Int=ink,bold:Boolean=true) { p.color=color;p.style=Paint.Style.FILL;p.textSize=size;p.typeface=if(bold) Typeface.create("sans-serif",Typeface.BOLD) else Typeface.create("sans-serif",Typeface.NORMAL);p.textAlign=Paint.Align.CENTER;c.drawText(s,x,y,p) }
+    private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float=18f,color:Int=ink,bold:Boolean=true) { p.color=color;p.style=Paint.Style.FILL;p.textSize=size;p.typeface=if(bold) Typeface.create("sans-serif",Typeface.BOLD) else Typeface.create("sans-serif",Typeface.NORMAL);p.textAlign=Paint.Align.CENTER;c.drawText(tr(s),x,y,p) }
     private fun door(c:Canvas,x:Float=100f,y:Float=60f,w:Float=160f,h:Float=244f, open:Boolean=false, knob:Boolean=true) {
         box(c,x-8,y-8,x+w+8,y+h+8,ink,18f)
         box(c,x,y,x+w,y+h,Color.rgb(24,41,55),10f)

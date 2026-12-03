@@ -154,7 +154,7 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
         Surface(shape=RoundedCornerShape(20.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 if(!embedded) DoorScene(solved=solved,hasKey=false,modifier=Modifier.fillMaxWidth().height(150.dp))
-                Text(when(n){
+                LText(when(n){
                     41->"BATTERY  •  Select its charge band"
                     42->"POWER SOURCE"
                     43->"CLOCK  •  Which six-hour shift?"
@@ -179,36 +179,36 @@ fun DeviceRoom(n:Int,modifier:Modifier,solved:Boolean,embedded:Boolean=false,onS
         }
         Spacer(Modifier.height(9.dp))
         if(options.isNotEmpty()){
-            options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){row.forEach{o->OutlinedButton(onClick={choose(o)},enabled=!solved,modifier=Modifier.weight(1f)){Text(o)}}}}
-            if(n in setOf(41,42,43,44,47,55,56,57,58,59))Text("Use your phone's status or settings, then return. The answer is captured when the room opens.",fontSize=11.sp,color=muted)
+            options.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){row.forEach{o->OutlinedButton(onClick={choose(o)},enabled=!solved,modifier=Modifier.weight(1f)){LText(o)}}}}
+            if(n in setOf(41,42,43,44,47,55,56,57,58,59))LText("Use your phone's status or settings, then return. The answer is captured when the room opens.",fontSize=11.sp,color=muted)
         }else when(n){
             45,46->{
                 if(simulated){
                     Slider(value=virtual,onValueChange={virtual=it},valueRange=0f..100f)
-                    Button(onClick={if(n==45&&virtual<=1f||n==46&&abs(virtual-50f)>=10f)win()else wrong=true},modifier=Modifier.fillMaxWidth()){Text("Check volume")}
+                    Button(onClick={if(n==45&&virtual<=1f||n==46&&abs(virtual-50f)>=10f)win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Check volume")}
                 }else{
-                    Text("Use the phone's media volume buttons. You can restore the volume after solving.",fontSize=13.sp,textAlign=TextAlign.Center)
-                    if(n==45)Button(onClick={if(DeviceRules.quiet(volume))win()else wrong=true},modifier=Modifier.fillMaxWidth()){Text("Tap door")}
+                    LText("Use the phone's media volume buttons. You can restore the volume after solving.",fontSize=13.sp,textAlign=TextAlign.Center)
+                    if(n==45)Button(onClick={if(DeviceRules.quiet(volume))win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Tap door")}
                 }
             }
             48,49->if(simulated){
                 Slider(value=virtual,onValueChange={virtual=it},valueRange=0f..100f)
-                Button(onClick={if(n==48&&virtual<=10f||n==49&&virtual>=90f)win()else wrong=true},modifier=Modifier.fillMaxWidth()){Text("Check light")}
-            }else Text("Try covering the light sensor or moving toward a brighter indoor spot.",fontSize=13.sp,textAlign=TextAlign.Center)
+                Button(onClick={if(n==48&&virtual<=10f||n==49&&virtual>=90f)win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Check light")}
+            }else LText("Try covering the light sensor or moving toward a brighter indoor spot.",fontSize=13.sp,textAlign=TextAlign.Center)
             50,51->if(simulated){
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    OutlinedButton(onClick={phase=1},modifier=Modifier.weight(1f)){Text(if(n==50)"Near" else "Left")}
-                    Button(onClick={if(phase==1)win()else wrong=true},modifier=Modifier.weight(1f)){Text(if(n==50)"Far" else "Right")}
+                    OutlinedButton(onClick={phase=1},modifier=Modifier.weight(1f)){LText(if(n==50)"Near" else "Left")}
+                    Button(onClick={if(phase==1)win()else wrong=true},modifier=Modifier.weight(1f)){LText(if(n==50)"Far" else "Right")}
                 }
-            }else Text(if(n==50)"Move your hand near the top of the phone, then away." else "Tilt left and then right.",fontSize=13.sp)
-            52->Button(onClick={if(returned)win()else wrong=true},modifier=Modifier.fillMaxWidth()){Text("Tap door")}
-            53->{Button(onClick={if(DeviceRules.elapsedWindow(SystemClock.elapsedRealtime()-start))win()else{wrong=true;start=SystemClock.elapsedRealtime();elapsed=0}},modifier=Modifier.fillMaxWidth()){Text("Tap door")};TextButton(onClick={start=SystemClock.elapsedRealtime();elapsed=0;wrong=false}){Text("Restart stopwatch")}}
-            54->Button(onClick={if(DeviceRules.roundSecond(LocalDateTime.now().second))win()else wrong=true},modifier=Modifier.fillMaxWidth()){Text("Tap door")}
+            }else LText(if(n==50)"Move your hand near the top of the phone, then away." else "Tilt left and then right.",fontSize=13.sp)
+            52->Button(onClick={if(returned)win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Tap door")}
+            53->{Button(onClick={if(DeviceRules.elapsedWindow(SystemClock.elapsedRealtime()-start))win()else{wrong=true;start=SystemClock.elapsedRealtime();elapsed=0}},modifier=Modifier.fillMaxWidth()){LText("Tap door")};TextButton(onClick={start=SystemClock.elapsedRealtime();elapsed=0;wrong=false}){LText("Restart stopwatch")}}
+            54->Button(onClick={if(DeviceRules.roundSecond(LocalDateTime.now().second))win()else wrong=true},modifier=Modifier.fillMaxWidth()){LText("Tap door")}
         }
         if(n in 45..46||sensorType!=null){
-            if(!simulated&&!solved)TextButton(onClick={simulated=true;phase=0;virtual=50f;wrong=false}){Text("Accessibility alternative")}
-            if(simulated)Text("Alternative controls active",fontSize=11.sp,color=muted)
+            if(!simulated&&!solved)TextButton(onClick={simulated=true;phase=0;virtual=50f;wrong=false}){LText("Accessibility alternative")}
+            if(simulated)LText("Alternative controls active",fontSize=11.sp,color=muted)
         }
-        if(wrong&&!solved)Text("Not quite. Try again!",color=Color(0xFFB63D45),fontSize=13.sp)
+        if(wrong&&!solved)LText("Not quite. Try again!",color=Color(0xFFB63D45),fontSize=13.sp)
     }
 }
