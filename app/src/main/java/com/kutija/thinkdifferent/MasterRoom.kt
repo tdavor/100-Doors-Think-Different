@@ -64,16 +64,15 @@ import kotlin.math.roundToInt
                     Row(verticalAlignment=Alignment.CenterVertically){LText("Inventory",fontSize=12.sp,color=teal);Spacer(Modifier.width(6.dp));LText("🗝",fontSize=20.sp)}
                     LText("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)
                     LText("Drag it from the tray to the door lock.",fontSize=13.sp,textAlign=TextAlign.Center)
-                    if(paperStorm!=null&&!solved)PaperStormControls(paperStorm,false){}
                 }else if(step.kind=="device"){
                     DeviceRoom(n,Modifier.fillMaxWidth(),solved,embedded=true){submit("device")}
                 }else{
                     LText(step.prompt,fontWeight=FontWeight.Bold,fontSize=16.sp,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
-                    Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
+                    if(step.kind!="blow"||paperStorm?.needsAlternative==true)Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFF2D8),modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             when(step.kind){
-                                "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> if(step.kind=="blow"&&paperStorm!=null)PaperStormControls(paperStorm,true,step.display){submit("blow")} else SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
+                                "blow","dark","near","tilt","shake","faceup","facedown","rotate" -> if(step.kind=="blow"&&paperStorm!=null)PaperStormControls(paperStorm){submit("blow")} else SensorChallenge(step.kind,step.display,!solved){submit(step.kind)}
                                 "drag" -> Box(Modifier.fillMaxWidth().height(74.dp),contentAlignment=Alignment.Center){
                                     LText("✦",color=teal,fontSize=27.sp)
                                     Box(Modifier.offset{IntOffset(dragging.roundToInt(),0)}.background(ink,RoundedCornerShape(9.dp)).pointerInput(n,index){detectDragGestures(onDragEnd={if(abs(dragging)>75*density)submit("drag");dragging=0f},onDragCancel={dragging=0f}){change,amount->change.consume();dragging+=amount.x}}.padding(14.dp)){LText(step.display,color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp)}

@@ -127,3 +127,7 @@ Debug APK uses Google Mobile Ads SDK 25.5.0 and UMP 4.0.0 with Google's official
 ### Build compatibility fix (0.9.1)
 
 Google Mobile Ads 25.5.0 contains Kotlin 2.3 metadata. The build toolchain is aligned to Kotlin/Compose compiler 2.3.10, Android Gradle Plugin 8.13.2 (R8 8.13.19) and Gradle 8.13, retaining Java 17 and compile/target SDK 36. See https://developer.android.com/build/releases/agp-8-13-0-release-notes and https://kotlinlang.org/docs/gradle-configure-project.html. The persistent signing identity and test-only advertising configuration remain unchanged.
+
+## 0.9.2 – spoiler-free microphone puzzles
+
+The eight microphone puzzles (26, 38, 60, 75, 83, 92, 98, 100) no longer display the required blowing action, microphone status, airflow text or permission request in the normal room. Visual prop reactions and the general clue remain. The explicit microphone instructions are in tier-three hints only. A one-time optional permission introduction appears after the splash on the first launch, including the first launch after upgrading if permission is not already granted. Android requests RECORD_AUDIO only after the player chooses Allow access. Denying it, missing hardware, recorder failure, or selecting the touch alternative in Settings keeps all rooms playable via a neutral alternative control. Permission settings are independent of game progress/backup. Audio remains local and the microphone session is limited to the foreground microphone room.
