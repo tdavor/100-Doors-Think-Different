@@ -13,6 +13,10 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Select any tablet, then rotate or add it." to "Välj valfri bricka, vänd eller lägg till den.",
+    "Rotate tablet" to "Vänd bricka",
+    "Add tablet" to "Lägg till bricka",
+    "This end does not match the chain." to "Den här änden matchar inte kedjan.",
     "A strange lens lies beside the inscription." to "En märklig lins ligger bredvid inskriptionen.",
     "The fractured mural hides a seal." to "Den spruckna väggmålningen döljer ett sigill.",
     "Two transparent plates conceal a symbol." to "Två genomskinliga plattor döljer en symbol.",

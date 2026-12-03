@@ -98,6 +98,7 @@ object CuriosityRules {
         val tiles=List(n){i->val j=order.indexOf(i);if(flip[j])Domino(chain[j+1],chain[j])else Domino(chain[j],chain[j+1])}
         return DominoPuzzle(tiles,order,flip,chain.first(),chain.last())
     }
+    fun flipTablet(flips:List<Boolean>,index:Int)=flips.mapIndexed{i,value->if(i==index)!value else value}
     fun oriented(p:DominoPuzzle,i:Int,flip:Boolean)=p.tiles[i].let{if(flip)Domino(it.b,it.a)else it}
     fun dominoSolved(p:DominoPuzzle,order:List<Int>,flips:List<Boolean>):Boolean{
         if(order.sorted()!=p.tiles.indices.toList()||order.size!=flips.size)return false

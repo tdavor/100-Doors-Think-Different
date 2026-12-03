@@ -161,25 +161,35 @@ private fun swap(order:List<Int>,a:Int,b:Int)=order.toMutableList().apply{val te
                 val p=remember(n){CuriosityRules.domino(n)}
                 var order by remember(n){mutableStateOf(emptyList<Int>())}
                 var placedFlips by remember(n){mutableStateOf(emptyList<Boolean>())}
-                var flip by remember(n){mutableStateOf(List(p.tiles.size){false})}
+                var flips by remember(n){mutableStateOf(List(p.tiles.size){false})}
+                var selected by remember(n){mutableIntStateOf(-1)}
                 val required=if(order.isEmpty())p.first else CuriosityRules.oriented(p,order.last(),placedFlips.last()).b
                 LText("Build one continuous rune chain using every tablet.",fontSize=13.sp,textAlign=TextAlign.Center)
-                LText(symbol(p.first)+"  →  "+symbol(p.last),fontSize=23.sp,fontWeight=FontWeight.Black,color=teal)
-                LText(tr("Next rune")+": "+symbol(required),fontSize=13.sp)
-                order.chunked(3).forEachIndexed{r,items->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
-                    items.forEachIndexed{c,i->val tile=CuriosityRules.oriented(p,i,placedFlips[r*3+c]);Surface(color=teal,shape=RoundedCornerShape(6.dp),modifier=Modifier.weight(1f)){LText(symbol(tile.a)+"│"+symbol(tile.b),modifier=Modifier.padding(6.dp),textAlign=TextAlign.Center,color=Color.White,fontSize=18.sp)}}
+                LText(symbol(p.first)+" → "+symbol(p.last),fontSize=24.sp,fontWeight=FontWeight.Black,color=teal)
+                LText(tr("Next rune")+": "+symbol(required),fontSize=14.sp)
+                if(order.isNotEmpty())order.chunked(3).forEachIndexed{r,items->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
+                    items.forEachIndexed{c,i->val tile=CuriosityRules.oriented(p,i,placedFlips[r*3+c]);Surface(color=teal,shape=RoundedCornerShape(6.dp),modifier=Modifier.weight(1f)){LText(symbol(tile.a)+"│"+symbol(tile.b),modifier=Modifier.padding(7.dp),textAlign=TextAlign.Center,color=Color.White,fontSize=20.sp)}}
                 }}
-                LText("Unused tablets",fontSize=13.sp,fontWeight=FontWeight.Bold)
-                p.tiles.indices.filter{it !in order}.chunked(3).forEach{items->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
-                    items.forEach{i->val tile=CuriosityRules.oriented(p,i,flip[i])
-                        Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){
-                            FilledTonalButton(onClick={order=order+i;placedFlips=placedFlips+flip[i];if(CuriosityRules.dominoSolved(p,order,placedFlips))finish()},enabled=active&&tile.a==required,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(3.dp)){LText(symbol(tile.a)+"│"+symbol(tile.b),fontSize=18.sp)}
-                            TextButton(onClick={flip=flip.mapIndexed{j,v->if(i==j)!v else v}},enabled=active){LText("↔",fontSize=18.sp)}
+                LText("Select any tablet, then rotate or add it.",fontSize=13.sp,fontWeight=FontWeight.Bold)
+                p.tiles.indices.filter{it !in order}.chunked(3).forEach{items->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                    items.forEach{i->val tile=CuriosityRules.oriented(p,i,flips[i])
+                        Box(Modifier.weight(1f).heightIn(min=56.dp).background(if(selected==i)Color(0xFFFFCF64) else cream,RoundedCornerShape(8.dp)).border(if(selected==i)3.dp else 1.dp,amber,RoundedCornerShape(8.dp)).clickable(enabled=active){selected=i}.padding(9.dp),contentAlignment=Alignment.Center){
+                            LText(symbol(tile.a)+"│"+symbol(tile.b),fontSize=21.sp,color=ink,fontWeight=FontWeight.Bold)
                         }
                     }
+                    repeat(3-items.size){Spacer(Modifier.weight(1f))}
                 }}
+                val picked=selected.takeIf{it in p.tiles.indices&&it !in order}
+                val pickedTile=picked?.let{CuriosityRules.oriented(p,it,flips[it])}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    OutlinedButton(onClick={picked?.let{i->flips=CuriosityRules.flipTablet(flips,i)}},enabled=active&&picked!=null,modifier=Modifier.weight(1f),contentPadding=PaddingValues(5.dp)){LText("↔ "+tr("Rotate tablet"))}
+                    Button(onClick={
+                        picked?.let{i->order=order+i;placedFlips=placedFlips+flips[i];selected=-1;if(CuriosityRules.dominoSolved(p,order,placedFlips))finish()}
+                    },enabled=active&&pickedTile?.a==required,modifier=Modifier.weight(1f),contentPadding=PaddingValues(5.dp)){LText("Add tablet")}
+                }
+                if(pickedTile!=null&&pickedTile.a!=required)LText("This end does not match the chain.",fontSize=12.sp,color=ruby)
                 if(order.size==p.tiles.size&&!done)LText("The last rune does not match the seal.",fontSize=12.sp,color=ruby)
-                ResetUndo(active,order.isNotEmpty(),{order=order.dropLast(1);placedFlips=placedFlips.dropLast(1)},{order=emptyList();placedFlips=emptyList();flip=List(p.tiles.size){false}})
+                ResetUndo(active,order.isNotEmpty(),{selected=order.last();order=order.dropLast(1);placedFlips=placedFlips.dropLast(1)},{order=emptyList();placedFlips=emptyList();flips=List(p.tiles.size){false};selected=-1})
             }
             "logicgate"->{
                 val p=remember(n){CuriosityRules.gates(n)}

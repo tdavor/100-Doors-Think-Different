@@ -258,6 +258,18 @@ class PuzzleTest {
             assertEquals(3,StageHints.forStage(n,0,false).size);assertEquals(3,StageHints.forStage(n,0,true).size)
         }
     }
+    @Test fun level51Rotation(){
+        val p=CuriosityRules.domino(51)
+        val start=List(p.tiles.size){false}
+        for(i in p.tiles.indices){
+            val flipped=CuriosityRules.flipTablet(start,i)
+            assertTrue(flipped[i])
+            assertEquals(p.tiles[i].a,CuriosityRules.oriented(p,i,flipped[i]).b)
+            assertEquals(p.tiles[i].b,CuriosityRules.oriented(p,i,flipped[i]).a)
+            assertEquals(start,CuriosityRules.flipTablet(flipped,i))
+        }
+        assertTrue(CuriosityRules.dominoSolved(p,p.order,p.flips))
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
