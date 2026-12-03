@@ -40,7 +40,7 @@ import kotlin.math.*
         var angles by remember(n){mutableStateOf(puzzle.start)}
         var history by remember(n){mutableStateOf(emptyList<List<Int>>())}
         var done by remember(n){mutableStateOf(false)}
-        val active=enabled&&!done&&history.size<puzzle.budget
+        val active=enabled&&!done
         fun turn(i:Int,direction:Int){
             if(!active)return
             history=history+listOf(angles)
@@ -48,9 +48,9 @@ import kotlin.math.*
             if(angles==puzzle.target){done=true;complete()}
         }
         LText("Linked gears turn neighbouring gears in the opposite direction.",fontSize=13.sp)
-        LText("Align every pointer with its mark before the move limit.",fontSize=12.sp)
+        LText("Align every pointer with its mark.",fontSize=12.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-            LText(tr("Moves")+": "+history.size+" / "+puzzle.budget,fontSize=14.sp)
+            LText(tr("Moves")+": "+history.size,fontSize=14.sp)
             LText("${angles.indices.count{angles[it]==puzzle.target[it]}} / ${angles.size}",fontSize=14.sp)
         }
         Canvas(Modifier.fillMaxWidth().height(116.dp)){
@@ -84,7 +84,6 @@ import kotlin.math.*
                 OutlinedButton(onClick={turn(i,-1)},enabled=active,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(2.dp)){LText("↺",fontSize=23.sp)}
             }
         }
-        if(!done&&history.size>=puzzle.budget)LText("Move limit reached. Undo or reset.",fontSize=12.sp,color=Color(0xFFB63D45))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             TextButton(onClick={angles=history.last();history=history.dropLast(1)},enabled=enabled&&!done&&history.isNotEmpty()){LText("Undo")}
             TextButton(onClick={angles=puzzle.start;history=emptyList()},enabled=enabled&&!done){LText("Reset mechanism")}

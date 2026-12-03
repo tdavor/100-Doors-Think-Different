@@ -3,9 +3,7 @@ package com.kutija.thinkdifferent
 import kotlin.random.Random
 
 object AdvancedLogic {
-    data class GearPuzzle(val target:List<Int>,val start:List<Int>,val shortest:Int){
-        val budget=shortest+2
-    }
+    data class GearPuzzle(val target:List<Int>,val start:List<Int>,val shortest:Int)
     fun rotate(positions:List<Int>,i:Int,direction:Int):List<Int>{
         require(i in positions.indices&&direction in listOf(-1,1))
         return positions.mapIndexed{j,v->Math.floorMod(v+when(kotlin.math.abs(j-i)){0->direction;1->-direction;else->0},8)}
