@@ -161,3 +161,7 @@ Ten original bilingual story letters unlock after each consecutive ten completed
 ## 0.11.1 – one puzzle per door
 
 The 80 master rooms now have exactly one main mechanism; the other 20 native rooms remain single puzzles. No follow-up key drag after a mechanism. Five difficulty bands: introductory 1–20, simple deduction and gestures 21–40, intermediate 41–60, advanced 61–80, hardest 81–100. Four-gear and four-number-grid puzzles are reserved for the last chapter. Existing completed doors, coins, story and purchased hints are retained; hints refer to the current mechanism. Other reusable mechanisms remain in source.
+
+## 0.12.0 – Endless & Challenge
+
+Challenge mode replays completed doors without hints or Solve, no campaign rewards or records; completions saved separately. Endless unlocks after all 100 campaign doors; deterministic per-round seeds and seven rotating generated board families, no lives, timer or move limit. Endless count and challenge completions included in compatible backups. Debug mode can preview without changing progress. Endless currently generates configurations from seven board families, not unlimited unique puzzle types. New modes are accessible through Adventure.

@@ -43,7 +43,7 @@ private fun bi(en:String,sv:String)=if(GameLanguage.swedish)sv else en
     }
 }
 
-@Composable internal fun AdventurePage(save:Save,onStory:()->Unit){
+@Composable internal fun AdventurePage(save:Save,onStory:()->Unit,onModes:()->Unit){
     var date by remember{mutableStateOf(LocalDate.now())}
     LaunchedEffect(Unit){while(true){date=LocalDate.now();delay(10000L)}}
     var tab by remember{mutableIntStateOf(0)}
@@ -55,9 +55,9 @@ private fun bi(en:String,sv:String)=if(GameLanguage.swedish)sv else en
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
             when(tab){
-                0->{StoryEntry(save,onStory);DailyChallenge(save,date);DailyWheel(save,date);CalendarCard(save,date)}
+                0->{ModesEntry(save,onModes);StoryEntry(save,onStory);DailyChallenge(save,date);DailyWheel(save,date);CalendarCard(save,date)}
                 1->{SecretRooms(save);AdventureCard(bi("Hidden treasures","Gömda skatter")){LText(bi("Search the scenery. Move suspicious stones to reveal coins.","Sök i miljön. Flytta misstänkta stenar för att hitta mynt."));LText("${save.found.size} / ${AdventureRules.hiddenDoors.size}",fontWeight=FontWeight.Bold);LinearProgressIndicator(progress={save.found.size.toFloat()/AdventureRules.hiddenDoors.size},modifier=Modifier.fillMaxWidth())}}
-                2->{StoryEntry(save,onStory);DoorCollection(save)}
+                2->{ModesEntry(save,onModes);StoryEntry(save,onStory);DoorCollection(save)}
             }
         }
     }

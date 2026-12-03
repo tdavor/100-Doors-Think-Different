@@ -202,6 +202,15 @@ class PuzzleTest {
             if(n>=81)assertTrue("Final chapter door $n",MasterRules.steps(n).single().kind in demanding)
         }
     }
+    @Test fun gameModes(){
+        assertFalse(ModeRules.endlessAvailable((1..99).toSet(),false))
+        assertTrue(ModeRules.endlessAvailable((1..100).toSet(),false))
+        assertTrue(ModeRules.endlessAvailable(emptySet(),true))
+        assertTrue(ModeRules.challengeAvailable(5,setOf(5),false))
+        assertFalse(ModeRules.challengeAvailable(6,setOf(5),false))
+        for(cycle in 0..3)assertEquals(ModeRules.kinds.toSet(),(0 until ModeRules.kinds.size).map{ModeRules.round(cycle*ModeRules.kinds.size+it).kind}.toSet())
+        for(n in 0..50){assertEquals(ModeRules.round(n),ModeRules.round(n));assertTrue(ModeRules.round(n).seed>=101)}
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))
