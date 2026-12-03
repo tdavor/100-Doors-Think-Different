@@ -159,6 +159,26 @@ class PuzzleTest {
             }
         }
     }
+    @Test fun spatialMechanisms(){
+        for(n in listOf(46,71,93)){
+            val p=SpatialRules.blocks(n);assertTrue(SpatialRules.valid(p,p.start));assertFalse(SpatialRules.won(p.start))
+            val moves=SpatialRules.solution(p);assertTrue(moves.size>=8)
+            var state=p.start;for(move in moves){val next=SpatialRules.move(p,state,move.block,move.amount);assertNotEquals(state,next);assertTrue(SpatialRules.valid(p,next));state=next}
+            assertTrue(SpatialRules.won(state))
+        }
+        for(n in 41..100){
+            val pieces=SpatialRules.target(n);assertEquals(7,pieces.size);assertEquals(16.0,pieces.sumOf{SpatialRules.area(it)},.0001)
+            val occupied=mutableSetOf<Int>()
+            for(i in pieces.indices){val slot=SpatialRules.placement(n,i,0,pieces[i].center,occupied);assertEquals(i,slot);occupied.add(slot!!)}
+            assertNull(SpatialRules.placement(n,0,0,pieces[0].center,occupied))
+            assertNull(SpatialRules.placement(n,0,0,SpatialRules.Point(-3f,-3f),emptySet()))
+        }
+        assertTrue(SpatialRules.dualReady(.25f,.5f,.75f,.5f));assertFalse(SpatialRules.dualReady(.25f,.5f,.3f,.5f))
+        assertTrue(SpatialRules.expanded(100f,165f));assertFalse(SpatialRules.expanded(100f,160f))
+        for(n in 41..100)for((i,s) in MasterRules.steps(n).withIndex())if(s.kind in setOf("blocks","tangram","frost","dual","expand")){
+            assertEquals(3,StageHints.forStage(n,i,false).size);assertEquals(3,StageHints.forStage(n,i,true).size)
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

@@ -87,7 +87,20 @@ object MasterRules {
     )
     private val advancedKinds=setOf("gears","deduce","grid","lights","slide","route","jug","river")
     private val workshop=mapOf(44 to "rings",45 to "combine",48 to "laser",52 to "combine",55 to "balance",59 to "pipes",62 to "combine",64 to "rings",67 to "balance",69 to "combine",72 to "balance",75 to "combine",79 to "combine",84 to "pipes",85 to "laser",87 to "rings",90 to "laser",92 to "pipes",95 to "combine",98 to "rings",100 to "laser")
+    private val spatial=mapOf(43 to "frost",46 to "blocks",47 to "dual",51 to "expand",53 to "tangram",56 to "blocks",58 to "dual",61 to "tangram",63 to "expand",65 to "blocks",66 to "dual",68 to "tangram",70 to "frost",71 to "blocks",73 to "expand",74 to "tangram",76 to "dual",77 to "blocks",78 to "tangram",81 to "blocks",82 to "frost",83 to "tangram",86 to "dual",88 to "expand",89 to "blocks",91 to "tangram",93 to "blocks",94 to "dual",96 to "tangram",97 to "blocks",99 to "expand")
     fun steps(level:Int):List<MasterStep> {
+        val original=workshopSteps(level)
+        val kind=spatial[level]?:return original
+        val prompt=when(kind){
+            "blocks"->"The key is trapped between the blocks."
+            "tangram"->"Seven pieces form the seal."
+            "frost"->"The frozen seals refuse to move."
+            "dual"->"Two halves guard one mechanism."
+            else->"The little door is far too small."
+        }
+        return original.dropLast(1)+MasterStep(prompt,"",kind,kind)+original.last()
+    }
+    private fun workshopSteps(level:Int):List<MasterStep> {
         val original=baseSteps(level)
         val kind=workshop[level]?:return original
         val prompt=when(kind){

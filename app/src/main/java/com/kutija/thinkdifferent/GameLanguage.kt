@@ -13,6 +13,14 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "The key is trapped between the blocks." to "Nyckeln är instängd mellan blocken.",
+    "Seven pieces form the seal." to "Sju delar bildar sigillet.",
+    "The frozen seals refuse to move." to "De frusna sigillen vägrar röra sig.",
+    "Two halves guard one mechanism." to "Två halvor vaktar en mekanism.",
+    "The little door is far too small." to "Den lilla dörren är alldeles för liten.",
+    "Slide blocks along their rails. Free the key block through the exit." to "Skjut blocken längs deras spår. Frigör nyckelblocket genom utgången.",
+    "Fit all seven pieces into the outline. Rotate and drag them into place." to "Passa in alla sju delar i konturen. Vrid och dra dem på plats.",
+    "Pieces" to "Delar",
     "The water circuit is broken." to "Vattenkretsen är trasig.",
     "A beam must reach its receiver." to "En stråle måste nå sin mottagare.",
     "The rings obey the engraved sums." to "Ringarna följer de ingraverade summorna.",
