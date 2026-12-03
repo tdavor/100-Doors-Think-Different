@@ -3,6 +3,7 @@ package com.kutija.thinkdifferent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +25,7 @@ import kotlin.math.*
 class PaperStormState {
     var progress by mutableFloatStateOf(0f)
     var airflow by mutableFloatStateOf(0f)
+    var calibrating by mutableStateOf(false)
     var turns by mutableFloatStateOf(0f)
     var granted by mutableStateOf(false)
     var listening by mutableStateOf(false)
@@ -68,50 +70,49 @@ class PaperStormState {
         state.failed=false
         try{
             withContext(Dispatchers.IO){
-                val rate=16000
+                val rate=CloseBreathRules.RATE
                 val min=AudioRecord.getMinBufferSize(rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT)
                 require(min>0)
-                val recorder=AudioRecord(MediaRecorder.AudioSource.MIC,rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,max(min,6400))
+                val audio=context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
+                val raw=audio.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED)=="true"
+                val source=if(raw)MediaRecorder.AudioSource.UNPROCESSED else MediaRecorder.AudioSource.MIC
+                val recorder=AudioRecord(source,rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,max(min,6400))
                 try{
                     check(recorder.state==AudioRecord.STATE_INITIALIZED)
                     recorder.startRecording()
                     check(recorder.recordingState==AudioRecord.RECORDSTATE_RECORDING)
                     withContext(Dispatchers.Main){state.listening=true}
-                    val buffer=ShortArray(1600)
-                    var baseline=180.0
-                    var cleared=false
-                    var errors=0
+                    val buffer=ShortArray(CloseBreathRules.FRAME)
+                    val gate=CloseBreathRules.Gate()
+                    var filled=0;var cleared=false;var errors=0
+                    withContext(Dispatchers.Main){state.calibrating=true;state.progress=0f}
                     while(isActive){
-                        val n=recorder.read(buffer,0,buffer.size,AudioRecord.READ_NON_BLOCKING)
+                        val n=recorder.read(buffer,filled,buffer.size-filled,AudioRecord.READ_NON_BLOCKING)
                         if(n<0){if(++errors>=10)error("Microphone read failed");delay(30);continue}
-                        if(n==0){delay(20);continue}
-                        errors=0
-                        // Once the key appears, keep the requested session alive but discard samples.
+                        if(n==0){delay(15);continue}
+                        errors=0;filled+=n
+                        if(filled<buffer.size){delay(10);continue}
+                        filled=0
                         val active=withContext(Dispatchers.Main){currentClearing}
-                        if(!active||cleared){buffer.fill(0);delay(25);continue}
-                        var sum=0.0;var crossings=0
-                        for(i in 0 until n){val v=buffer[i].toDouble();sum+=v*v;if(i>0&&(buffer[i]>=0)!=(buffer[i-1]>=0))crossings++}
-                        val rms=sqrt(sum/n)
-                        val blowing=BreathRules.qualifies(rms,crossings.toDouble()/n,baseline)
-                        if(!blowing&&rms<max(500.0,baseline*2.0))baseline=(baseline*.96+rms*.04).coerceIn(80.0,800.0)
-                        // Progress accumulates according to captured audio duration, not loop frequency.
-                        val delta=n.toFloat()/rate
+                        if(!active||cleared){buffer.fill(0);continue}
+                        val frame=CloseBreathRules.measure(buffer)
+                        val blowing=gate.accept(frame)
                         withContext(Dispatchers.Main){
                             if(currentClearing&&!cleared){
-                                state.airflow=(state.airflow*.55f+if(blowing).45f else 0f).coerceIn(0f,1f)
-                                state.turns+=delta*(.2f+state.airflow*4f)
-                                state.progress=(state.progress+if(blowing)delta*.82f else -delta*.025f).coerceIn(0f,1f)
-                                if(state.progress>=1f){cleared=true;currentClear()}
+                                state.calibrating=gate.calibrating
+                                state.airflow=if(blowing)1f else 0f
+                                if(blowing)state.turns+=.24f
+                                state.progress=gate.progress
+                                if(gate.complete){cleared=true;currentClear()}
                             }
                         }
                         buffer.fill(0)
-                        delay(20)
                     }
                 }finally{runCatching{recorder.stop()};recorder.release()}
             }
         }catch(e:CancellationException){throw e}
         catch(e:Exception){state.failed=true}
-        finally{state.listening=false;state.airflow=0f}
+        finally{state.listening=false;state.airflow=0f;state.calibrating=false}
     }
     return state
 }
@@ -121,6 +122,8 @@ class PaperStormState {
             LText(when(prop){"DUST"->"Clear the dust without touching it.";"CANDLE"->"The flame flickers in the breeze.";"FAN"->"The fan needs a gust of air.";else->"Move the papers without touching them."},fontSize=14.sp)
             if(!state.alternate)LinearProgressIndicator(progress={state.progress},modifier=Modifier.fillMaxWidth().padding(vertical=6.dp))
         }
+        if(state.listening&&clearing&&state.calibrating)LText("Calibrating background noise…",fontSize=12.sp)
+        if(state.listening&&clearing&&!state.calibrating&&state.airflow<=.15f)LText("Blow gently close to the microphone for 1.5 seconds.",fontSize=12.sp)
         if(state.listening&&clearing&&state.airflow>.15f)LText("Airflow detected",fontSize=12.sp,color=androidx.compose.ui.graphics.Color(0xFF247E70))
         if(state.listening)LText(if(clearing)"Microphone active" else "Microphone active until the door opens.",fontSize=12.sp,color=androidx.compose.ui.graphics.Color(0xFF247E70))
         if(clearing&&!state.listening&&!state.alternate){

@@ -87,3 +87,7 @@ GitHub Actions successfully compiled v0.2.0 and published the test release (run 
 - Ads, Google Play Billing, premium skins and paid entitlement are not connected in this prototype. Coin shop previews $1.99/10 and $4.99/40; purchasing is disabled until Google Play Billing is configured. Settings links to GitHub Releases (private repository requires login) and Buy Me a Coffee. Integrate test ad units first, then configure age-appropriate ads, consent and Google Play target-audience compliance before release (the GDD includes 12-year-olds).
 - Localize the room text and UI; add sound, door-opening animation, accessibility alternatives, adaptive layout and device QA.
 - Verify title availability and branding before publication. The development package ID is com.kutija.thinkdifferent.
+
+## Close-range breath detection (0.7.5)
+
+All eight microphone rooms use 100 ms PCM windows, an 800 ms ambient calibration, low-frequency energy, autocorrelation, crest factor and continuity checks, and 15 consecutive matching frames (1.5 s). Rejected frames reset the gesture. Unprocessed audio is requested on supporting devices. This is a conservative signal heuristic, not a physical distance sensor; real-device testing is required.

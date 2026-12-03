@@ -34,6 +34,29 @@ class PuzzleTest {
         assertTrue(CoinRules.canSolve(0,0,true));assertTrue(CoinRules.canSolve(0,0,false,true))
         val p=Puzzle(81);p.skip();assertTrue(p.solved);assertFalse(p.act(Action.MASTER,"B|C|D"))
     }
+    @Test fun closeBreathGate(){
+        val quiet=WindFrame(100.0,.2,.3,.1,.6,3.0,45.0)
+        val wind=WindFrame(3800.0,.85,.05,.22,.52,3.5,3500.0)
+        val speech=WindFrame(5000.0,.75,.05,.82,.4,4.0,4300.0)
+        val music=WindFrame(7000.0,.7,.07,.92,.6,3.0,5800.0)
+        val clap=WindFrame(9000.0,.8,.08,.2,.01,8.0,8000.0)
+        val distant=WindFrame(900.0,.8,.03,.15,.6,3.5,800.0)
+        val hiss=WindFrame(5000.0,.12,.65,.1,.6,3.5,1700.0)
+        val gate=CloseBreathRules.Gate()
+        repeat(8){assertFalse(gate.accept(quiet))}
+        for(f in listOf(speech,music,clap,distant,hiss)){assertFalse(gate.accept(f));assertEquals(0,gate.streak)}
+        repeat(14){assertTrue(gate.accept(wind))}
+        assertFalse(gate.complete)
+        assertFalse(gate.accept(quiet));assertEquals(0,gate.streak)
+        repeat(15){assertTrue(gate.accept(wind))};assertTrue(gate.complete)
+        val tone=ShortArray(1600){i->(9000*kotlin.math.sin(2*kotlin.math.PI*160*i/16000)).toInt().toShort()}
+        assertFalse(CloseBreathRules.qualifies(CloseBreathRules.measure(tone),100.0,45.0))
+        val random=kotlin.random.Random(17);var v=0.0
+        val syntheticWind=ShortArray(1600){v=.96*v+random.nextDouble(-2800.0,2800.0);v.coerceIn(-30000.0,30000.0).toInt().toShort()}
+        val features=CloseBreathRules.measure(syntheticWind)
+        assertTrue(features.low>.66);assertTrue(features.periodicity<.48)
+        assertFalse(CloseBreathRules.qualifies(CloseBreathRules.measure(ShortArray(1600)),100.0,45.0))
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

@@ -13,6 +13,8 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Calibrating background noise…" to "Kalibrerar bakgrundsljud…",
+    "Blow gently close to the microphone for 1.5 seconds." to "Blås försiktigt nära mikrofonen i 1,5 sekunder.",
     "Clear the dust without touching it." to "Ta bort dammet utan att röra det.",
     "The flame flickers in the breeze." to "Lågan fladdrar i vinden.",
     "The fan needs a gust of air." to "Fläkten behöver en vindpust.",

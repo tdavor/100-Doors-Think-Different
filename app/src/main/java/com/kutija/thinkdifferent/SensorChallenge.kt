@@ -1,17 +1,10 @@
 package com.kutija.thinkdifferent
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.media.AudioRecord
-import android.media.AudioFormat
-import android.media.MediaRecorder
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -30,13 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import kotlinx.coroutines.*
 import kotlin.math.*
-
-/** Pure detector: sustained, moderately loud broadband noise, not speech recognition. */
-object BreathRules {
-    fun qualifies(rms:Double,crossings:Double,baseline:Double)=rms>=max(400.0,baseline*2.7)&&crossings>=.09
-}
 
 @Composable fun SensorChallenge(kind:String,illustration:String,enabled:Boolean,onSuccess:()->Unit){
     val ctx=LocalContext.current
@@ -54,7 +41,6 @@ object BreathRules {
     val complete by rememberUpdatedState(onSuccess)
     val active by rememberUpdatedState(enabled)
     fun finish(){if(!fired&&active){fired=true;running=false;complete()}}
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)running=true else{alternate=true;error="Microphone access declined. Alternative control available."}}
     DisposableEffect(ctx){
         val lifecycle=(ctx as? LifecycleOwner)?.lifecycle
         val observer=LifecycleEventObserver{_,event->when(event){Lifecycle.Event.ON_RESUME->foreground=true;Lifecycle.Event.ON_PAUSE,Lifecycle.Event.ON_STOP->{foreground=false;running=false};else->Unit}}
@@ -81,41 +67,6 @@ object BreathRules {
         if(sensor!=null&&!alternate&&enabled&&foreground)manager.registerListener(listener,sensor,SensorManager.SENSOR_DELAY_GAME)
         onDispose{manager.unregisterListener(listener)}
     }
-    LaunchedEffect(kind,running,foreground,enabled,alternate){
-        if(kind!="blow"||!running||!foreground||!enabled||alternate)return@LaunchedEffect
-        if(ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){running=false;alternate=true;return@LaunchedEffect}
-        try{
-            val found=withContext(Dispatchers.IO){
-                val rate=16000
-                val min=AudioRecord.getMinBufferSize(rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT)
-                require(min>0)
-                val recorder=AudioRecord(MediaRecorder.AudioSource.MIC,rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,max(min,6400))
-                try{
-                    check(recorder.state==AudioRecord.STATE_INITIALIZED)
-                    recorder.startRecording()
-                    val buffer=ShortArray(1600);var baseline=0.0;var blocks=0;var streak=0
-                    val deadline=android.os.SystemClock.elapsedRealtime()+18000
-                    var success=false
-                    while(isActive&&android.os.SystemClock.elapsedRealtime()<deadline){
-                        if(!view.hasWindowFocus())break
-                        val n=recorder.read(buffer,0,buffer.size)
-                        if(n<=0)continue
-                        var sum=0.0;var changes=0
-                        for(i in 0 until n){val v=buffer[i].toDouble();sum+=v*v;if(i>0&&(buffer[i]>=0)!=(buffer[i-1]>=0))changes++}
-                        val rms=sqrt(sum/n);val crossings=changes.toDouble()/n
-                        if(blocks<5){baseline+=rms/5;blocks++}else{
-                            streak=if(BreathRules.qualifies(rms,crossings,baseline))streak+1 else (streak-1).coerceAtLeast(0)
-                            withContext(Dispatchers.Main){progress=(streak/5f).coerceIn(0f,1f)}
-                            if(streak>=5){success=true;break}
-                        }
-                    }
-                    success
-                }finally{runCatching{recorder.stop()};recorder.release()}
-            }
-            if(found)finish()else{running=false;error="No sustained airflow-like sound detected. Try again or use the alternative."}
-        }catch(e:CancellationException){throw e}
-        catch(e:Exception){running=false;alternate=true;error="Microphone unavailable. Alternative control available."}
-    }
     val teal=Color(0xFF247E70);val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C)
     Column(horizontalAlignment=Alignment.CenterHorizontally){
         Canvas(Modifier.size(86.dp)){
@@ -129,11 +80,6 @@ object BreathRules {
             }
         }
         LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp))
-        if(kind=="blow"&&!alternate&&!fired){
-            if(running){LText("Listening locally…",fontSize=12.sp);TextButton(onClick={running=false;progress=0f}){LText("Stop")}}
-            else OutlinedButton(onClick={error="";progress=0f;if(ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)running=true else permission.launch(Manifest.permission.RECORD_AUDIO)},enabled=enabled){LText("Activate microphone")}
-            LText("No audio is saved or sent.",fontSize=11.sp)
-        }
         if(!alternate&&!fired)TextButton(onClick={running=false;alternate=true;phase=0;progress=0f}){LText("Accessibility alternative")}
         if(alternate&&!fired){
             when(kind){
