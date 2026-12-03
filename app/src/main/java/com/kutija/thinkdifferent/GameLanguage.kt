@@ -13,6 +13,8 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Update service temporarily unavailable" to "Uppdateringstjänsten är tillfälligt otillgänglig",
+    "The update service is unavailable. Try again later." to "Uppdateringstjänsten är inte tillgänglig. Försök igen senare.",
     "CLUE" to "LEDTRÅD",
     "Sound effects" to "Ljudeffekter",
     "Coin and door sounds" to "Mynt- och dörrljud",

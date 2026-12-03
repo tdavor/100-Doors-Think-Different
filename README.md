@@ -109,3 +109,7 @@ Publishing on main now requires persistent test signing secrets and verifies the
 ## Fantasy icon & consistent key gestures (0.8.2)
 
 New wooden arch/coin launcher icon with adaptive Android foreground. All active physical keys are dragged to the lock. Doors 1, 2, 11, 13 and 15 now require a drag; hiding-sign and phone-rotation prerequisites remain. The tiny key is magnified during dragging. All 79 multi-stage rooms retain a final drag and now use the same validated drag geometry as legacy rooms. Tapping the key or door, or dropping away from the lock, does not complete these levels. English and Swedish hints are updated. The app ID and persistent signing workflow remain unchanged.
+
+## Public in-app updates (0.8.3)
+
+The repository is public. Debug builds no longer require a GitHub account or personal access token. The app removes legacy locally stored updater credentials and uses public release metadata and HTTPS browser download URLs. The installed certificate is compared with the release certificate before download; SHA-256, byte length, package, version and APK signing certificate are checked before installation. Android confirmation remains required. Release builds continue to use their store-managed update channel.
