@@ -21,11 +21,11 @@ import kotlin.math.min
     var completed by rememberSaveable{mutableStateOf(false)}
     var elapsed by remember{mutableLongStateOf(if(completed)2000L else 0L)}
     val ctx=LocalContext.current
-    val movie=remember{runCatching{ctx.assets.open("splash.gif").use{Movie.decodeStream(it)}}.getOrNull()}
-    LaunchedEffect(completed){
-        if(!completed){
-            val start=withFrameNanos{it}
-            while(elapsed<2000L){elapsed=withFrameNanos{((it-start)/1_000_000L).coerceAtMost(2000L)}}
+    val foreground=rememberGameForeground()
+    LaunchedEffect(completed,foreground){
+        if(!completed&&foreground){
+            val offset=elapsed;val start=withFrameNanos{it}
+            while(elapsed<2000L){elapsed=withFrameNanos{(offset+(it-start)/1_000_000L).coerceAtMost(2000L)}}
             completed=true
         }
     }
@@ -33,6 +33,7 @@ import kotlin.math.min
     Box(Modifier.fillMaxSize()){
         content(completed)
         if(!completed){
+            val movie=remember{runCatching{ctx.assets.open("splash.gif").use{Movie.decodeStream(it)}}.getOrNull()}
             val fade=((elapsed-1500L)/500f).coerceIn(0f,1f)
             Canvas(Modifier.fillMaxSize().graphicsLayer{alpha=1f-fade;scaleX=1f+fade*.035f;scaleY=1f+fade*.035f}.background(Color(0xFFFFE7BB)).pointerInput(Unit){awaitPointerEventScope{while(true){awaitPointerEvent().changes.forEach{it.consume()}}}}){
                 val c=drawContext.canvas.nativeCanvas

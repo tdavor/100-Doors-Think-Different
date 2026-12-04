@@ -10,8 +10,8 @@ android {
         applicationId = "com.kutija.thinkdifferent"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.12.4"
+        versionCode = 36
+        versionName = "0.12.5"
     }
     // The test channel must retain a single signing identity between CI runners.
     val stableDebugKey = System.getenv("DOORS_DEBUG_KEYSTORE")

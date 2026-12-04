@@ -47,7 +47,7 @@ import kotlin.math.*
         lifecycle?.addObserver(observer);foreground=lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED)==true
         onDispose{lifecycle?.removeObserver(observer)}
     }
-    DisposableEffect(kind,sensor,alternate,enabled,foreground){
+    DisposableEffect(kind,sensor,alternate,enabled,foreground,fired){
         var baseline=Float.NaN
         var hits=0;var lastHit=0L;var since=0L
         val listener=object:SensorEventListener{
@@ -64,7 +64,7 @@ import kotlin.math.*
                 }
             }
         }
-        if(sensor!=null&&!alternate&&enabled&&foreground)manager.registerListener(listener,sensor,SensorManager.SENSOR_DELAY_GAME)
+        if(sensor!=null&&!alternate&&enabled&&foreground&&!fired)manager.registerListener(listener,sensor,if(kind=="dark"||kind=="near")SensorManager.SENSOR_DELAY_UI else SensorManager.SENSOR_DELAY_GAME)
         onDispose{manager.unregisterListener(listener)}
     }
     val teal=Color(0xFF247E70);val ink=Color(0xFF233449);val gold=Color(0xFFFFC45C)

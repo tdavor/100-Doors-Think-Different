@@ -45,7 +45,8 @@ private fun bi(en:String,sv:String)=if(GameLanguage.swedish)sv else en
 
 @Composable internal fun AdventurePage(save:Save,onStory:()->Unit,onModes:()->Unit){
     var date by remember{mutableStateOf(LocalDate.now())}
-    LaunchedEffect(Unit){while(true){date=LocalDate.now();delay(10000L)}}
+    val foreground=rememberGameForeground()
+    LaunchedEffect(foreground){if(foreground)while(true){date=LocalDate.now();delay(60_000L)}}
     var tab by remember{mutableIntStateOf(0)}
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)){
         Row(verticalAlignment=Alignment.CenterVertically){LText("Adventure",fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f));CoinPill(save.coins,{})}

@@ -13,6 +13,8 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.DataOutputStream
 import java.io.BufferedOutputStream
@@ -26,7 +28,8 @@ private object AmbientScore {
     private fun hz(note:Int)=440.0*2.0.pow((note-69)/12.0)
     private fun DataOutputStream.le16(v:Int){writeByte(v and 255);writeByte((v ushr 8) and 255)}
     private fun DataOutputStream.le32(v:Int){le16(v and 65535);le16(v ushr 16)}
-    fun prepare(ctx:Context,world:Int):File {
+    suspend fun prepare(ctx:Context,world:Int):File {
+        val job=currentCoroutineContext()
         val dir=File(ctx.cacheDir,"sound").apply{mkdirs()}
         val file=File(dir,"ambient-world-${world}-v2.wav")
         val count=RATE*SECONDS
@@ -37,6 +40,7 @@ private object AmbientScore {
             val length=(duration*BEAT*RATE).toInt()
             val f=hz(note+listOf(0,-2,5,3,7)[world.coerceIn(0,4)])
             for(i in 0 until length){
+                if(i%4096==0)job.ensureActive()
                 val t=i.toDouble()/RATE
                 val end=(length-i).toDouble()/RATE
                 val envelope=if(pad)min(1.0,t/.55)*min(1.0,end/.85) else min(1.0,t/.025)*exp(-t*2.5)*min(1.0,end/.20)
@@ -51,14 +55,15 @@ private object AmbientScore {
             chord.forEachIndexed{i,note->add(note,bar*4.0,4.0,if(i==0).065 else .038,true)}
             melody[bar].forEachIndexed{i,note->add(note,bar*4.0+listOf(.5,1.75,3.0)[i],1.6,.085,false)}
         }
-        val tmp=File(dir,"ambient-world-${world}-v2.tmp")
-        DataOutputStream(BufferedOutputStream(tmp.outputStream())).use{out->
+        val tmp=File.createTempFile("ambient-world-${world}-",".tmp",dir)
+        try{DataOutputStream(BufferedOutputStream(tmp.outputStream())).use{out->
             out.writeBytes("RIFF");out.le32(36+count*2);out.writeBytes("WAVEfmt ");out.le32(16)
             out.le16(1);out.le16(1);out.le32(RATE);out.le32(RATE*2);out.le16(2);out.le16(16)
             out.writeBytes("data");out.le32(count*2)
-            for(v in samples)out.le16((v.coerceIn(-1.0,1.0)*32760).toInt())
+            for(i in samples.indices){if(i%4096==0)job.ensureActive();out.le16((samples[i].coerceIn(-1.0,1.0)*32760).toInt())}
         }
-        check(tmp.renameTo(file));return file
+        job.ensureActive();check(tmp.renameTo(file));return file
+        }finally{tmp.delete()}
     }
 }
 private class MusicPlayer(private val ctx:Context){
@@ -97,6 +102,8 @@ private class MusicPlayer(private val ctx:Context){
 }
 @Composable fun BackgroundMusic(enabled:Boolean,world:Int=0){
     val ctx=LocalContext.current
+    val foreground=rememberGameForeground()
+    if(!enabled||!foreground)return
     val controller=remember(ctx,world){MusicPlayer(ctx.applicationContext)}
     DisposableEffect(controller,ctx){
         val lifecycle=(ctx as? LifecycleOwner)?.lifecycle

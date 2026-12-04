@@ -49,7 +49,7 @@ import kotlin.math.roundToInt
     val density=LocalDensity.current.density
     val view=androidx.compose.ui.platform.LocalView.current
     fun submit(value:String){if(!finished&&index==currentStage&&index<steps.size){if(answer(value)){view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);index++;wrong=false}else wrong=true}}
-    val paperStorm=if(MasterRules.usesMicrophone(n))rememberPaperStorm(!solved,step.kind=="blow"){submit("blow")} else null
+    val paperStorm=if(steps.any{it.kind=="blow"})rememberPaperStorm(!solved,step.kind=="blow"){submit("blow")} else null
     LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
     BoxWithConstraints(modifier){

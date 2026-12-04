@@ -38,7 +38,8 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
     private var openedAt=0L
     init { isClickable = true; contentDescription = tr("Interactive puzzle room. Use hints for instructions.") }
     private fun finish(action: Action) {
-        if (puzzle.act(action)) { performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onSolved() }
+        if (puzzle.act(action)) { sensorManager.unregisterListener(this);performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onSolved() }
+        if(level==13&&puzzle.revealed)sensorManager.unregisterListener(this)
         invalidate()
     }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start = SystemClock.uptimeMillis(); lastTouch = start; register() }
@@ -48,7 +49,7 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
         if (hasWindowFocus) { start = SystemClock.uptimeMillis(); lastTouch = start; register(); invalidate() }
         else { sensorManager.unregisterListener(this); upsideSince = 0L; shakeHits = 0; touching = false;draggingKey=false;invalidate() }
     }
-    private fun register() { if (level in 12..13 && !alternativeControls && accelerometer != null) { sensorManager.unregisterListener(this); sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME) } }
+    private fun register() { if (level in 12..13 && !puzzle.solved && !(level==13&&puzzle.revealed) && !alternativeControls && accelerometer != null) { sensorManager.unregisterListener(this); sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME) } }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     override fun onSensorChanged(e: SensorEvent) {
         if (puzzle.solved || (level==13&&puzzle.revealed) || !hasWindowFocus()) return
@@ -121,7 +122,14 @@ class PuzzleRoom(context: Context, private val puzzle: Puzzle, private val onSol
         canvas.restore()
         if (!puzzle.solved && hasWindowFocus() && level in listOf(10,18)) {
             if(level==10 && !touching && now-lastTouch>=10000L) post { if(!puzzle.solved && !touching && hasWindowFocus() && SystemClock.uptimeMillis()-lastTouch>=10000L) finish(Action.WAIT) }
-            else postInvalidateDelayed(if(level==18) 35L else 150L)
+            else if(level==18){
+                // The reaction window changes at only two boundaries in each cycle.
+                val phase=(now-start).mod(4000L)
+                val next=when{phase<2600L->2600L;phase<3550L->3550L;else->6600L}
+                postInvalidateDelayed((next-phase).coerceAtLeast(1L))
+            }else if(level==10&&!touching){
+                postInvalidateDelayed((10000L-(now-lastTouch)).coerceAtLeast(1L))
+            } // Other rooms redraw only on interaction or a finite opening animation.
         }
     }
     private fun x(e:MotionEvent,i:Int=0)=(e.getX(i)-ox)/scale

@@ -16,9 +16,14 @@ object AdvancedLogic {
         val queue=IntArray(dist.size);var head=0;var tail=0
         val start=encode(target);dist[start]=0;queue[tail++]=start
         while(head<tail){
-            val u=queue[head++];val p=decode(u,n)
-            for(i in 0 until n)for(dir in listOf(-1,1)){
-                val v=encode(rotate(p,i,dir))
+            val u=queue[head++]
+            for(i in 0 until n)for(dir in -1..1 step 2){
+                var v=u
+                for(j in maxOf(0,i-1)..minOf(n-1,i+1)){
+                    val shift=3*j;val old=(u shr shift) and 7
+                    val next=(old+if(j==i)dir else -dir+8) and 7
+                    v=(v and (7 shl shift).inv()) or (next shl shift)
+                }
                 if(dist[v]<0){dist[v]=dist[u]+1;queue[tail++]=v}
             }
         }
@@ -122,9 +127,10 @@ object AdvancedLogic {
     private fun lampDistances(size:Int):IntArray{
         val d=IntArray(1 shl (size*size)){-1};val queue=IntArray(d.size);var head=0;var tail=1
         d[0]=0
+        val flips=IntArray(size*size){flipLamp(0,it,size)}
         while(head<tail){
             val u=queue[head++]
-            for(i in 0 until size*size){val v=flipLamp(u,i,size);if(d[v]<0){d[v]=d[u]+1;queue[tail++]=v}}
+            for(i in flips.indices){val v=u xor flips[i];if(d[v]<0){d[v]=d[u]+1;queue[tail++]=v}}
         }
         return d
     }

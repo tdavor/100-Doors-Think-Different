@@ -312,6 +312,21 @@ class PuzzleTest {
             assertEquals("Door $n",3,hints.distinct().size)
         }
     }
+    @Test fun reusableBreathWorkspacePreservesDetection(){
+        val work=CloseBreathRules.Workspace()
+        val full=CloseBreathRules.Gate();val fast=CloseBreathRules.Gate()
+        val random=kotlin.random.Random(918)
+        repeat(24){frame->
+            val samples=ShortArray(CloseBreathRules.FRAME){random.nextInt(if(frame<9)-500 else -6000,if(frame<9)501 else 6001).toShort()}
+            val exact=CloseBreathRules.measure(samples)
+            assertEquals(exact,CloseBreathRules.measure(samples,work))
+            val optimized=CloseBreathRules.measure(samples,work,skipQuietPeriodicity=true)
+            assertEquals(exact.rms,optimized.rms,0.0)
+            assertEquals(exact.lowRms,optimized.lowRms,0.0)
+            assertEquals(full.accept(exact),fast.accept(optimized))
+            assertEquals(full.progress,fast.progress,0f)
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

@@ -53,8 +53,8 @@ class PaperStormState {
     }
     // A single continuous microphone session, no timeout. Cancel on completion, navigation,
     // permission change, accessibility alternative, or leaving the foreground.
-    LaunchedEffect(enabled,state.granted,state.foreground,state.alternate,state.retry){
-        if(!enabled||!state.granted||!state.foreground||state.alternate)return@LaunchedEffect
+    LaunchedEffect(enabled,clearing,state.granted,state.foreground,state.alternate,state.retry){
+        if(!enabled||!clearing||!state.granted||!state.foreground||state.alternate)return@LaunchedEffect
         state.failed=false
         try{
             withContext(Dispatchers.IO){
@@ -72,18 +72,19 @@ class PaperStormState {
                     withContext(Dispatchers.Main){state.listening=true}
                     val buffer=ShortArray(CloseBreathRules.FRAME)
                     val gate=CloseBreathRules.Gate()
+                    val workspace=CloseBreathRules.Workspace()
                     var filled=0;var cleared=false;var errors=0
                     withContext(Dispatchers.Main){state.calibrating=true;state.progress=0f}
-                    while(isActive){
+                    while(isActive&&!cleared){
                         val n=recorder.read(buffer,filled,buffer.size-filled,AudioRecord.READ_NON_BLOCKING)
                         if(n<0){if(++errors>=10)error("Microphone read failed");delay(30);continue}
-                        if(n==0){delay(15);continue}
+                        if(n==0){delay(30);continue}
                         errors=0;filled+=n
-                        if(filled<buffer.size){delay(10);continue}
+                        if(filled<buffer.size){delay(20);continue}
                         filled=0
                         val active=withContext(Dispatchers.Main){currentClearing}
                         if(!active||cleared){buffer.fill(0);continue}
-                        val frame=CloseBreathRules.measure(buffer)
+                        val frame=CloseBreathRules.measure(buffer,workspace,skipQuietPeriodicity=true)
                         val blowing=gate.accept(frame)
                         withContext(Dispatchers.Main){
                             if(currentClearing&&!cleared){
