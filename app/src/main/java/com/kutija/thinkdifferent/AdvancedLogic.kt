@@ -35,6 +35,16 @@ object AdvancedLogic {
         return GearPuzzle(target,decode(candidates[rng.nextInt(candidates.size)],count),depth)
     }
     fun gearDistance(start:List<Int>,target:List<Int>):Int=distances(target)[encode(start)]
+    fun gearSolution(p:GearPuzzle):List<Pair<Int,Int>>{
+        val dist=distances(p.target);var state=p.start
+        val moves=mutableListOf<Pair<Int,Int>>()
+        while(state!=p.target){
+            val current=dist[encode(state)]
+            val next=state.indices.flatMap{i->listOf(-1,1).map{dir->i to dir}}.first{(i,dir)->dist[encode(rotate(state,i,dir))]==current-1}
+            moves.add(next);state=rotate(state,next.first,next.second)
+        }
+        return moves
+    }
 
     data class CodeClue(val digits:List<Int>,val exact:Int,val misplaced:Int)
     data class CodePuzzle(val digits:Int,val secret:List<Int>,val clues:List<CodeClue>)
@@ -126,6 +136,14 @@ object AdvancedLogic {
         return LampPuzzle(size,options[Random(level*9031).nextInt(options.size)],depth)
     }
     fun lampDistance(p:LampPuzzle)=lampDistances(p.size)[p.start]
+    fun lampSolution(p:LampPuzzle):List<Int>{
+        val d=lampDistances(p.size);var mask=p.start;val moves=mutableListOf<Int>()
+        while(mask!=0){
+            val i=(0 until p.size*p.size).first{d[flipLamp(mask,it,p.size)]==d[mask]-1}
+            moves.add(i);mask=flipLamp(mask,i,p.size)
+        }
+        return moves
+    }
 
     // Boards selected by exhaustive breadth-first search of the 8-puzzle state space.
     // The groups have optimal solution lengths 14, 18, 22 and 24, respectively.
@@ -140,22 +158,23 @@ object AdvancedLogic {
         val boards=slidingGroups[group]
         return boards[Random(level*719).nextInt(boards.size)]
     }
-    fun slideDistance(board:List<Int>):Int{
-        data class Node(val state:List<Int>,val moves:Int,val cost:Int)
+    fun slideDistance(board:List<Int>):Int=slideSolution(board)?.size?:-1
+    fun slideSolution(board:List<Int>):List<Int>?{
+        data class Node(val state:List<Int>,val path:List<Int>,val cost:Int){val moves get()=path.size}
         fun h(b:List<Int>)=b.indices.sumOf{i->val v=b[i];if(v==0)0 else kotlin.math.abs(i/3-(v-1)/3)+kotlin.math.abs(i%3-(v-1)%3)}
         val q=java.util.PriorityQueue<Node>(compareBy{it.cost})
-        val seen=mutableMapOf(board to 0);q.add(Node(board,0,h(board)))
+        val seen=mutableMapOf(board to 0);q.add(Node(board,emptyList(),h(board)))
         while(q.isNotEmpty()){
             val cur=q.remove()
-            if(cur.state==EscapeLogic.solvedTiles)return cur.moves
+            if(cur.state==EscapeLogic.solvedTiles)return cur.path
             if(cur.moves!=seen[cur.state])continue
             for(i in 0..8){
                 val next=EscapeLogic.slide(cur.state,i);if(next==cur.state)continue
                 val count=cur.moves+1
-                if(count<(seen[next]?:Int.MAX_VALUE)){seen[next]=count;q.add(Node(next,count,count+h(next)))}
+                if(count<(seen[next]?:Int.MAX_VALUE)){seen[next]=count;q.add(Node(next,cur.path+cur.state[i],count+h(next)))}
             }
         }
-        return -1
+        return null
     }
     data class RoutePuzzle(val size:Int,val open:Set<Int>,val checkpoints:List<Int>,val steps:Int,val solution:List<Int>)
     fun adjacent(a:Int,b:Int,size:Int)=a in 0 until size*size&&b in 0 until size*size&&kotlin.math.abs(a/size-b/size)+kotlin.math.abs(a%size-b%size)==1

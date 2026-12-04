@@ -298,6 +298,20 @@ class PuzzleTest {
         assertEquals("Övre raden: 1, 2. Nedre raden: 3, 0.",p.hints(true).last())
         assertTrue(p.won(p.solution.fold(p.initial,p.move)))
     }
+    @Test fun completeFinalHintsFollowActualRules(){
+        val g=AdvancedLogic.gears(88);val gm=AdvancedLogic.gearSolution(g)
+        assertEquals(g.shortest,gm.size)
+        assertEquals(g.target,gm.fold(g.start){s,(i,d)->AdvancedLogic.rotate(s,i,d)})
+        val l=AdvancedLogic.lamps(83);val lm=AdvancedLogic.lampSolution(l)
+        assertEquals(l.minimum,lm.size);assertEquals(0,lm.fold(l.start){mask,i->AdvancedLogic.flipLamp(mask,i,l.size)})
+        val start=AdvancedLogic.sliding(100);val moves=AdvancedLogic.slideSolution(start)!!
+        assertEquals(24,moves.size);assertEquals(EscapeLogic.solvedTiles,moves.fold(start){s,v->val next=EscapeLogic.slide(s,s.indexOf(v));assertNotEquals(s,next);next})
+        for(n in 1..100)for(sv in listOf(false,true)){
+            val hints=StageHints.forStage(n,0,sv)
+            assertEquals("Door $n",3,hints.size);assertTrue(hints.all{it.isNotBlank()})
+            assertEquals("Door $n",3,hints.distinct().size)
+        }
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

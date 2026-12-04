@@ -177,3 +177,7 @@ Level 51 now has independently selectable rune tablets and a large explicit Rota
 ## 0.12.3 – skyline clarity
 
 Door 53 now displays row maxima (2,3) and column maxima (3,2) directly beside a visual 2×2 tower board. Stacked blocks and numeric heights replace horizontal glyphs. Shorter English/Swedish instructions, unambiguous hint 2 and explicit corner constraints. Clues and validation share the same rule constants. The door scene and scrolling puzzle area are clipped to their bounds, with a smaller door image at 53. Exhaustive test checks all 256 configurations for exactly one valid solution. Existing progress and signing unchanged.
+
+## 0.12.4 – clarity and hint audit
+
+Clarified corner, footprints, key teeth, tent adjacency, vessel commands, cord swap, skyline hint progression, tic-tac-toe, packing, robot commands, railway abbreviations, nonogram, Braille, trap counts and rule-switch controls. Final hints for gears, lights and sliding tiles use actual solver paths; tangram includes initial rotation counts. Tool and truth-label hints explain the specific operation. Tests replay solution paths and check all 100 doors have three nonempty distinct hints in both languages. Device interactions and visual comprehension still require on-phone testing.
