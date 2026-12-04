@@ -21,6 +21,13 @@ object ArchiveRules {
     fun adj(i:Int,n:Int)=listOf(i-n,i+n,if(i%n>0)i-1 else -1,if(i%n<n-1)i+1 else -1).filter{it in 0 until n*n}
     fun choice(title:Bi,instruction:Bi,hint:Bi,detail:Bi,reveal:Bi,labels:List<String>,correct:Int,cols:Int=2)=Spec(title,instruction,hint,detail,reveal,list(-1),cols,list(correct),
         {labels},{s,_->if(s[0]<0)"" else "✦"}, {_,a->list(a)}, {it[0]==correct})
+    val skylineRows=listOf(2,3)
+    val skylineColumns=listOf(3,2)
+    fun skylineSolved(s:List<Int>):Boolean{
+        if(s.size!=4||s.any{it !in 0..3}||s[0]!=1||s[3]!=0||s[1]==0||s[2]==0)return false
+        return listOf(maxOf(s[0],s[1]),maxOf(s[2],s[3]))==skylineRows &&
+            listOf(maxOf(s[0],s[2]),maxOf(s[1],s[3]))==skylineColumns
+    }
     fun spec(n:Int):Spec=when(n){
         11->choice(bi("The torn portrait","Det trasiga porträttet"),bi("A fragment belongs in the empty corner. Look at the direction of the frame.","En bit hör hemma i det tomma hörnet. Se ramens riktning."),bi("Compare the corners.","Jämför hörnen."),bi("The open corner needs a frame on its top and left.","Det tomma hörnet behöver en ram upptill och till vänster."),bi("Choose ┌.","Välj ┌."),listOf("┘","┐","┌","└"),2)
         17->choice(bi("The odd footprint","Det udda fotavtrycket"),bi("Five prints show the same three marks. One is reflected, not rotated.","Fem avtryck visar samma tre märken. Ett är spegelvänt, inte vridet."),bi("Look at the order of the three arms.","Titta på de tre armarnas ordning."),bi("Rotate the four-cell prints in your mind; one reverses the order of the marks.","Vrid avtrycken med fyra rutor i tanken; ett vänder märkenas ordning."),bi("Choose the third print.","Välj det tredje avtrycket."),listOf("● ◆\n▲ ·","▲ ●\n· ◆","◆ ●\n· ▲","· ▲\n◆ ●","◆ ·\n● ▲"),2)
@@ -113,10 +120,14 @@ object ArchiveRules {
                 {s,a->if(a !in s&&s.containsAll(prerequisites[a]))s+a else s},{it.size==5})
         }
         53->{
-            val target=list(1,2,3,0)
-            Spec(bi("The stone skyline","Stensilhuetten"),bi("Reconstruct four towers using the silhouettes and top view. Each number is the tower height. Front maxima: 3, 2. Left maxima: 2, 3. Top view: only bottom-right is empty; the top-left shadow is one unit long.","Bygg fyra torn efter silhuetterna och vyn uppifrån. Varje tal är höjden. Framifrån max: 3, 2. Från vänster max: 2, 3. Uppifrån: bara nedre höger är tom; övre vänstra skuggan är en enhet lång."),bi("The bottom-right square has no tower.","Nedre högra rutan har inget torn."),bi("The front-left tower must reach 3; the rear-right must reach 2. The remaining tower has height 1 according to its shadow.","Främre vänstra måste nå 3; bakre högra når 2. Det återstående tornet är 1 enligt sin skugga."),bi("Set top row 1,2 and bottom row 3,0.","Ställ övre raden 1,2 och nedre raden 3,0."),List(4){0},2,list(0,1,1,2,2,2),
-                {s->s.map{if(it==0)"·"else "▰".repeat(it)}},{_,_->"↑ 1  2\n← 2  3   |   ↓ 3  2"},
-                {s,a->set(s,a,(s[a]+1)%4)},{s->s==target})
+            Spec(bi("The stone skyline","Stensilhuetten"),
+                bi("Tap a tower to change its height (0–3). Match the tallest tower in each row and column to its clue. The top-left tower is 1; bottom-right is empty.","Tryck på ett torn för att ändra höjden (0–3). Matcha det högsta tornet i varje rad och kolumn med ledtråden. Övre vänster är 1, nedre höger är tom."),
+                bi("The bottom-right square has no tower.","Nedre högra rutan har inget torn."),
+                bi("Top-right is 2, bottom-left is 3, and top-left is 1.","Övre höger är 2, nedre vänster är 3 och övre vänster är 1."),
+                bi("Top row: 1, 2. Bottom row: 3, 0.","Övre raden: 1, 2. Nedre raden: 3, 0."),
+                List(4){0},2,list(0,1,1,2,2,2),
+                {s->s.map{it.toString()}},{_,_->""},
+                {s,a->set(s,a,(s[a]+1)%4)},::skylineSolved)
         }
         54->choice(bi("The vanished artifact","Den försvunna artefakten"),bi("A gold coin vanished from the museum. The thief left wet footprints and blue thread. A: dry boots, blue coat. B: wet boots, red coat. C: wet boots, blue coat. D: dry boots, red coat.","Ett guldmynt försvann från museet. Tjuven lämnade våta fotspår och blå tråd. A: torra stövlar, blå rock. B: våta stövlar, röd rock. C: våta stövlar, blå rock. D: torra stövlar, röd rock."),bi("Use both pieces of evidence.","Använd båda bevisen."),bi("A blue coat alone is not enough.","En blå rock räcker inte."),bi("Choose C.","Välj C."),listOf("A  🧵","B  💧","C  💧🧵","D"),2)
         55->{

@@ -287,6 +287,17 @@ class PuzzleTest {
             assertTrue("Door $n authored solution: $state",p.won(state))
         }
     }
+    @Test fun level53SkylineCluesMatchUniqueSolution(){
+        val all=(0..3).flatMap{a->(0..3).flatMap{b->(0..3).flatMap{c->(0..3).map{d->listOf(a,b,c,d)}}}}
+        assertEquals(listOf(listOf(1,2,3,0)),all.filter{ArchiveRules.skylineSolved(it)})
+        assertFalse(ArchiveRules.skylineSolved(listOf(1,3,2,0)))
+        val p=ArchiveRules.spec(53)
+        assertEquals(listOf(2,3),ArchiveRules.skylineRows)
+        assertEquals(listOf(3,2),ArchiveRules.skylineColumns)
+        assertEquals("Top row: 1, 2. Bottom row: 3, 0.",p.hints(false).last())
+        assertEquals("Övre raden: 1, 2. Nedre raden: 3, 0.",p.hints(true).last())
+        assertTrue(p.won(p.solution.fold(p.initial,p.move)))
+    }
     @Test fun boardRules(){
         for(n in 1..100){var mask=EscapeLogic.lampStart(n);assertNotEquals(0,mask);val a=n%9;for(i in listOf(a,(a+4)%9,(a+7)%9))mask=EscapeLogic.flip(mask,i);assertEquals(0,mask);val path=EscapeLogic.route(n);assertEquals(0,path.first());assertEquals(15,path.last());assertTrue(path.zipWithNext().all{(x,y)->EscapeLogic.adjacent(x,y)})}
         val start=EscapeLogic.slidingStart(90);assertNotEquals(EscapeLogic.solvedTiles,start);val nonAdjacent=(0..8).first{it!=start.indexOf(0)&&kotlin.math.abs(it/3-start.indexOf(0)/3)+kotlin.math.abs(it%3-start.indexOf(0)%3)>1};assertEquals(start,EscapeLogic.slide(start,nonAdjacent))

@@ -2,6 +2,7 @@ package com.kutija.thinkdifferent
 
 import android.os.SystemClock
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -52,13 +53,14 @@ import kotlin.math.roundToInt
     LaunchedEffect(n,index,repeatMemory){if(step.kind=="memorySequence"){memory=true;delay(if(n>=90)3200 else 3000);memory=false}}
     LaunchedEffect(n,index,holding){if(step.kind=="hold"){if(holding){val start=SystemClock.elapsedRealtime();while(holding&&!finished){holdProgress=((SystemClock.elapsedRealtime()-start)/2000f).coerceIn(0f,1f);if(holdProgress>=1){submit("hold");break};delay(40)}}else holdProgress=0f}}
     BoxWithConstraints(modifier){
-        val sceneHeight=if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else if(step.kind=="blow")(maxHeight*.58f).coerceIn(110.dp,260.dp) else if(n in ArchiveRules.levels||step.kind in CuriosityRules.kinds||step.kind in setOf("gears","deduce","grid","route","lights","slide","pipes","laser","rings","balance","combine","blocks","tangram","frost","dual","expand"))(maxHeight*.25f).coerceIn(75.dp,135.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
+        val sceneHeight=if(n==53)(maxHeight*.19f).coerceIn(65.dp,100.dp) else if(step.kind=="key")(maxHeight*.72f).coerceIn(110.dp,300.dp) else if(step.kind=="blow")(maxHeight*.58f).coerceIn(110.dp,260.dp) else if(n in ArchiveRules.levels||step.kind in CuriosityRules.kinds||step.kind in setOf("gears","deduce","grid","route","lights","slide","pipes","laser","rings","balance","combine","blocks","tangram","frost","dual","expand"))(maxHeight*.25f).coerceIn(75.dp,135.dp) else (maxHeight*.40f).coerceIn(95.dp,205.dp)
         Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){
-        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight),handle=n!=60,world=AdventureRules.world(n),onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
+        DoorScene(solved=solved,hasKey=step.kind=="key"&&!solved,modifier=Modifier.fillMaxWidth().height(sceneHeight).clipToBounds(),handle=n!=60,world=AdventureRules.world(n),onDoorCenter=onDoorCenter,paperProgress=if(step.kind=="blow"&&step.display=="PAPER")paperStorm?.progress else null,breathProp=if(step.kind=="blow")step.display else null,breathProgress=paperStorm?.progress?:0f,airflow=paperStorm?.airflow?:0f,turns=paperStorm?.turns?:0f){submit("key")}
+        Spacer(Modifier.height(5.dp))
         if(n in AdventureRules.bosses)LText("BOSS DOOR",fontWeight=FontWeight.Black,color=Color(0xFF885022),fontSize=12.sp)
 
         key(n,index){
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
+            Column(Modifier.weight(1f).fillMaxWidth().clipToBounds().verticalScroll(rememberScrollState()).padding(bottom=4.dp),horizontalAlignment=Alignment.CenterHorizontally){
                 if(step.kind=="key"){
                     Row(verticalAlignment=Alignment.CenterVertically){LText("Inventory",fontSize=12.sp,color=teal);Spacer(Modifier.width(6.dp));LText("🗝",fontSize=20.sp)}
                     LText("The key is yours.",fontSize=18.sp,fontWeight=FontWeight.Bold,color=teal)

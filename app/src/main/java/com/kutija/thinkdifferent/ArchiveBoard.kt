@@ -1,6 +1,14 @@
 package com.kutija.thinkdifferent
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -42,7 +50,9 @@ import androidx.compose.ui.unit.sp
             Text(status,modifier=Modifier.padding(12.dp),fontFamily=FontFamily.Monospace,fontSize=if(status.length>180)13.sp else if(status.length>90)15.sp else 20.sp,color=Color(0xFFFFE6B1),textAlign=TextAlign.Center,lineHeight=if(status.length>180)19.sp else 24.sp)
         }
         val tiles=p.tiles(state)
-        if(n==34){
+        if(n==53){
+            SkylineBoard(state,active,::act)
+        }else if(n==34){
             // Tap or rub across the soot-covered surface. The same validated state
             // transition is used by both gestures; no additional sensor permission.
             Column(Modifier.fillMaxWidth().pointerInput(n,active){
@@ -72,5 +82,50 @@ import androidx.compose.ui.unit.sp
             TextButton(onClick={state=history.last();history=history.dropLast(1);error=""},enabled=active&&history.isNotEmpty()){LText("Undo")}
             TextButton(onClick={state=p.initial;history=emptyList();error=""},enabled=active){LText("Reset mechanism")}
         }
+    }
+}
+
+@Composable private fun SkylineBoard(state:List<Int>,active:Boolean,onTap:(Int)->Unit){
+    val ink=Color(0xFF51321F)
+    val bronze=Color(0xFFB88C58)
+    val cream=Color(0xFFE9D5AE)
+    val good=Color(0xFF247E70)
+    val actualColumns=listOf(maxOf(state[0],state[2]),maxOf(state[1],state[3]))
+    val actualRows=listOf(maxOf(state[0],state[1]),maxOf(state[2],state[3]))
+    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+        LText("Column maxima",fontSize=12.sp,color=ink,fontWeight=FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically){
+            Spacer(Modifier.width(42.dp))
+            for(c in 0..1)Surface(modifier=Modifier.weight(1f),shape=RoundedCornerShape(6.dp),color=if(actualColumns[c]==ArchiveRules.skylineColumns[c])good else ink){
+                Text("↓  "+ArchiveRules.skylineColumns[c],modifier=Modifier.padding(5.dp),color=Color.White,textAlign=TextAlign.Center,fontSize=17.sp,fontWeight=FontWeight.Bold)
+            }
+        }
+        for(row in 0..1)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically){
+            Surface(modifier=Modifier.width(42.dp),shape=RoundedCornerShape(6.dp),color=if(actualRows[row]==ArchiveRules.skylineRows[row])good else ink){
+                Text("→ "+ArchiveRules.skylineRows[row],modifier=Modifier.padding(vertical=8.dp),color=Color.White,textAlign=TextAlign.Center,fontSize=15.sp,fontWeight=FontWeight.Bold)
+            }
+            for(col in 0..1){
+                val index=row*2+col
+                val height=state[index]
+                val sv=GameLanguage.swedish
+                val description=(if(sv)"Rad " else "Row ")+(row+1)+(if(sv)", kolumn " else ", column ")+(col+1)+(if(sv)", höjd " else ", height ")+height
+                Column(Modifier.weight(1f).background(cream,RoundedCornerShape(8.dp)).border(1.dp,bronze,RoundedCornerShape(8.dp)).clickable(enabled=active,role=Role.Button){onTap(index)}.semantics{contentDescription=description}.padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
+                    Canvas(Modifier.fillMaxWidth().height(64.dp)){
+                        val w=size.width;val h=size.height
+                        val blockWidth=w*.54f;val blockHeight=h*.22f;val x=(w-blockWidth)/2;val floor=h*.91f
+                        drawLine(bronze,Offset(w*.12f,floor),Offset(w*.88f,floor),2.dp.toPx())
+                        for(k in 0 until height){
+                            val y=floor-(k+1)*blockHeight
+                            drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFD8B67E),Color(0xFF8F5C2C))),Offset(x,y+1.dp.toPx()),Size(blockWidth,blockHeight-2.dp.toPx()),CornerRadius(3.dp.toPx()))
+                            drawLine(Color(0xFFFFE6B1),Offset(x+3.dp.toPx(),y+3.dp.toPx()),Offset(x+blockWidth-3.dp.toPx(),y+3.dp.toPx()),1.dp.toPx())
+                        }
+                        if(height==0)drawCircle(bronze,3.dp.toPx(),Offset(w/2,floor-7.dp.toPx()))
+                    }
+                    Text(height.toString(),fontSize=18.sp,fontWeight=FontWeight.Black,color=ink)
+                }
+            }
+        }
+        LText("Row maxima",fontSize=12.sp,color=ink,fontWeight=FontWeight.Bold)
+        LText("Top-left = 1 • Bottom-right = 0",fontSize=12.sp,color=ink)
     }
 }

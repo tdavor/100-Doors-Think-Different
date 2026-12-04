@@ -13,6 +13,9 @@ object GameLanguage {
     var swedish by mutableStateOf(false)
 }
 private val translations=mapOf(
+    "Column maxima" to "Kolumnernas maxhöjd",
+    "Row maxima" to "Radernas maxhöjd",
+    "Top-left = 1 • Bottom-right = 0" to "Övre vänster = 1 • Nedre höger = 0",
     "The torn portrait" to "Det trasiga porträttet",
     "The odd footprint" to "Det udda fotavtrycket",
     "The paper shadow" to "Pappersskuggan",
